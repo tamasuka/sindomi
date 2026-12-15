@@ -1,3875 +1,658 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
+<!-- ... existing code ... -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>17文字のフタハナ島サバイバル（試作2号機）</title>
+<title>七花 〜17文字の不思議な無人島〜 v0.3b</title>
 <style>
-  /* ==========================================================================
-     デザインシステム＆基本スタイル（深夜でも目に優しいダークファンタジー基調）
-     ========================================================================== */
-  :root {
-    --bg-deep: #0f1320;
-    --bg-panel: #171c2e;
-    --bg-card: #232a42;
-    --bg-card-hover: #2c3552;
-    --border: #333d5e;
-    --border-light: #46537d;
-    --text-main: #e6ebf5;
-    --text-muted: #96a2c2;
-    --accent-gold: #f4c44e;
-    --accent-warm: #f28b50;
-    --accent-pink: #f075a8;
-    --accent-cyan: #4fc3f7;
-    --accent-green: #58d68d;
-    --accent-red: #ef5350;
-    --accent-purple: #b388ff;
-
-    /* レアリティ色 */
-    --r-common: #dce3f0;
-    --r-uncommon: #69f0ae;
-    --r-rare: #40c4ff;
-    --r-epic: #ce93d8;
-    --r-legend: #ffd54f;
-    --r-mythic: #ff80ab;
+<!-- ... existing code ... -->
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 2px;
+    background: #06090e;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    user-select: none;
   }
-
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    background-color: var(--bg-deep);
-    color: var(--text-main);
-    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
-    font-size: 14px;
-    line-height: 1.45;
-    overflow-x: hidden;
-  }
-
-  button {
-    font-family: inherit;
-    cursor: pointer;
-    border: 1px solid var(--border-light);
-    background: var(--bg-card);
-    color: var(--text-main);
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 13px;
-    font-weight: 600;
-    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
-    display: inline-flex;
+  .map-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-  }
-  button:hover:not(:disabled) {
-    background: var(--bg-card-hover);
-    border-color: var(--accent-cyan);
-  }
-  button:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-  button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .btn-primary { background: linear-gradient(135deg, #2d5a9e, #1e3f73); border-color: #4b82d4; }
-  .btn-gold { background: linear-gradient(135deg, #b8861d, #8a600e); border-color: var(--accent-gold); color: #fff8e1; }
-  .btn-danger { background: linear-gradient(135deg, #9e2d3a, #6e1c26); border-color: var(--accent-red); }
-  .btn-green { background: linear-gradient(135deg, #1f7a4c, #145433); border-color: var(--accent-green); }
-  .btn-pink { background: linear-gradient(135deg, #a63468, #731f46); border-color: var(--accent-pink); }
-  .btn-sm { padding: 4px 8px; font-size: 12px; border-radius: 6px; }
-
-  /* レイアウトコンテナ（13インチ縦画面最適化） */
-  #app {
-    max-width: 920px;
-    margin: 0 auto;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-height: 100vh;
-  }
-
-  .panel {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.28);
-  }
-
-  /* ==========================================================================
-     最上部ヘッダー
-     ========================================================================== */
-  .top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 12px;
-  }
-  .top-info {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-  }
-  .pill {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 3px 10px;
-    font-size: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .pill-gold { border-color: var(--accent-gold); color: var(--accent-gold); }
-  .pill-pink { border-color: var(--accent-pink); color: var(--accent-pink); }
-  .pill-turn {
-    border-color: var(--accent-cyan);
-    color: #d7f3ff;
+    font-size: 13px;
+    position: relative;
     cursor: pointer;
-    background: rgba(79, 195, 247, 0.12);
-    transition: background 0.15s ease, transform 0.08s ease;
+    transition: transform 0.1s, filter 0.15s;
   }
-  .pill-turn:hover { background: rgba(79, 195, 247, 0.24); }
-  .step-dots {
-    display: inline-flex;
-    gap: 3px;
-    align-items: center;
-    margin-left: 4px;
+  .map-cell:hover { filter: brightness(1.18); }
+  .map-cell.fog { filter: brightness(0.42) saturate(0.5); }
+  .map-cell.rest-point {
+    box-shadow: inset 0 0 0 2px #ffb74d, 0 0 8px rgba(255, 183, 77, 0.55);
   }
-  .step-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--border-light);
-    display: inline-block;
+  .map-cell.player-here {
+    box-shadow: inset 0 0 0 2px #fff, 0 0 10px rgba(255, 213, 79, 0.9);
+    z-index: 2;
   }
-  .step-dot.filled {
-    background: var(--accent-cyan);
-    box-shadow: 0 0 5px rgba(79, 195, 247, 0.8);
-  }
-  .step-dot.warn {
-    background: var(--accent-warm);
-    box-shadow: 0 0 6px rgba(242, 139, 80, 0.9);
-  }
-  .top-actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  /* ==========================================================================
-     ステータス帯（プレイヤー＆バディ）
-     ========================================================================== */
-  .status-strip {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  @media (max-width: 600px) {
-    .status-strip { grid-template-columns: 1fr; }
-  }
-  .char-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px;
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    position: relative;
-  }
-  .avatar-wrap {
-    position: relative;
-    width: 62px;
-    height: 62px;
-    flex-shrink: 0;
-  }
-  .avatar-img {
-    width: 62px;
-    height: 62px;
-    border-radius: 50%;
-    border: 2px solid var(--border-light);
-    object-fit: cover;
-    background: var(--bg-deep);
-    display: block;
-  }
-  .avatar-img.buddy { border-color: var(--accent-pink); }
-  .shake {
-    animation: shakeAnim 0.4s ease;
-  }
-  @keyframes shakeAnim {
-    0%, 100% { transform: translate(0, 0); }
-    20% { transform: translate(-5px, 2px) rotate(-4deg); }
-    40% { transform: translate(5px, -2px) rotate(4deg); }
-    60% { transform: translate(-4px, -1px) rotate(-2deg); }
-    80% { transform: translate(4px, 1px) rotate(2deg); }
-  }
-  .speech-bubble {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #fff;
-    color: #111;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 10px;
-    white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-    z-index: 20;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-  }
-  .speech-bubble.show {
-    opacity: 1;
-    transform: translate(-50%, -8px);
-  }
-  .char-stats {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .char-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
-  .char-name {
-    font-weight: 700;
-    font-size: 14px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .flowers {
-    font-size: 12px;
-    letter-spacing: 1px;
-  }
-  .bars-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px 8px;
-  }
-  .bar-row {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .bar-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--text-muted);
-  }
-  .bar-track {
-    height: 7px;
-    background: var(--bg-deep);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  .bar-fill {
-    height: 100%;
-    border-radius: 4px;
-    transition: width 0.25s ease;
-  }
-  .fill-hp { background: linear-gradient(90deg, #e53935, #ff7043); }
-  .fill-mp { background: linear-gradient(90deg, #f9a825, #ffd54f); }
-  .fill-ap { background: linear-gradient(90deg, #29b6f6, #4fc3f7); }
-  .status-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 2px;
-  }
-  .badge {
-    font-size: 10px;
-    padding: 1px 6px;
-    border-radius: 4px;
-    font-weight: 700;
-    background: var(--bg-deep);
-    border: 1px solid var(--border);
-  }
-  .badge-temp-cold { color: #81d4fa; border-color: #29b6f6; }
-  .badge-temp-hot { color: #ffab91; border-color: #ff7043; }
-  .badge-temp-ok { color: #a5d6a7; border-color: #4caf50; }
-  .badge-poison { color: #ce93d8; border-color: #ab47bc; background: rgba(171,71,188,0.18); }
-  .badge-charm { color: #f48fb1; border-color: #ec407a; background: rgba(236,64,122,0.18); }
-  .badge-stun { color: #ffe082; border-color: #ffb300; background: rgba(255,179,0,0.18); }
-
-  /* ==========================================================================
-     中上部：ファミコン風ドットマップ＆操作パネル
-     ========================================================================== */
-  .map-section {
-    display: grid;
-    grid-template-columns: 1fr 195px;
-    gap: 10px;
-    align-items: center;
-  }
-  @media (max-width: 700px) {
-    .map-section { grid-template-columns: 1fr; }
-  }
-  .map-canvas-wrap {
-    position: relative;
-    width: 100%;
-    background: #0b1628;
-    border: 2px solid var(--border-light);
-    border-radius: 10px;
-    overflow: hidden;
-    aspect-ratio: 15 / 11;
-  }
-  #mapCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    image-rendering: pixelated;
-    cursor: pointer;
-  }
-  .chain-popup {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0.7);
-    font-size: 26px;
-    font-weight: 900;
-    color: var(--accent-gold);
-    text-shadow: 0 0 12px rgba(244,196,78,0.9), 2px 2px 0 #000;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    z-index: 30;
-    white-space: nowrap;
-  }
-  .chain-popup.show {
-    opacity: 1;
-    transform: translate(-50%, -65%) scale(1.1);
-  }
-  .map-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-items: center;
-  }
-  .dpad {
-    display: grid;
-    grid-template-columns: repeat(3, 46px);
-    grid-template-rows: repeat(3, 42px);
-    gap: 4px;
-  }
-  .dpad button {
-    padding: 0;
-    font-size: 16px;
+  .rest-banner {
+    background: rgba(255, 183, 77, 0.14);
+    border: 1px solid rgba(255, 183, 77, 0.6);
+    color: #ffe0b2;
     border-radius: 8px;
-  }
-  .biome-info-box {
-    width: 100%;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px;
+    padding: 7px 10px;
     font-size: 12px;
-  }
-  .biome-title {
-    font-weight: 700;
-    color: var(--accent-gold);
-    margin-bottom: 2px;
-  }
-
-  /* ==========================================================================
-     中部：実況ログ
-     ========================================================================== */
-  .log-box {
-    height: 112px;
-    overflow-y: auto;
-    background: #0c101b;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 12.5px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .log-entry { border-left: 3px solid var(--border-light); padding-left: 7px; }
-  .log-sys { border-color: var(--accent-cyan); color: #cbe8ff; }
-  .log-battle { border-color: var(--accent-warm); color: #ffe0cc; }
-  .log-chain { border-color: var(--accent-gold); color: #fff0b3; font-weight: 700; }
-  .log-buddy { border-color: var(--accent-pink); color: #ffd1e6; }
-  .log-bad { border-color: var(--accent-red); color: #ffcdd2; }
-  .log-good { border-color: var(--accent-green); color: #c8f7dc; }
-
-  /* ==========================================================================
-     下部5タブ
-     ========================================================================== */
-  .tabs-nav {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 4px;
-  }
-  .tab-btn {
-    padding: 9px 4px;
-    font-size: 12px;
-    border-radius: 8px 8px 0 0;
-    border-bottom: none;
-    background: var(--bg-deep);
-    color: var(--text-muted);
-  }
-  .tab-btn.active {
-    background: var(--bg-panel);
-    color: var(--accent-gold);
-    border-color: var(--accent-gold);
-    border-bottom: 2px solid var(--bg-panel);
-  }
-  .tab-content {
-    display: none;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-    margin-top: -9px;
-    min-height: 290px;
-  }
-  .tab-content.active {
-    display: block;
-  }
-
-  /* ==========================================================================
-     探索・戦闘UI
-     ========================================================================== */
-  .action-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .battle-card {
-    background: linear-gradient(180deg, #1d2238, #141829);
-    border: 1px solid var(--accent-warm);
-    border-radius: 10px;
-    padding: 12px;
-  }
-  .enemy-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     margin-bottom: 8px;
-    flex-wrap: wrap;
-    gap: 6px;
+    display: none;
   }
-  .enemy-intent {
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .intent-red { background: rgba(239,83,80,0.22); border: 1px solid #ef5350; color: #ff8a80; }
-  .intent-blue { background: rgba(79,195,247,0.22); border: 1px solid #4fc3f7; color: #81d4fa; }
-  .intent-green { background: rgba(88,214,141,0.22); border: 1px solid #58d68d; color: #a5f3c8; }
-
-  .battle-cmds {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-top: 10px;
-  }
-  @media (max-width: 550px) {
-    .battle-cmds { grid-template-columns: repeat(2, 1fr); }
-  }
-  .cmd-red { background: linear-gradient(135deg, #8e2424, #5c1414); border-color: #ef5350; flex-direction: column; padding: 10px 6px; }
-  .cmd-blue { background: linear-gradient(135deg, #1b5e8a, #103a57); border-color: #4fc3f7; flex-direction: column; padding: 10px 6px; }
-  .cmd-green { background: linear-gradient(135deg, #1d6e42, #104528); border-color: #58d68d; flex-direction: column; padding: 10px 6px; }
-  .cmd-run { background: linear-gradient(135deg, #524b6b, #332e45); border-color: #b39ddb; flex-direction: column; padding: 10px 6px; }
-
-  /* ==========================================================================
-     装備・文字幅・合成釜UI
-     ========================================================================== */
-  .r-common { color: var(--r-common); }
-  .r-uncommon { color: var(--r-uncommon); }
-  .r-rare { color: var(--r-rare); }
-  .r-epic { color: var(--r-epic); }
-  .r-legend { color: var(--r-legend); }
-  .r-mythic {
-    background: linear-gradient(90deg, #ff80ab, #ffd54f, #69f0ae, #40c4ff);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    font-weight: 800;
-  }
-
-  .half-char {
-    color: var(--accent-cyan);
-    background: rgba(79,195,247,0.14);
-    border-radius: 2px;
-    padding: 0 1px;
-  }
-  .just-fit-badge {
-    background: linear-gradient(90deg, #f4c44e, #ff9800);
-    color: #1a1200;
-    font-size: 10px;
-    font-weight: 900;
-    padding: 1px 6px;
-    border-radius: 4px;
-    box-shadow: 0 0 8px rgba(244,196,78,0.6);
-  }
-  .forced-fit-badge {
-    background: #545b70;
-    color: #cfd6e8;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 4px;
-  }
-  .overflow-badge {
-    background: var(--accent-red);
+  .btn-rest-safe {
+    background: linear-gradient(135deg, #2e7d32, #f57c00);
     color: #fff;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 1px 6px;
-    border-radius: 4px;
+    border-color: #ffd54f;
+    box-shadow: 0 0 10px rgba(255, 183, 77, 0.35);
   }
-  .dup-badge {
-    background: rgba(239,83,80,0.22);
-    border: 1px solid var(--accent-red);
-    color: #ffab91;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 4px;
-  }
-
-  .equip-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .equip-slot {
-    background: var(--bg-card);
+  .minimap-canvas-wrap {
+    background: #05080d;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 8px;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-  .equip-slot:hover {
-    background: var(--bg-card-hover);
-    border-color: var(--accent-cyan);
-  }
-  .equip-slot.just-fit {
-    border-color: var(--accent-gold);
-    box-shadow: 0 0 10px rgba(244,196,78,0.22);
-  }
-  .equip-slot.overflow {
-    border-color: var(--accent-red);
-  }
-  .slot-label {
-    font-size: 11px;
-    color: var(--text-muted);
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 3px;
+    justify-content: center;
+    overflow: auto;
   }
-  .equip-name {
-    font-size: 14px;
-    font-weight: 700;
-    word-break: break-all;
-    margin-bottom: 4px;
+  #minimapCanvas {
+    width: 100%;
+    max-width: 525px;
+    height: auto;
+    image-rendering: pixelated;
+    border-radius: 6px;
+    cursor: pointer;
   }
-  .equip-meta {
+  .minimap-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     font-size: 11.5px;
     color: var(--text-muted);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .inv-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-    gap: 8px;
-    max-height: 280px;
-    overflow-y: auto;
-    padding-right: 4px;
-  }
-  .inv-item {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-  .inv-item:hover {
-    background: var(--bg-card-hover);
-    border-color: var(--accent-cyan);
-  }
-  .inv-item.just-fit { border-color: var(--accent-gold); }
-
-  /* 詳細モーダル用スタイル */
-  .flavor-box {
-    background: rgba(12, 16, 27, 0.75);
-    border-left: 3px solid var(--accent-gold);
-    padding: 8px 10px;
-    border-radius: 6px;
-    font-size: 12.5px;
-    color: #d6dff2;
-    font-style: italic;
-    margin: 8px 0;
-  }
-  .stat-compare-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin: 8px 0;
-  }
-  .stat-cell {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 8px;
-    font-size: 12px;
-  }
-  .stat-val { font-size: 15px; font-weight: 800; }
-  .diff-up { color: var(--accent-green); font-size: 11px; font-weight: 700; margin-left: 4px; }
-  .diff-down { color: var(--accent-red); font-size: 11px; font-weight: 700; margin-left: 4px; }
-  .diff-eq { color: var(--text-muted); font-size: 11px; margin-left: 4px; }
-
-  .apt-row {
-    display: grid;
-    grid-template-columns: 76px 1fr 44px;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    margin-bottom: 5px;
-  }
-  .apt-track {
-    height: 8px;
-    background: var(--bg-deep);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  .apt-fill-red { height: 100%; background: linear-gradient(90deg, #c62828, #ff7043); }
-  .apt-fill-blue { height: 100%; background: linear-gradient(90deg, #1565c0, #4fc3f7); }
-  .apt-fill-green { height: 100%; background: linear-gradient(90deg, #2e7d32, #69f0ae); }
-  .apt-fill-run { height: 100%; background: linear-gradient(90deg, #6a1b9a, #ce93d8); }
-
-  .part-detail-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px;
-    margin-bottom: 6px;
-    font-size: 12px;
-  }
-  .part-detail-card.dimmed { opacity: 0.72; border-style: dashed; border-color: var(--accent-red); }
-  .dex-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 6px;
-    max-height: 220px;
-    overflow-y: auto;
     margin-top: 8px;
   }
-
-  /* 合成釜 */
-  .forge-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-  @media (max-width: 600px) {
-    .forge-grid { grid-template-columns: 1fr; }
-  }
-  .forge-box {
-    background: var(--bg-card);
-    border: 1px dashed var(--border-light);
-    border-radius: 10px;
-    padding: 10px;
-  }
-  .width-gauge-wrap {
-    background: var(--bg-deep);
-    border-radius: 6px;
-    height: 14px;
-    overflow: hidden;
-    margin: 6px 0;
-    border: 1px solid var(--border);
-  }
-  .width-gauge-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #4fc3f7, #58d68d);
-    transition: width 0.2s ease;
-  }
-  .width-gauge-fill.just { background: linear-gradient(90deg, #f4c44e, #ff9800); }
-  .width-gauge-fill.over { background: var(--accent-red); }
-
-  .part-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 6px;
-  }
-  .part-chip {
-    background: var(--bg-deep);
-    border: 1px solid var(--border-light);
-    border-radius: 6px;
-    padding: 3px 7px;
-    font-size: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  /* ==========================================================================
-     モーダル共通
-     ========================================================================== */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(6, 9, 18, 0.82);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    padding: 12px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-box {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-light);
-    border-radius: 14px;
-    max-width: 560px;
-    width: 100%;
-    max-height: 92vh;
-    overflow-y: auto;
-    padding: 16px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
-  }
-  .modal-title {
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--accent-gold);
-    margin: 0 0 10px 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .form-group {
-    margin-bottom: 10px;
-  }
-  .form-group label {
-    display: block;
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-bottom: 4px;
-    font-weight: 700;
-  }
-  input[type="text"], select, textarea {
-    width: 100%;
-    background: var(--bg-deep);
-    border: 1px solid var(--border-light);
-    color: var(--text-main);
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 13px;
-    font-family: inherit;
-  }
-  textarea { resize: vertical; min-height: 90px; }
-
-  /* アイコントリミングCanvas */
-  .crop-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-  #cropCanvas {
-    width: 240px;
-    height: 240px;
-    border-radius: 50%;
-    border: 3px solid var(--accent-gold);
-    background: #0b0e18;
-    cursor: grab;
-    touch-action: none;
-  }
-  #cropCanvas:active { cursor: grabbing; }
-
-  .toast {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: #232a42;
-    border: 1px solid var(--accent-gold);
-    color: #fff;
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-weight: 700;
-    font-size: 13px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    z-index: 200;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
-  }
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-</style>
-</head>
-<body>
-
-<div id="app">
+<!-- ... existing code ... -->
   <!-- 最上部ヘッダー -->
   <div class="panel top-bar">
     <div class="top-info">
+      <span class="ver-badge" title="七花 〜17文字の不思議な無人島〜">🌸 七花 v0.3b</span>
       <span id="uiDayPhase" class="pill pill-gold">1日目・朝</span>
-      <button id="uiTurnCounter" class="pill pill-turn" onclick="openTurnInfoModal()" title="タップで時間帯経過のしくみを確認">
-        ⏳ あと5行動
-        <span class="step-dots" id="uiStepDots"></span>
-      </button>
-      <span id="uiWeather" class="pill">☀️ 快晴</span>
-      <span id="uiFlowers" class="pill pill-pink">🌸 花 0/7</span>
-      <span id="uiDust" class="pill">✨ 粉 30</span>
-      <span id="uiBosses" class="pill">👑 ヌシ 0/3</span>
-    </div>
-    <div class="top-actions">
-      <button id="btnSound" class="btn-sm" onclick="toggleSound()">🔇 音:OFF</button>
-      <button class="btn-sm" onclick="openSetupModal(false)">👤 キャラ設定</button>
-      <button class="btn-sm" onclick="openSaveModal()">💾 セーブ</button>
-    </div>
-  </div>
-
-  <!-- ステータス帯 -->
-  <div class="status-strip">
-    <!-- プレイヤー -->
-    <div class="char-card" id="cardPlayer">
-      <div class="avatar-wrap">
-        <div class="speech-bubble" id="bubblePlayer"></div>
-        <img id="imgPlayer" class="avatar-img" alt="Player">
-      </div>
-      <div class="char-stats">
-        <div class="char-header">
-          <span class="char-name" id="uiPlayerName">漂流者</span>
-          <span class="flowers" id="uiPlayerFlower" title="Flower（命の残高）">✿✿✿✿✿✿</span>
+<!-- ... existing code ... -->
+  <!-- マップ＆ログ帯 -->
+  <div class="map-section">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+        <div style="font-size:12.5px; font-weight:700;">
+          <span id="uiAreaName">🌿 草原</span>
+          <span id="uiCoords" style="color:var(--text-muted); font-weight:400; font-size:11.5px;">(10, 8)</span>
+          <span id="uiExplorePct" class="badge" style="margin-left:4px; color:var(--accent-green); border-color:var(--accent-green);">踏破 0%</span>
         </div>
-        <div class="bars-grid">
-          <div class="bar-row">
-            <div class="bar-label"><span>HP</span><span id="uiPlayerHP">100/100</span></div>
-            <div class="bar-track"><div id="barPlayerHP" class="bar-fill fill-hp" style="width:100%"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-label"><span>MP(満腹)</span><span id="uiPlayerMP">100/100</span></div>
-            <div class="bar-track"><div id="barPlayerMP" class="bar-fill fill-mp" style="width:100%"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-label"><span>AP(行動)</span><span id="uiPlayerAP">30/30</span></div>
-            <div class="bar-track"><div id="barPlayerAP" class="bar-fill fill-ap" style="width:100%"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-label"><span>体温</span><span id="uiPlayerTemp">普通</span></div>
-            <div class="status-badges" id="uiPlayerBadges"></div>
-          </div>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <button class="btn-sm btn-primary" onclick="openMinimapModal()">🗺️ 全体マップ</button>
+          <button class="btn-sm" id="btnToggleMapFace" onclick="toggleMapFace()">👤 顔表示:ON</button>
         </div>
       </div>
-    </div>
-
-    <!-- バディ -->
-    <div class="char-card" id="cardBuddy">
-      <div class="avatar-wrap">
-        <div class="speech-bubble" id="bubbleBuddy"></div>
-        <img id="imgBuddy" class="avatar-img buddy" alt="Buddy">
-      </div>
-      <div class="char-stats">
-        <div class="char-header">
-          <span class="char-name" id="uiBuddyName">バディ</span>
-          <span class="flowers" id="uiBuddyFlower" title="Flower（命の残高）">✿✿✿✿✿✿</span>
-        </div>
-        <div class="bars-grid">
-          <div class="bar-row">
-            <div class="bar-label"><span>HP</span><span id="uiBuddyHP">100/100</span></div>
-            <div class="bar-track"><div id="barBuddyHP" class="bar-fill fill-hp" style="width:100%"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-label"><span>MP(満腹)</span><span id="uiBuddyMP">100/100</span></div>
-            <div class="bar-track"><div id="barBuddyMP" class="bar-fill fill-mp" style="width:100%"></div></div>
-          </div>
-        </div>
-        <div class="equip-meta" style="margin-top:2px;">
-          <span>援護武器: <b id="uiBuddyWeapon" style="color:var(--accent-pink); cursor:pointer; text-decoration:underline;" onclick="openBuddyWeaponDetail()">なし</b></span>
-          <span id="uiBuddyBadges"></span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 中上部：ファミコン風ドットマップ -->
-  <div class="panel map-section">
-    <div class="map-canvas-wrap">
-      <canvas id="mapCanvas" width="480" height="352"></canvas>
-      <div id="chainPopup" class="chain-popup">⚡3 CHAIN!</div>
-    </div>
-    <div class="map-controls">
-      <div class="biome-info-box">
-        <div class="biome-title" id="uiBiomeName">🌿 草原 (7, 5)</div>
-        <div id="uiBiomeDesc" style="color:var(--text-muted); font-size:11.5px;">穏やかな気候。体温が平熱に戻る。</div>
-      </div>
-      <div class="dpad">
-        <div></div>
-        <button onclick="movePlayer(0,-1)" aria-label="上">▲</button>
-        <div></div>
-        <button onclick="movePlayer(-1,0)" aria-label="左">◀</button>
-        <button onclick="doExplore()" class="btn-primary" title="周囲を探索">🔍</button>
-        <button onclick="movePlayer(1,0)" aria-label="右">▶</button>
-        <div></div>
-        <button onclick="movePlayer(0,1)" aria-label="下">▼</button>
-        <div></div>
-      </div>
-      <div style="display:flex; gap:5px; width:100%; justify-content:center;">
-        <button class="btn-sm" onclick="toggleMapIcon()" id="btnMapIcon">🙂 マップ顔:ON</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 中部：実況・戦闘ログ -->
-  <div class="log-box" id="logBox"></div>
-
-  <!-- 下部5タブナビ -->
-  <div class="tabs-nav">
-    <button class="tab-btn active" onclick="switchTab('explore', this)">🧭 探索/戦闘</button>
-    <button class="tab-btn" onclick="switchTab('equip', this)">🎒 装備/倉庫</button>
-    <button class="tab-btn" onclick="switchTab('forge', this)">⚒️ 17文字釜</button>
-    <button class="tab-btn" onclick="switchTab('buddy', this)">💕 バディ/アビ</button>
-    <button class="tab-btn" onclick="switchTab('diary', this)">📖 日誌/図鑑</button>
-  </div>
-
+      <div id="mapGrid" class="map-grid"></div>
+<!-- ... existing code ... -->
   <!-- タブ1：探索／戦闘 -->
   <div class="panel tab-content active" id="tab-explore">
     <div id="exploreView">
+      <div id="restSafeBanner" class="rest-banner"></div>
       <div class="action-row">
         <button class="btn-primary" onclick="doExplore()">🔍 周辺を探索 (AP-3 / 1行動)</button>
-        <button class="btn-green" onclick="doRest()">⛺ 少し休む (HP/AP回復 / 1行動)</button>
+        <button class="btn-danger" onclick="seekBattle()">⚔️ 気配を探して戦う (AP-2 / 1行動)</button>
+        <button class="btn-green" id="btnRestAction" onclick="doRest()">⛺ 少し休む (HP/AP回復 / 1行動)</button>
         <button class="btn-gold" id="btnBouquet" onclick="makeBouquet()" style="display:none;">💐 七色のブーケで脱出！</button>
         <button class="btn-pink" onclick="openCampfireModal(false)">🔥 焚き火日誌 (0行動)</button>
       </div>
-      <div id="encounterBox" style="display:none;" class="battle-card">
-        <div class="enemy-header">
-          <div>
-            <div style="font-size:15px; font-weight:800;" id="encTitle">変人漂流者が現れた！</div>
-            <div style="font-size:12px; color:var(--text-muted);" id="encSub">装備: ...</div>
-          </div>
-        </div>
-        <div class="action-row" style="margin-bottom:0;">
-          <button class="btn-danger" onclick="startBattle()">⚔️ 戦う</button>
-          <button class="btn-gold" id="btnTrade" onclick="doTrade()">🤝 物々交換する</button>
-          <button onclick="ignoreEncounter()">👀 見なかったことにして去る</button>
-        </div>
-      </div>
-      <div id="exploreHint" style="font-size:12px; color:var(--text-muted); margin-top:8px;">
-        💡 マップをタップするか矢印キーで移動できます。落ちているアイコン（🎁武器 🍎食料 💊薬箱 🌸花 👤漂流者 👑ヌシ）に重なるか「周辺を探索」で拾えます。
-      </div>
-    </div>
-
-    <div id="battleView" style="display:none;" class="battle-card">
-      <div class="enemy-header">
-        <div>
-          <div style="font-size:16px; font-weight:800;" id="btlEnemyName">敵の名前</div>
-          <div style="font-size:12px; color:var(--accent-gold);" id="btlEnemyWeapon"></div>
-        </div>
-        <div id="btlEnemyIntent" class="enemy-intent intent-red">気配：🔴 赤（力任せ）</div>
-      </div>
-      <div class="bar-row" style="margin-bottom:8px;">
-        <div class="bar-label">
-          <span>敵HP <span id="btlEnemyStatus"></span></span>
-          <span id="btlEnemyHPText">100/100</span>
-        </div>
-        <div class="bar-track" style="height:10px;"><div id="btlEnemyHPBar" class="bar-fill fill-hp" style="width:100%"></div></div>
-      </div>
-      <div class="battle-cmds">
-        <button class="cmd-red" onclick="battleTurn('red')">
-          <span>🔴 赤（パワー）</span>
-          <small style="font-weight:400; opacity:0.85;">緑に強い</small>
-        </button>
-        <button class="cmd-blue" onclick="battleTurn('blue')">
-          <span>🔵 青（技巧・守）</span>
-          <small style="font-weight:400; opacity:0.85;">赤に強い</small>
-        </button>
-        <button class="cmd-green" onclick="battleTurn('green')">
-          <span>🟢 緑（連撃・速）</span>
-          <small style="font-weight:400; opacity:0.85;">青に強い</small>
-        </button>
-        <button class="cmd-run" onclick="battleTurn('run')">
-          <span>💨 逃走</span>
-          <small style="font-weight:400; opacity:0.85;">スタコラ撤退</small>
-        </button>
-      </div>
-      <div class="action-row" style="margin-top:8px; margin-bottom:0;">
-        <button class="btn-pink btn-sm" onclick="useFlowerBurst()">✿ Flower解放 (Flower-1 / 次ターン超強化)</button>
-        <button class="btn-sm" onclick="switchTab('equip', document.querySelectorAll('.tab-btn')[1])">🎒 アイテムを使う</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- タブ2：装備＆倉庫 -->
-  <div class="panel tab-content" id="tab-equip">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-      <strong style="color:var(--accent-gold);">⚔️ 現在の装備（5枠）</strong>
-      <div style="font-size:12px; color:var(--text-muted);" id="uiTotalStats">ATK:0 / DEF:0 / SPD:0 / 上限:17.0文字</div>
-    </div>
-    <div class="equip-grid" id="equippedSlots"></div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin:10px 0 6px;">
-      <strong>🎒 倉庫（装備） <span id="uiInvCount" style="color:var(--text-muted); font-size:12px;"></span></strong>
-      <button class="btn-sm" onclick="salvageDupCommons()">🧹 ダブり無印素体を一括分解（各1本キープ）</button>
-    </div>
-    <div class="inv-list" id="invEquipList"></div>
-
-    <div style="margin:12px 0 6px;"><strong>🍎 食料・薬・特殊アイテム</strong></div>
-    <div class="inv-list" id="invItemList" style="max-height:160px;"></div>
-  </div>
-
-  <!-- タブ3：17文字合成釜 -->
-  <div class="panel tab-content" id="tab-forge">
-    <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
-      ⚒️ <strong>不可逆・全強制引き継ぎルール</strong>：素材のオプションは<strong>すべてまとめて</strong>ベースへ合体します（削り不可）。上限ぴったりで<span class="just-fit-badge">JUST FIT!!</span>（ステ+25%）。同じパーツが2個以上あると『くどい→うるさい→舌を噛んだ』の3段階ペナルティが発生します。
-    </div>
-    <div class="forge-grid">
-      <div class="forge-box">
-        <div style="font-weight:700; margin-bottom:6px;">左：ベース装備（残る側）</div>
-        <select id="forgeBaseSelect" onchange="renderForge()"></select>
-        <div id="forgeBaseInfo" style="margin-top:8px;"></div>
-      </div>
-      <div class="forge-box">
-        <div style="font-weight:700; margin-bottom:6px;">右：素材装備（OP1個以上・消滅）</div>
-        <select id="forgeMatSelect" onchange="renderForge()"></select>
-        <div id="forgeMatInfo" style="margin-top:8px;"></div>
-      </div>
-    </div>
-    <div class="panel" style="background:var(--bg-deep); margin-bottom:0;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-        <strong>✨ 完成予想プレビュー</strong>
-        <span id="forgeWidthText" style="font-weight:800;">0.0 / 17.0</span>
-      </div>
-      <div class="width-gauge-wrap"><div id="forgeWidthBar" class="width-gauge-fill" style="width:0%"></div></div>
-      <div id="forgePreviewName" style="font-size:17px; font-weight:800; margin:6px 0; min-height:24px;">ベースと素材を選んでください</div>
-      <div id="forgeWarnings" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
-      <div class="action-row" style="margin-bottom:0;">
-        <button class="btn-gold" id="btnDoForge" onclick="executeForge()" disabled>⚒️ 合成を実行する (粉 10)</button>
-        <button class="btn-sm" id="btnUseWhetstone" onclick="useWhetstoneOnBase()" style="display:none;">🪨 真っ白な砥石で素体に戻す</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- タブ4：バディ＆アビリティ -->
-  <div class="panel tab-content" id="tab-buddy">
-    <div style="font-weight:700; color:var(--accent-pink); margin-bottom:8px;">💕 バディコマンド</div>
-    <div class="action-row">
-      <button class="btn-pink" onclick="buddyAction('bite')">🦷 バディをかじる (HP小減/MP回復)</button>
-      <button class="btn-green" onclick="buddyAction('touch')">🤝 ふれあう (AP-5/HP＆体温回復/魅了解除)</button>
-      <button class="btn-danger" onclick="buddyAction('slap')">✋ ビンタする (HP10%減/スタン・魅了解除)</button>
-      <button class="btn-gold" onclick="buddyAction('kiss')">💋 キスで蘇生 (Flower-2)</button>
-    </div>
-    <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
-      💡 バディへの「お下がり武器」は、装備/倉庫タブの各武器から渡せます。渡した武器で戦闘中に援護追撃してくれます！
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <strong style="color:var(--accent-cyan);">🌟 習得アビリティ（3枠）</strong>
-      <button class="btn-sm" id="btnResetAbil" onclick="openAbilResetModal()">🔄 2・3枠目をリセット (残り1回)</button>
-    </div>
-    <div class="equip-grid" id="abilityCards"></div>
-  </div>
-
-  <!-- タブ5：AI日誌＆図鑑 -->
-  <div class="panel tab-content" id="tab-diary">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-      <strong style="color:var(--accent-gold);">📝 AIバディ連携（いつでも日誌コピー）</strong>
-      <button class="btn-gold btn-sm" onclick="copyAIDiary()">📋 AIバディ用日誌をコピー</button>
-    </div>
-    <textarea id="aiDiaryPreview" readonly style="margin-bottom:12px; font-size:12px;"></textarea>
-
-    <div style="font-weight:700; color:var(--accent-cyan); margin-bottom:6px;">📖 クソネーム＆発見図鑑 <span id="uiDexRate" style="font-size:12px; color:var(--text-muted);"></span></div>
-    <div id="dexSummary" style="font-size:12px; color:var(--text-muted); margin-bottom:8px;"></div>
-    <div style="font-weight:700; margin-bottom:4px;">🏆 殿堂入りクソネーム装備</div>
-    <div id="hallOfFame" class="part-chips" style="margin-bottom:10px;"></div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
-      <button class="btn-sm btn-primary" onclick="renderDexEntries('bases')">発見した本体</button>
-      <button class="btn-sm" onclick="renderDexEntries('parts')">発見したパーツ</button>
-      <button class="btn-sm" onclick="renderDexEntries('accs')">発見したアクセ</button>
-    </div>
-    <div id="dexEntriesGrid" class="dex-grid"></div>
-  </div>
-</div>
-
-<!-- ==========================================================================
-     モーダル群
-     ========================================================================== -->
-
+<!-- ... existing code ... -->
 <!-- 1. キャラ＆バディ登録モーダル -->
 <div class="modal-backdrop" id="modalSetup">
   <div class="modal-box">
-    <h2 class="modal-title">🏝️ フタハナ島 漂流者登録</h2>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
-      <div class="form-group">
-        <label>プレイヤー名</label>
-        <input type="text" id="inPlayerName" value="漂流者" maxlength="14">
-        <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
-          <img id="prevSetupPlayer" class="avatar-img" style="width:44px;height:44px;" alt="">
-          <button class="btn-sm" onclick="openCropModal('player')">📷 アイコン登録</button>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>バディ名</label>
-        <input type="text" id="inBuddyName" value="バディ" maxlength="14">
-        <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
-          <img id="prevSetupBuddy" class="avatar-img buddy" style="width:44px;height:44px;" alt="">
-          <button class="btn-sm" onclick="openCropModal('buddy')">📷 アイコン登録</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="setupAbilArea">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <label style="margin:0; font-weight:700; color:var(--accent-cyan);">🌟 アビリティ3枠</label>
-        <div style="display:flex; gap:6px;">
-          <button class="btn-sm btn-primary" onclick="setAbilMode('select')">自分で選ぶ</button>
-          <button class="btn-sm btn-pink" onclick="setAbilMode('random')">🎲 ランダム異能配布</button>
-        </div>
-      </div>
-      <div id="abilSelectBox">
-        <div class="form-group"><label>1枠目（特別枠）</label><select id="selAbil1"></select></div>
-        <div class="form-group"><label>2枠目</label><select id="selAbil2"></select></div>
-        <div class="form-group"><label>3枠目</label><select id="selAbil3"></select></div>
-      </div>
-      <div id="abilRandomBox" style="display:none; background:var(--bg-card); padding:10px; border-radius:8px; font-size:12.5px; margin-bottom:10px;">
-        🎲 ランダム異能モード：「声がいい（特に意味はない）」などのネタ枠も含めて3つがランダム配布されます！
-      </div>
-    </div>
-
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-      <button id="btnCancelSetup" onclick="closeModal('modalSetup')">閉じる</button>
-      <button class="btn-gold" onclick="confirmSetup()">🏝️ この設定で出発／更新！</button>
-    </div>
-  </div>
-</div>
-
-<!-- 2. 手動アジャスト付きアイコントリミングモーダル -->
-<div class="modal-backdrop" id="modalCrop">
-  <div class="modal-box" style="max-width:400px;">
-    <h2 class="modal-title">📷 アイコン手動アジャスト</h2>
-    <div class="crop-area">
-      <input type="file" id="cropFileInput" accept="image/*" style="width:100%; font-size:12px;">
-      <canvas id="cropCanvas" width="240" height="240"></canvas>
-      <div style="font-size:11.5px; color:var(--text-muted);">ドラッグで位置調整・スライダーで拡大縮小</div>
-      <div style="width:100%; display:flex; align-items:center; gap:8px;">
-        <span style="font-size:12px;">縮小</span>
-        <input type="range" id="cropZoom" min="0.5" max="3.0" step="0.02" value="1.0" style="flex:1;">
-        <span style="font-size:12px;">拡大</span>
-      </div>
-      <div style="display:flex; gap:8px; width:100%; justify-content:flex-end; margin-top:6px;">
-        <button onclick="closeModal('modalCrop')">キャンセル</button>
-        <button class="btn-gold" onclick="confirmCrop()">✅ 切り抜いて保存</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 3. 焚き火タイム（AIバディ日誌＆ボーナス還元）モーダル -->
-<div class="modal-backdrop" id="modalCampfire">
-  <div class="modal-box">
-    <h2 class="modal-title" id="campTitle">🔥 焚き火タイム（1日目・夜）</h2>
-    <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">
-      今日起きた出来事をいつものAIバディにコピーして見せよう！AIが選んだボーナスを1タップで受け取って翌朝へ進みます（スキップも可）。
-    </p>
-    <textarea id="campDiaryText" readonly style="min-height:130px; font-size:12px; margin-bottom:8px;"></textarea>
-    <div style="margin-bottom:12px;">
-      <button class="btn-gold" style="width:100%;" onclick="copyCampDiary()">📋 AIバディ用日誌をクリップボードにコピー</button>
-    </div>
-    <div style="font-size:12px; font-weight:700; margin-bottom:6px;">🎁 今夜の焚き火ボーナスを受け取る：</div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-      <button class="btn-green" onclick="claimCampBonus('A')">A: 絆が深まった<br><small>(HP/体温回復)</small></button>
-      <button class="btn-primary" onclick="claimCampBonus('B')">B: 謎の差し入れ<br><small>(おにぎり+1)</small></button>
-      <button class="btn-gold" onclick="claimCampBonus('C')">C: ツッコミが冴えた<br><small>(鍛冶の粉+15)</small></button>
-      <button onclick="claimCampBonus('SKIP')">⏭️ スキップして進む</button>
-    </div>
-  </div>
-</div>
-
-<!-- 4. セーブ管理モーダル -->
-<div class="modal-backdrop" id="modalSave">
-  <div class="modal-box">
-    <h2 class="modal-title">💾 セーブデータ管理</h2>
-    <div class="action-row">
-      <button class="btn-primary" onclick="saveGame(true)">💾 今すぐ手動セーブ</button>
-      <button class="btn-gold" onclick="exportSaveJSON()">📤 JSONエクスポート</button>
-      <button class="btn-danger" onclick="askNewGame()">🔄 新しく最初から遊ぶ</button>
-    </div>
-    <div class="form-group">
-      <label>JSONインポート（エクスポートした文字列を貼り付け）</label>
-      <textarea id="importJsonText" placeholder="ここにセーブJSONを貼り付け..."></textarea>
-    </div>
-    <div style="display:flex; justify-content:flex-end; gap:8px;">
-      <button onclick="closeModal('modalSave')">閉じる</button>
-      <button class="btn-green" onclick="importSaveJSON()">📥 インポート実行</button>
-    </div>
-  </div>
-</div>
-
-<!-- 5. カスタム確認ダイアログ（alert/confirm不使用） -->
-<div class="modal-backdrop" id="modalConfirm">
-  <div class="modal-box" style="max-width:420px;">
-    <h2 class="modal-title" id="confirmTitle">確認</h2>
-    <p id="confirmMsg" style="font-size:13.5px; line-height:1.6;"></p>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-      <button id="confirmCancelBtn" onclick="closeModal('modalConfirm')">やめる</button>
-      <button id="confirmOkBtn" class="btn-danger">実行する</button>
-    </div>
-  </div>
-</div>
-
-<!-- 6. リザルト／クリア記念カードモーダル -->
-<div class="modal-backdrop" id="modalResult">
-  <div class="modal-box">
-    <h2 class="modal-title" id="resTitle">🎉 フタハナ島 生還！</h2>
-    <div style="display:flex; align-items:center; justify-content:center; gap:18px; margin:12px 0;">
-      <div style="text-align:center;">
-        <img id="resImgP" class="avatar-img" style="width:74px;height:74px;margin:0 auto 4px;" alt="">
-        <div id="resNameP" style="font-weight:700;"></div>
-      </div>
-      <div style="font-size:24px;">✿</div>
-      <div style="text-align:center;">
-        <img id="resImgB" class="avatar-img buddy" style="width:74px;height:74px;margin:0 auto 4px;" alt="">
-        <div id="resNameB" style="font-weight:700;"></div>
-      </div>
-    </div>
-    <div id="resSummary" style="background:var(--bg-card); padding:10px; border-radius:8px; font-size:13px; margin-bottom:12px;"></div>
-    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
-      <button class="btn-gold" onclick="copyAIDiary()">📋 記念日誌をAIにコピー</button>
-      <button class="btn-primary" onclick="restartKeepDex()">🏝️ 図鑑を引き継いで次の島へ</button>
-    </div>
-  </div>
-</div>
-
-<!-- 7. 時間帯経過（ターン）説明モーダル -->
-<div class="modal-backdrop" id="modalTurnInfo">
-  <div class="modal-box" style="max-width:440px;">
-    <h2 class="modal-title">⏳ 時間帯経過（ターン進行）のしくみ</h2>
-    <div id="turnInfoSummary" style="background:var(--bg-card); padding:10px; border-radius:8px; margin-bottom:10px; font-size:13px;"></div>
-    <div style="font-size:12.5px; line-height:1.65;">
-      <div style="margin-bottom:6px;"><strong>▶ 行動を消費するもの（1行動）：</strong><br>マップ移動、周辺を探索、少し休む</div>
-      <div style="margin-bottom:6px;"><strong>▶ 行動を消費しないもの（0行動）：</strong><br>装備・アイテム詳細確認、装備変更、17文字合成、バディコマンド、日誌確認</div>
-      <div style="margin-bottom:6px;"><strong>▶ 5行動ごとに時間帯が進行（朝→昼→夕→夜）：</strong>
-        <ul style="margin:4px 0 0 18px; padding:0;">
-          <li>HPが少し自然回復、APも回復します</li>
-          <li>時間経過でMP（満腹）が少し減少します</li>
-          <li>砂漠・雪原・天候に応じて体温が変動します</li>
-          <li>毒状態の場合は少量のスリップダメージを受けます</li>
-          <li><strong>夜が終わると「焚き火タイム」</strong>に入り、AIバディへの日誌コピー＆ボーナス還元後、翌朝へ進みます</li>
-        </ul>
-      </div>
-    </div>
-    <div style="display:flex; justify-content:flex-end; margin-top:12px;">
-      <button class="btn-primary" onclick="closeModal('modalTurnInfo')">わかった！</button>
-    </div>
-  </div>
-</div>
-
-<!-- 8. アイテム詳細モーダル -->
-<div class="modal-backdrop" id="modalItemDetail">
-  <div class="modal-box" style="max-width:440px;">
-    <h2 class="modal-title" id="itemDetTitle">🍎 アイテム名</h2>
-    <div id="itemDetMeta" style="font-size:12px; color:var(--accent-cyan); margin-bottom:6px;"></div>
-    <div id="itemDetEffect" style="background:var(--bg-card); padding:10px; border-radius:8px; font-size:13px; margin-bottom:6px;"></div>
-    <div id="itemDetRisk" style="display:none; background:rgba(239,83,80,0.16); border:1px solid var(--accent-red); padding:8px; border-radius:8px; font-size:12px; color:#ffcdd2; margin-bottom:6px;"></div>
-    <div class="flavor-box" id="itemDetFlavor"></div>
-    <div class="action-row" id="itemDetActions" style="margin-top:12px; margin-bottom:0; justify-content:flex-end;"></div>
-  </div>
-</div>
-
-<!-- 9. 装備詳細モーダル（どこからでも閲覧可能） -->
-<div class="modal-backdrop" id="modalEquipDetail">
-  <div class="modal-box" style="max-width:560px;">
     <h2 class="modal-title">
-      <span id="eqDetHeader">⚔️ 装備詳細</span>
-      <button class="btn-sm" onclick="closeModal('modalEquipDetail')">✕</button>
+      <span>🏝️ 七花 〜17文字の不思議な無人島〜 <span class="ver-badge">v0.3b</span></span>
+      <button class="btn-sm btn-primary" onclick="openHelpModal()">？遊び方</button>
     </h2>
-    <div id="eqDetName" style="font-size:18px; font-weight:800; word-break:break-all; margin-bottom:6px;"></div>
-    <div id="eqDetBadges" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;"></div>
-
-    <div id="eqDetWidthSection">
-      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
-        <span>文字幅ゲージ</span>
-        <span id="eqDetWidthText">0.0 / 17.0</span>
-      </div>
-      <div class="width-gauge-wrap"><div id="eqDetWidthBar" class="width-gauge-fill" style="width:0%"></div></div>
-      <div id="eqDetWidthChips" class="part-chips" style="margin-bottom:10px;"></div>
+<!-- ... existing code ... -->
+<!-- 10. ？遊び方（5タブガイド）モーダル -->
+<div class="modal-backdrop" id="modalHelp">
+  <div class="modal-box" style="max-width:580px;">
+    <h2 class="modal-title">
+      <span>📖 遊び方ガイド（七花 v0.3b）</span>
+      <button class="btn-sm" onclick="closeModal('modalHelp')">✕</button>
+    </h2>
+<!-- ... existing code ... -->
+    <div class="help-pane" id="helpPane1">
+      <strong>🗺️ 広大な変な形の無人島（35×24マス）＆全体マップ</strong><br>
+      ・メイン画面は自キャラ中心の<b>13×11マス</b>で追従スクロール表示。<b>[🗺️ 全体マップ]</b>で島全体・踏破率・発見済みスポットを一望できます（『飛行』アビリティがあれば踏破済みマスへファストトラベル可能！）。<br>
+      ・<b>⛺ 休憩ポイント（安全地帯）</b>：島の要所に7ヶ所点在。乗ると<b>絶対に襲われず体温が平熱にリセット</b>され、専用ボタンでHP・APを大きく回復できます。落ち着いて17文字合成する拠点に最適！<br><br>
+      <strong>🌿 8つの地形とサバイバル管理</strong><br>
+      ・<b>🌿草原 / 🌸花畑</b>：穏やかで体温が平熱に戻る。花畑は回復大＆七色の花。<br>
+      ・<b>🌲森林</b>：食料・キノコ豊富。『やや湿った』産地。<br>
+      ・<b>🏚️廃墟</b>：薬箱・日用品・近代兵器・『半額の』産地。<br>
+      ・<b>🏜️砂漠半島 / ❄️雪原尾根</b>：暑さ・寒さで体温変動。伝説武器やこたつ布団が眠る。<br>
+      ・<b>☣️汚染区域</b>：毒＆HP減だが呪いパーツや超レア『真っ白な砥石』が出る！<br>
+      ・<b>🌊浅瀬・海</b>：移動は重いが北西の離れ小島へ渡れたり、消防車やステルス戦闘機が沈んでいる。<br>
+      ※<b>MP(まんぷく)</b>が0になると歩くたびHPが減ります。食料やバディをかじって凌ぎましょう。
     </div>
-
-    <div id="eqDetStatsSection">
-      <div style="font-size:12px; font-weight:700; color:var(--text-muted);" id="eqDetCompareLabel">最終ステータス（現在装備との比較）</div>
-      <div class="stat-compare-grid" id="eqDetStatsGrid"></div>
+<!-- ... existing code ... -->
+<!-- 13. 島全体 俯瞰ミニマップモーダル -->
+<div class="modal-backdrop" id="modalMinimap">
+  <div class="modal-box" style="max-width:600px;">
+    <h2 class="modal-title">
+      <span>🗺️ 七花の島 全体マップ <span id="minimapPctBadge" class="ver-badge">踏破 0%</span></span>
+      <button class="btn-sm" onclick="closeModal('modalMinimap')">✕</button>
+    </h2>
+    <div id="minimapFlyHint" style="font-size:12px; color:var(--accent-gold); margin-bottom:6px; display:none;">
+      🕊️ 【飛行】発動中！ 踏破済みのマスをタップすると瞬時にファストトラベルできます。
     </div>
-
-    <div id="eqDetAptSection" style="background:var(--bg-deep); padding:8px 10px; border-radius:8px; margin:8px 0;">
-      <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">3色コマンド適性＆逃走適性</div>
-      <div id="eqDetAptBars"></div>
+    <div class="minimap-canvas-wrap">
+      <canvas id="minimapCanvas" width="525" height="360"></canvas>
     </div>
-
-    <div id="eqDetPenaltyBox" style="display:none; background:rgba(239,83,80,0.16); border:1px solid var(--accent-red); padding:8px 10px; border-radius:8px; font-size:12px; color:#ffcdd2; margin-bottom:8px;"></div>
-
-    <div style="font-size:12px; font-weight:700; color:var(--accent-gold); margin:8px 0 4px;">📜 本体・パーツ内訳＆フレーバー</div>
-    <div id="eqDetPartsList"></div>
-
-    <div class="action-row" id="eqDetQuickActions" style="margin-top:12px; margin-bottom:0; justify-content:flex-end;"></div>
+    <div class="minimap-legend">
+      <span>🟡 現在地</span>
+      <span>⛺ 休憩ポイント</span>
+      <span>🌸 七色の花</span>
+      <span>💀 ヌシ</span>
+      <span>✨ 感知したお宝</span>
+      <span>🌫️ 暗い場所＝未踏</span>
+    </div>
+    <div id="minimapSelectedInfo" style="font-size:12px; color:var(--text-muted); margin-top:8px;">
+      マップ上をタップすると地点の情報を確認できます。
+    </div>
   </div>
 </div>
 
 <div id="toast" class="toast">通知</div>
-
-<script>
+<!-- ... existing code ... -->
 /* ==========================================================================
-   1. 厳密な文字幅計算・重複判定・ユーティリティ
+   4. ゲーム状態＆35×24 広大な「変な形の無人島」マップ生成
    ========================================================================== */
-const HALF_REGEX = /[\u0020-\u007E\uFF61-\uFF9F]/;
+const MAP_W = 35;
+const MAP_H = 24;
+const VIEW_W = 13;
+const VIEW_H = 11;
 
-/** 全角1.0 / 半角0.5 で文字列の表示幅を厳密計算 */
-function calcWidth(str) {
-  let w = 0;
-  for (const ch of str) {
-    w += HALF_REGEX.test(ch) ? 0.5 : 1.0;
-  }
-  return Math.round(w * 10) / 10;
-}
-
-/** 文字列中の半角文字数をカウント */
-function countHalfChars(str) {
-  let c = 0;
-  for (const ch of str) {
-    if (HALF_REGEX.test(ch)) c++;
-  }
-  return c;
-}
-
-/** 半角文字をシアン色でハイライトしたHTMLを生成 */
-function formatEquipNameHTML(str) {
-  let html = "";
-  for (const ch of str) {
-    const esc = ch.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-    if (HALF_REGEX.test(ch)) {
-      html += `<span class="half-char">${esc}</span>`;
-    } else {
-      html += esc;
-    }
-  }
-  return html;
-}
-
-function getEquipFullName(eq) {
-  if (!eq) return "なし";
-  const pre = (eq.prefixes || []).map(p => p.name).join("");
-  const suf = (eq.suffixes || []).map(s => s.name).join("");
-  return pre + eq.base.name + suf;
-}
-
-/** 同一装備内の重複パーツ数を計算（0=なし, 1=くどい, 2=うるさい, 3+=舌を噛んだ） */
-function getDuplicateInfo(eq) {
-  const counts = {};
-  let dupCount = 0;
-  const all = [...(eq.prefixes || []), ...(eq.suffixes || [])];
-  for (const p of all) {
-    counts[p.id] = (counts[p.id] || 0) + 1;
-    if (counts[p.id] >= 2) dupCount++;
-  }
-  let level = 0, label = "";
-  if (dupCount === 1) { level = 1; label = "くどい(空振12%)"; }
-  else if (dupCount === 2) { level = 2; label = "うるさい(被ダメ+30%)"; }
-  else if (dupCount >= 3) { level = 3; label = "舌を噛んだ(自傷＆FIT剥奪)"; }
-  return { dupCount, level, label, counts };
-}
-
-function uid() {
-  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-}
-function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-
-/** クリップボードコピー（iFrame安全版） */
-function copyTextSafe(text) {
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    document.body.removeChild(ta);
-    showToast("📋 クリップボードにコピーしました！");
-  } catch (e) {
-    showToast("コピーに失敗しました");
-  }
-}
-
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
-}
-
-/* ==========================================================================
-   2. Web Audio API 軽量レトロ効果音（初期OFF）
-   ========================================================================== */
-let soundEnabled = false;
-let audioCtx = null;
-
-function toggleSound() {
-  soundEnabled = !soundEnabled;
-  if (soundEnabled && !audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) audioCtx = new AC();
-  }
-  document.getElementById("btnSound").textContent = soundEnabled ? "🔊 音:ON" : "🔇 音:OFF";
-  if (soundEnabled) playSFX("tap");
-}
-
-function playSFX(type) {
-  if (!soundEnabled || !audioCtx) return;
-  try {
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    if (type === "tap") {
-      osc.type = "square"; osc.frequency.setValueAtTime(520, now);
-      gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-      osc.start(now); osc.stop(now + 0.06);
-    } else if (type === "drop") {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(587, now);
-      osc.frequency.setValueAtTime(880, now + 0.07);
-      gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-      osc.start(now); osc.stop(now + 0.18);
-    } else if (type === "chain") {
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(440, now);
-      osc.frequency.exponentialRampToValueAtTime(1100, now + 0.12);
-      gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      osc.start(now); osc.stop(now + 0.14);
-    } else if (type === "forge") {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(330, now);
-      osc.frequency.setValueAtTime(494, now + 0.08);
-      osc.frequency.setValueAtTime(659, now + 0.16);
-      gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-      osc.start(now); osc.stop(now + 0.3);
-    } else if (type === "justfit") {
-      osc.type = "square";
-      [523, 659, 784, 1046].forEach((f, i) => osc.frequency.setValueAtTime(f, now + i * 0.07));
-      gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-      osc.start(now); osc.stop(now + 0.38);
-    } else if (type === "hit") {
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(180, now);
-      osc.frequency.exponentialRampToValueAtTime(60, now + 0.12);
-      gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-      osc.start(now); osc.stop(now + 0.13);
-    }
-  } catch (e) {}
-}
-
-/* ==========================================================================
-   3. 豊富なデータ辞書（武器・防具・パーツ・アクセ・食料・アビリティ・地形）
-   ========================================================================== */
-const RARITY_ORDER = ["common", "uncommon", "rare", "epic", "legend", "mythic"];
-const RARITY_LABEL = { common:"Common", uncommon:"Uncommon", rare:"Rare", epic:"Epic", legend:"Legend", mythic:"Mythic" };
-
-// 武器本体（全種フレーバー付き）
-const WEAPON_BASES = [
-  { id:"w_bou", name:"棒", cat:"daily", rarity:"common", atk:6, def:1, spd:8, r:1, b:1, g:1, run:1, areas:["grass","forest"], desc:"基礎最弱だが残り16文字すべて盛れる最強の器", flavor:"そのへんに落ちていたただの木の棒。だが、余白の広さは無限の可能性を秘めている。" },
-  { id:"w_hari", name:"針", cat:"daily", rarity:"common", atk:5, def:0, spd:15, r:0.8, b:0.9, g:1.4, run:1.2, areas:["grass","ruins"], desc:"超高速。手数で連鎖トリガーを稼ぐ", flavor:"裁縫箱から転がり出たような細い針。チクチク刺す速度だけは達人級。" },
-  { id:"w_souken", name:"双剣", cat:"sword", rarity:"legend", atk:20, def:2, spd:16, r:1.2, b:1.0, g:1.4, run:1.1, multi:2, areas:["desert","snow"], desc:"2回ヒットする王道Tier S武器", flavor:"左右で一対をなす白銀の双剣。これさえあれば大抵の厨二病は治る。" },
-  { id:"w_seiken", name:"聖剣", cat:"sword", rarity:"legend", atk:26, def:5, spd:11, r:1.4, b:1.2, g:1.0, run:0.9, heal:6, areas:["desert","flower"], desc:"光属性・高火力・攻撃時小回復", flavor:"選ばれし者が抜くはずの聖なる剣。なぜか無人島の砂に雑に刺さっていた。" },
-  { id:"w_muramasa", name:"村正", cat:"sword", rarity:"epic", atk:24, def:0, spd:14, r:1.3, b:0.8, g:1.3, run:1.0, bleed:true, areas:["snow","polluted"], desc:"高会心＆攻撃時に【出血】付与", flavor:"血を吸う妖刀。握るだけでちょっと不穏なポエムを呟きたくなる。" },
-  { id:"w_calad", name:"カラドボルグ", cat:"myth", rarity:"mythic", atk:36, def:4, spd:9, r:1.6, b:1.1, g:0.9, run:0.7, areas:["desert","polluted"], desc:"神話の超高火力", flavor:"山をも両断するという神話の大剣。名前が長いのが唯一の弱点。" },
-  { id:"w_excal", name:"エクスカリバー", cat:"myth", rarity:"mythic", atk:40, def:6, spd:10, r:1.7, b:1.2, g:1.0, run:0.8, areas:["desert"], desc:"圧倒的な光の基礎火力", flavor:"約束された勝利の剣。7文字も食うが、それに見合う王者の風格がある。" },
-  { id:"w_nunuken", name:"ﾇﾇ剣", cat:"pachimon", rarity:"rare", atk:17, def:1, spd:15, r:1.1, b:1.1, g:1.3, run:1.1, multi:2, pachi:true, areas:["desert","ruins","polluted"], desc:"双剣と同じ2.0幅！2撃目がランダム属性", flavor:"目を細めれば『双剣』に見えなくもない謎の剣。なぜかちゃんと2回斬れる。" },
-  { id:"w_seiken_dog", name:"聖犬", cat:"pachimon", rarity:"rare", atk:18, def:2, spd:13, r:1.2, b:1.0, g:1.2, run:1.2, bleed:true, pachi:true, areas:["grass","forest","flower"], desc:"聖剣と空目する。噛みつき【出血】＋たまにアイテム拾い", flavor:"とても神々しいオーラを放つ柴犬。装備欄に収まっている理由は誰も知らない。" },
-  { id:"w_soncho", name:"村長", cat:"pachimon", rarity:"rare", atk:16, def:4, spd:10, r:1.1, b:1.3, g:1.0, run:1.0, heal:8, pachi:true, areas:["snow","grass"], desc:"村正の偽物。村の予算でHP回復＆バフ", flavor:"「村正かと思った？残念、村長でした！」地域の安全と予算を守る頼れるおっちゃん。" },
-  { id:"w_gung_h", name:"ｸﾞﾝｸﾞﾆﾙ", cat:"pachimon", rarity:"epic", atk:23, def:2, spd:13, r:1.3, b:1.1, g:1.2, run:1.0, pierce:true, pachi:true, areas:["desert"], desc:"半角省スペース槍。防御無視", flavor:"半角カタカナに圧縮された神槍。文字幅を節約したぶん、穂先がやたら鋭い。" },
-  { id:"w_excal_h", name:"ｴｸｽｶﾘﾊﾞｰ", cat:"pachimon", rarity:"epic", atk:26, def:3, spd:12, r:1.4, b:1.1, g:1.1, run:1.0, pachi:true, areas:["desert"], desc:"本家より圧倒的に軽い半角聖剣", flavor:"省エネ仕様の聖剣。4.0文字しか使わないため、あらゆる魔改造の土台にされる。" },
-  { id:"w_gungniso", name:"グングニソ", cat:"pachimon", rarity:"rare", atk:20, def:2, spd:11, r:1.1, b:1.2, g:1.1, run:1.0, confuse:true, pachi:true, areas:["desert","polluted"], desc:"攻撃時、敵を混乱させるパチモン", flavor:"「ル」じゃなくて「ソ」。微妙な違和感で相手の脳をバグらせる。" },
-  { id:"w_excal_daku", name:"エクスカリハ”ー", cat:"pachimon", rarity:"epic", atk:28, def:3, spd:10, r:1.4, b:1.2, g:0.9, run:0.8, stripDaku:true, pachi:true, areas:["desert","polluted"], desc:"濁点がちぎれて8.0幅。敵のバフの濁点を引きちぎる！", flavor:"濁点が分離して無駄に1文字増えている悲劇の聖剣。恨みで敵の濁点も引きちぎる。" },
-  { id:"w_roto_fake", name:"ロトのつるぎ（偽）", cat:"pachimon", rarity:"rare", atk:19, def:3, spd:10, r:1.2, b:1.1, g:1.1, run:1.0, dustBonus:true, pachi:true, areas:["ruins","desert"], desc:"（偽）が邪魔だが鍛冶の粉獲得UP", flavor:"柄の裏に油性ペンで小さく『偽』と書いてある。なぜかお金や粉を引き寄せる。" },
-  { id:"w_longinu", name:"ロングイヌのヤリ", cat:"pachimon", rarity:"epic", atk:24, def:2, spd:14, r:1.2, b:1.0, g:1.4, run:1.1, haste:true, pachi:true, areas:["forest","desert"], desc:"ヒットするたび【加速】スタック", flavor:"胴がものすごく長いダックスフント型の槍。突くたびに嬉しそうに加速する。" },
-  { id:"w_masamune_c", name:"マサムネ（鶏むね肉）", cat:"pachimon", rarity:"rare", atk:20, def:4, spd:10, r:1.2, b:1.2, g:1.0, run:1.0, heal:10, pachi:true, areas:["ruins","snow"], desc:"高タンパク。攻撃するたびHP回復", flavor:"名刀のような輝きを放つパック入り鶏むね肉。低脂質高タンパクで健康に良い。" },
-  { id:"w_kani", name:"カニほじるやつ", cat:"daily", rarity:"rare", atk:19, def:1, spd:12, r:1.1, b:1.3, g:1.2, run:1.0, pierce:true, areas:["sea","forest"], desc:"敵の装甲をほじくり出す（防御貫通）", flavor:"カニフォーク。どんな硬い鎧の隙間からも身（HP）を綺麗にほじくり出す。" },
-  { id:"w_nabe", name:"鉄の鍋蓋", cat:"daily", rarity:"uncommon", atk:10, def:12, spd:7, r:0.9, b:1.6, g:0.8, run:0.9, counter:true, areas:["ruins","grass"], desc:"武器なのに高防御＆被弾時反撃", flavor:"実家の台所にありそうな年季の入った鍋蓋。カンッ！と良い音を立てて弾く。" },
-  { id:"w_negi", name:"特売のネギ", cat:"daily", rarity:"uncommon", atk:13, def:2, spd:13, r:1.0, b:1.2, g:1.3, run:1.1, curePoison:true, areas:["ruins","grass"], desc:"良い香り。攻撃時たまに毒解除", flavor:"スーパーの袋から飛び出している長ネギ。首に巻けば風邪も毒も治る気がする。" },
-  { id:"w_slipper", name:"実家のスリッパ", cat:"daily", rarity:"rare", atk:18, def:2, spd:12, r:1.4, b:1.0, g:1.2, run:1.1, critDmg:true, areas:["ruins"], desc:"確実な一撃。会心ダメージ大幅UP", flavor:"母の愛と殺意が染み込んだツッコミ用スリッパ。当たると妙に痛い。" },
-  { id:"w_firetruck", name:"消防車", cat:"vehicle", rarity:"epic", atk:32, def:8, spd:6, r:1.8, b:0.8, g:0.7, run:0.6, wet:true, areas:["sea","ruins"], desc:"赤染め体当たり最強＆放水で【濡れ】付与", flavor:"フタハナ伝統の重火器（車両）。どこからともなく取り出して敵にぶつける。" },
-  { id:"w_stealth", name:"ステルス戦闘機", cat:"vehicle", rarity:"mythic", atk:24, def:5, spd:22, r:1.0, b:1.1, g:1.7, run:2.5, areas:["sea","desert"], desc:"緑＆逃走がチート級。絶対逃げられる", flavor:"レーダーに映らない最新鋭機。無人島サバイバルのバランスを破壊しに来た。" },
-  { id:"w_revolver", name:"古びたリボルバー", cat:"modern", rarity:"rare", atk:22, def:1, spd:13, r:1.3, b:1.1, g:1.2, run:1.0, areas:["ruins"], desc:"廃墟の近代兵器。安定した高火力", flavor:"廃墟の引き出しに眠っていた回転式拳銃。弾はどこからか勝手に湧く。" },
-  { id:"w_vending", name:"自動販売機", cat:"modern", rarity:"epic", atk:30, def:10, spd:5, r:1.6, b:1.3, g:0.6, run:0.5, areas:["ruins","sea"], desc:"めちゃくちゃ重いが攻防ともに規格外", flavor:"釣り銭口に10円玉が残っていそうな自販機。振り回すには相当な筋力が要る。" }
+const REST_POINTS_DEF = [
+  { x: 10, y: 8,  name: "草原の焚き火跡",     icon: "⛺" },
+  { x: 5,  y: 13, name: "迷い森の湧き水",     icon: "♨️" },
+  { x: 16, y: 15, name: "廃墟の古びた東屋",   icon: "⛺" },
+  { x: 27, y: 8,  name: "砂漠半島のオアシス", icon: "♨️" },
+  { x: 24, y: 19, name: "雪原の小さな山小屋", icon: "⛺" },
+  { x: 4,  y: 3,  name: "離れ小島の木陰",     icon: "⛺" },
+  { x: 12, y: 19, name: "汚染区域前の簡易シェルター", icon: "⛺" }
 ];
 
-// 防具本体（全種フレーバー付き）
-const ARMOR_BASES = [
-  { id:"a_nuno", name:"布", cat:"armor", rarity:"common", atk:0, def:4, spd:2, hp:10, areas:["grass"], desc:"1.0幅の極短防具ベース", flavor:"ただの白い布。防御力は紙だが、16文字ぶんの魔改造を受け止める器。" },
-  { id:"a_yoroi", name:"鎧", cat:"armor", rarity:"uncommon", atk:0, def:10, spd:-1, hp:20, areas:["ruins","snow"], desc:"1.0幅の王道鎧ベース", flavor:"鉄でできたオーソドックスな鎧。漢字1文字の潔さが鍛冶師に大人気。" },
-  { id:"a_seii", name:"聖衣", cat:"armor", rarity:"epic", atk:3, def:16, spd:2, hp:35, areas:["flower","desert"], desc:"光輝く高ステータス防具", flavor:"小宇宙（コスモ）を感じそうな白銀の衣。着ると背筋が伸びる。" },
-  { id:"a_dragon", name:"竜鱗鎧", cat:"armor", rarity:"legend", atk:4, def:24, spd:0, hp:50, areas:["desert","polluted"], desc:"古竜の鱗で編まれた重厚な鎧", flavor:"見た目は最高に強そうだが、無人島で着るとちょっと蒸れる。" },
-  { id:"a_aegis", name:"イージス", cat:"armor", rarity:"mythic", atk:2, def:30, spd:1, hp:60, areas:["desert","sea"], desc:"神話級の絶対防御", flavor:"あらゆる災厄を退ける神の盾。なお、空腹と寒さは防げない。" },
-  { id:"a_yoroi_h", name:"ﾖﾛｲ", cat:"pachimon", rarity:"uncommon", atk:0, def:9, spd:2, hp:15, pachi:true, areas:["ruins"], desc:"1.5幅の軽量パチモン鎧", flavor:"なんだか薄っぺらい半角の鎧。軽いので動きやすい。" },
-  { id:"a_aegis_h", name:"ｲｰｼﾞｽ", cat:"pachimon", rarity:"rare", atk:2, def:18, spd:3, hp:30, pachi:true, areas:["desert","sea"], desc:"2.5幅の省スペース神盾", flavor:"ジェネリック・イージス。端数0.5の調整に引っ張りだこ。" },
-  { id:"a_dan_h", name:"ﾀﾞﾝﾎﾞｰﾙ", cat:"pachimon", rarity:"common", atk:0, def:6, spd:3, hp:12, pachi:true, areas:["ruins","grass"], desc:"3.5幅の潜入用箱", flavor:"『みかん』と書かれた半角の箱。被ると少しだけ安心する。" },
-  { id:"a_dan", name:"段ボール", cat:"daily", rarity:"common", atk:0, def:7, spd:1, hp:15, areas:["ruins"], desc:"4.0幅のしっかりした箱", flavor:"雨に濡れると途端に心細くなる、サバイバルの定番シェルター。" },
-  { id:"a_kuma", name:"くまさんパジャマ", cat:"daily", rarity:"epic", atk:0, def:14, spd:4, hp:40, regen:6, areas:["snow","flower"], desc:"自動回復＆あたたかい", flavor:"もこもこで着心地が最高。デスゲームの緊張感を根こそぎ奪う。" },
-  { id:"a_kotatsu", name:"実家のこたつ布団", cat:"daily", rarity:"legend", atk:2, def:20, spd:-3, hp:70, burnCounter:true, coldResist:true, areas:["snow"], desc:"超HP＆寒さ耐性＆火傷反撃", flavor:"一度くるまると二度と外に出たくなくなる魔性の防具。雪原でもポカポカ。" },
-  { id:"a_tights", name:"やや厚手のタイツ", cat:"daily", rarity:"rare", atk:0, def:10, spd:10, hp:20, run:1.5, areas:["snow","ruins"], desc:"回避＆逃走大幅UP", flavor:"80デニールくらいの絶妙な安心感。足さばきが軽やかになる。" },
-  { id:"a_hazmat", name:"防護服(仮)", cat:"modern", rarity:"epic", atk:0, def:16, spd:0, hp:35, poisonResist:true, areas:["polluted","ruins"], desc:"汚染区域の毒を軽減", flavor:"ガムテープで所々補強された黄色い防護服。一応、瘴気は防げる。" }
-];
-
-// 接頭辞パーツ（全種フレーバー付き）
-const PREFIXES = [
-  { id:"p_chou", name:"超", rarity:"uncommon", atkPct:15, desc:"攻撃+15%", flavor:"頭に付けるだけでだいたい強そうに見える魔法の1文字。" },
-  { id:"p_honoo", name:"炎の", rarity:"uncommon", atk:4, burn:true, r:0.2, desc:"攻撃時【火傷】付与", flavor:"メラメラ燃えている。料理にも使えそうだが焦げる。" },
-  { id:"p_koori", name:"氷の", rarity:"uncommon", def:3, freeze:true, b:0.2, desc:"攻撃時【凍結】付与", flavor:"ひんやり冷たい。砂漠ではちょっとありがたい。" },
-  { id:"p_doku", name:"毒の", rarity:"uncommon", atk:3, poison:true, b:0.2, desc:"攻撃時【毒】付与", flavor:"紫色の怪しい液体が滴っている。素手で触りたくない。" },
-  { id:"p_raimei", name:"雷鳴の", rarity:"rare", atk:6, lightning:true, r:0.25, desc:"30%で【落雷】(濡れ敵に2.5倍＆確定会心)", flavor:"バチバチと静電気が走る。濡れた相手に当てると大惨事になる。" },
-  { id:"p_shuen", name:"終焉の", rarity:"epic", atk:8, execute:true, r:0.3, desc:"敵HP30%以下でダメ2倍", flavor:"世界の終わりを告げる厨二病の極み。トドメの一撃に強い。" },
-  { id:"p_chi", name:"血塗られし", rarity:"epic", atk:9, bleed:true, drain:true, desc:"【出血】付与＆出血敵からHP吸収", flavor:"めちゃくちゃ物騒な二つ名。スリッパに付くとホラー映画になる。" },
-  { id:"p_koryu", name:"古竜を屠る", rarity:"legend", atk:12, bossBonus:true, desc:"強敵・ヌシへのダメ+50%", flavor:"伝説の竜殺しの称号。なおこの島に竜はいないがヌシには効く。" },
-  { id:"p_hangaku", name:"半額の", rarity:"uncommon", dustBonus:true, g:0.2, desc:"粉獲得UP＆緑補正", flavor:"赤いシールが誇らしげに貼られている。夕方のスーパーの戦利品。" },
-  { id:"p_hangaku_h", name:"ﾊﾝｶﾞｸの", rarity:"rare", dustBonus:true, g:0.25, desc:"半角にしたせいで濁点が分かれ3.5幅に！", flavor:"省スペースを狙って半角にしたら、濁点のせいで本家より0.5文字高くなった悲劇のシール。" },
-  { id:"p_omoi", name:"妙に重い", rarity:"uncommon", atkPct:35, spd:-4, r:0.3, desc:"速度減のかわり一撃+35%", flavor:"見た目よりずっとズッシリくる。振るのは大変だが当たれば痛い。" },
-  { id:"p_shimetta", name:"やや湿った", rarity:"rare", wet:true, b:0.35, desc:"敵を【濡れ】状態にする（落雷起点！）", flavor:"絶妙に不快な湿り気。だが【落雷】コンボの最強起点として崇められている。" },
-  { id:"p_shimetta_h", name:"ﾔﾔ湿った", rarity:"epic", wet:true, b:0.35, desc:"省スペース4.0幅で敵を【濡れ】にする", flavor:"不快感を1.0文字ぶん圧縮した傑作。ジメジメしている。" },
-  { id:"p_kinou", name:"昨日拾った", rarity:"uncommon", atk:5, def:3, spd:3, desc:"バランス良く全ステUP", flavor:"由来が雑すぎるが、意外と手に馴染む不思議な愛着がある。" },
-  { id:"p_kuma", name:"くまさん模様の", rarity:"rare", heal:6, haste:true, desc:"回復＆【加速】＋可愛いログ", flavor:"ファンシーなくまさんがプリントされている。癒やし効果で動きが速くなる。" },
-  { id:"p_kuma_h", name:"ｸﾏｻﾝ模様の", rarity:"epic", heal:6, haste:true, desc:"半角省スペースのくまさん模様", flavor:"ちょっとシュールな半角くまさん。5.0文字で可愛さと実用を両立。" },
-  { id:"p_jikka", name:"実家から届いた", rarity:"epic", hp:25, regen:5, desc:"最大HP+25＆毎ターンHP回復", flavor:"段ボールに詰められて無人島まで届いた。隙間にはお菓子も入っていたらしい。" },
-  { id:"p_isekai", name:"異世界転生した", rarity:"legend", atkPct:25, spd:5, desc:"チート補正で火力・速度大幅UP", flavor:"トラックに轢かれてこの島に来た武器。理不尽なほどステータスが高い。" },
-  { id:"p_ukkari", name:"うっかり落とした", rarity:"rare", dropHit:true, g:0.3, desc:"確率で謎の落下追撃", flavor:"ツルッと手から滑り落ちるが、なぜか敵の足の小指にクリティカルヒットする。" },
-  { id:"p_sugoi", name:"すごい", rarity:"common", atk:5, def:2, desc:"フタハナ伝統のすごい強化", flavor:"語彙力を捨てた素直な賞賛。とにかくすごい。" },
-  { id:"p_maga", name:"禍々しい", rarity:"rare", atk:10, crit:8, desc:"フタハナ伝統の禍々しい強化", flavor:"見るからにヤバいオーラ。『禍々しい消防車』などの名作を生み出してきた。" }
-];
-
-// 接尾辞＆0.5文字パーツ（全種フレーバー付き）
-const SUFFIXES = [
-  { id:"s_tsu", name:"ｯ", rarity:"uncommon", spd:5, g:0.15, isHalfSym:true, desc:"0.5幅・速度+5", flavor:"語尾にキレが生まれる小さな『ｯ』。素早く振り抜ける。" },
-  { id:"s_bang", name:"!", rarity:"uncommon", crit:7, r:0.15, isHalfSym:true, desc:"0.5幅・会心率+7%", flavor:"勢いだけで会心率が上がる。ただし付けすぎるとうるさい。" },
-  { id:"s_q", name:"?", rarity:"rare", trig:8, b:0.15, isHalfSym:true, desc:"0.5幅・連鎖発動率+8%", flavor:"武器なのに疑問形になる。相手も困惑して連鎖が起きやすい。" },
-  { id:"s_daku", name:"ﾞ", rarity:"rare", darkHit:true, isHalfSym:true, desc:"0.5幅・闇追撃＆文字がバグる", flavor:"末尾にくっつくと文字がバグって最高に不穏な闇の追撃を放つ。" },
-  { id:"s_handaku", name:"ﾟ", rarity:"rare", heal:3, lightHit:true, isHalfSym:true, desc:"0.5幅・光追撃＆小回復", flavor:"ちょっと可愛く跳ねる半濁点。謎の光の粒で傷を癒やす。" },
-  { id:"s_star", name:"*", rarity:"rare", dustBonus:true, isHalfSym:true, desc:"0.5幅・レアドロップ＆粉UP", flavor:"キラキラ光るお星さま記号。掘り出し物を引き寄せる。" },
-  { id:"s_kai", name:"改", rarity:"rare", atkPct:15, def:3, desc:"1.0幅・基本ステ+15%", flavor:"王道のマイナーチェンジ。これぞ改造ロマン。" },
-  { id:"s_kiwami", name:"極", rarity:"epic", chainMult:0.25, atk:6, desc:"1.0幅・連鎖ダメージ+25%", flavor:"道を極めた証。ピタゴラスイッチの威力が跳ね上がる。" },
-  { id:"s_raijin", name:"《雷神のくしゃみ》", rarity:"mythic", lightning3:true, atk:12, desc:"9.0幅・濡れor会心時に落雷3連発！", flavor:"ハクション！と雷神がくしゃみをするたび、戦場に3連落雷が降り注ぐ超大作。" }
-];
-
-// アクセサリ（全種フレーバー付き）
-const ACCESSORIES = [
-  { id:"ac_belt", name:"拡張の帯", rarity:"legend", desc:"全装備の文字数上限 +3.0（最大20.0文字）", flavor:"鍛冶の理（17文字の壁）を少しだけ押し広げる禁断の帯。" },
-  { id:"ac_byte", name:"バイト圧縮機", rarity:"epic", desc:"装備名の半角文字1つにつき最終ダメ +4%", flavor:"文字をギュッと圧縮して質量を高める謎のガジェット。" },
-  { id:"ac_ruler", name:"完璧主義の定規", rarity:"epic", desc:"JUST FIT装備1枠につき会心+15%＆速度+5", flavor:"0.5文字の妥協も許さない几帳面な定規。" },
-  { id:"ac_golden", name:"二刀流の黄金比", rarity:"legend", desc:"左右武器の幅合計30.0〜34.0で連鎖ダメ2倍", flavor:"両手に抱えたクソネームのバランスが完璧な時、奇跡が起きる。" },
-  { id:"ac_mono", name:"パチモン鑑定士の単眼鏡", rarity:"rare", desc:"パチモン系本体の効果＆火力1.5倍", flavor:"「うむ、これは見事な偽物ですな！」と目を輝かせる単眼鏡。" },
-  { id:"ac_ring", name:"バディのエンゲージリング", rarity:"mythic", desc:"全ステ+25%＆バディの甘いエール増（外す時確認あり）", flavor:"『心に決めた人に渡そう』と但し書きされた銀の指輪。外すには相当な覚悟が要る。" },
-  { id:"ac_muffler", name:"サーモマフラー", rarity:"rare", desc:"雪原の寒さ・低体温を無効化", flavor:"ハイテク繊維で編まれた赤いマフラー。吹雪の中でもへっちゃら。" },
-  { id:"ac_fan", name:"携帯扇風機", rarity:"rare", desc:"砂漠の暑さ・熱中症を無効化", flavor:"乾電池なしでなぜか回り続けるハンディファン。砂漠の命綱。" }
-];
-
-// 食料＆薬＆特殊アイテム（効果詳細・リスク・フレーバー完備）
-const ITEMS_DB = {
-  onigiri: { id:"onigiri", name:"安全なおにぎり", icon:"🍙", kind:"food", targetBuddy:true, desc:"MP(満腹)+35、HP+10", risk:"", flavor:"梅干し入りの素朴なおにぎり。この島で一番信用できる食べ物。" },
-  fish: { id:"fish", name:"焼いたお魚", icon:"🐟", kind:"food", targetBuddy:true, desc:"MP(満腹)+40、HP+15", risk:"", flavor:"浜辺で焼いた香ばしい塩焼き。海の恵みが胃袋に染み渡る。" },
-  mammoth: { id:"mammoth", name:"マンモス肉", icon:"🍖", kind:"food", targetBuddy:true, desc:"MP(満腹)+75、HP+35", risk:"", flavor:"雪原の氷から掘り出したマンガ肉。二人でかじりついても余るボリューム。" },
-  salad: { id:"salad", name:"野草サラダ", icon:"🥗", kind:"food", targetBuddy:true, desc:"MP(満腹)+25、【毒】を治療", risk:"", flavor:"ちょっと苦いがシャキシャキして健康的。お腹の毒もスッキリ抜ける。" },
-  shroom_purple: { id:"shroom_purple", name:"光る紫キノコ", icon:"🍄", kind:"food", targetBuddy:false, desc:"55%でMP+50＆HP+30の大回復", risk:"⚠️ 45%の確率で【毒】状態になりHP-12ダメージ！", flavor:"暗闇でぼんやり光るヤバそうなキノコ。空腹が限界の人間はこれに手を出す。" },
-  shroom_stripe: { id:"shroom_stripe", name:"縞模様のキノコ", icon:"🍄", kind:"food", targetBuddy:false, desc:"55%でMP+40＆AP+15回復", risk:"⚠️ 45%の確率で痺れて【スタン】状態になる！", flavor:"サイケデリックな縞模様。食べると舌がピリピリして視界が揺れる。" },
-  pill: { id:"pill", name:"ラベルのない錠剤", icon:"💊", kind:"food", targetBuddy:false, desc:"45%でHP全回復！", risk:"⚠️ 30%で【魅了】、25%で腹痛(HP-15)！", flavor:"廃墟の薬棚に転がっていた謎のカプセル。効能は飲んでからのお楽しみ。" },
-  antidote: { id:"antidote", name:"解毒薬", icon:"🧪", kind:"med", targetBuddy:true, desc:"【毒】状態を確実に治療する", risk:"", flavor:"すごく苦いがよく効く緑の液体。汚染区域へ行くならポケットに忍ばせたい。" },
-  sedative: { id:"sedative", name:"鎮静剤", icon:"💉", kind:"med", targetBuddy:true, desc:"【魅了】【スタン】を確実に治療する", risk:"", flavor:"高ぶった神経をスッと落ち着ける薬。バディにビンタされたくない時に。" },
-  medkit: { id:"medkit", name:"救急パック", icon:"🩹", kind:"med", targetBuddy:false, desc:"プレイヤーとバディのHPを同時に60回復", risk:"", flavor:"包帯と消毒液のセット。二人仲良く手当をすると少しだけ安心する。" },
-  whetstone: { id:"whetstone", name:"真っ白な砥石", icon:"🪨", kind:"special", targetBuddy:false, desc:"17文字合成釜で装備の全パーツを剥がし真っさらな素体に戻す", risk:"", flavor:"失敗した魔改造クソネームを『無かったこと』にできる奇跡の超レア砥石。" }
-};
-
-// アビリティ辞書（フレーバー付き）
-const ABILITIES_SLOT1 = [
-  { id:"ab_allwep", name:"全武器装備", desc:"全カテゴリの武器を100%使いこなす（ステ+10%）", flavor:"どんなトンチキ武器でも初見で振り回せる器用な才能。" },
-  { id:"ab_slayer", name:"殺戮者", desc:"キス蘇生不可のかわり全ステ+35%", flavor:"甘えを捨てた修羅の道。圧倒的な力で島を蹂躙する。" },
-  { id:"ab_share", name:"アビリティシェア", desc:"バディの援護火力が1.5倍になる", flavor:"二人の息がピッタリ合うことで真価を発揮する絆の異能。" },
-  { id:"ab_flower", name:"Flowerの守り人", desc:"Flower初期値+2＆回復効果+25%", flavor:"身体に咲く花を大切に育む、慈愛に満ちた体質。" }
-];
-const ABILITIES_ALL = [
-  { id:"ab_daily", name:"なんでも殺人マスター", desc:"日用品武器装備時、火力1.25倍", flavor:"スリッパでもネギでも、お前が持てばそれは立派な凶器だ。" },
-  { id:"ab_vehicle", name:"フルビット免許証", desc:"乗り物武器装備時、火力1.25倍", flavor:"消防車から謎の乗り物まで何でも乗りこなす最強の免許。" },
-  { id:"ab_ace", name:"エースコンバット", desc:"戦闘機装備時、火力1.3倍＆逃走確実", flavor:"空を制する者。無人島でステルス戦闘機を乗り回す。" },
-  { id:"ab_sword", name:"剣術", desc:"刀剣武器装備時、火力1.25倍", flavor:"王道の剣の達人。双剣や村正の切れ味を引き出す。" },
-  { id:"ab_modern", name:"近代知識", desc:"近代兵器装備時、火力1.25倍", flavor:"リボルバーや自販機の構造を熟知している現代っ子。" },
-  { id:"ab_armor", name:"着こなし術", desc:"防具の防御・HP効果1.25倍", flavor:"段ボールでもこたつ布団でもオシャレに着こなすセンス。" },
-  { id:"ab_vs_daily", name:"そんなもので戦えるか", desc:"相手が日用品武器なら火力1.5倍", flavor:"日用品で挑んでくる相手への容赦ない正論アタック。" },
-  { id:"ab_vs_modern", name:"何もしてないのに壊れた", desc:"相手が近代兵器なら火力1.5倍", flavor:"機械オンチの呪い。触るだけで近代兵器がバグる。" },
-  { id:"ab_vs_vehicle", name:"カーデストロイヤー", desc:"相手が乗り物武器なら火力1.5倍", flavor:"素手で消防車を止めるタイプのフィジカルモンスター。" },
-  { id:"ab_vs_sword", name:"俺は剣より強し", desc:"相手が刀剣武器なら火力1.5倍", flavor:"剣士キラーの自信家。刃をものともしない。" },
-  { id:"ab_bed", name:"床上手", desc:"バディコマンド（かじる・ふれあう等）の効果1.5倍", flavor:"フタハナ伝統の禁断アビリティ。システム齧りの効率が跳ね上がる。" },
-  { id:"ab_notemp", name:"無体温", desc:"砂漠・雪原の体温変化を完全無効化", flavor:"暑さも寒さもどこ吹く風。どんな環境でもマイペース。" },
-  { id:"ab_nopollute", name:"汚染適応", desc:"汚染区域の毒・HP減少を完全無効化", flavor:"瘴気を深呼吸してもケロッとしている謎の耐性。" },
-  { id:"ab_small", name:"小食", desc:"移動時のMP(満腹)消費を軽減", flavor:"燃費がとても良い。バディをかじる回数が減る。" },
-  { id:"ab_full", name:"まんぷく", desc:"食料アイテムのMP回復量+30%", flavor:"おいしく食べる才能。おにぎり1個で幸せになれる。" },
-  { id:"ab_float", name:"浮遊", desc:"海や汚染区域を含む全地形の移動MP消費を1にする", flavor:"地面から30cmくらいプカプカ浮いて移動する。" },
-  { id:"ab_eye", name:"覚醒セシ魔ノ瞳", desc:"マップの周囲探知範囲+2マス", flavor:"眼帯の下に隠された（設定の）千里眼。お宝を見逃さない。" },
-  { id:"ab_dodge", name:"見切り", desc:"20%の確率で敵の攻撃を完全回避", flavor:"「遅い！」とヒラリとかわす反射神経。" },
-  { id:"ab_regen", name:"再生者", desc:"攻撃を受けるたびにHPを少し回復", flavor:"かすり傷なら数秒で塞がるタフな体質。" },
-  { id:"ab_last", name:"ラストスタンド", desc:"HP0になるダメージを1戦闘に1度だけHP1で耐える", flavor:"「まだだ…まだ終わらんよ！」の根性。" },
-  { id:"ab_backwater", name:"背水", desc:"HP30%以下で攻撃力1.7倍", flavor:"追い詰められるほど目がギラギラ輝くタイプ。" },
-  { id:"ab_komono", name:"小物", desc:"HP満タン時は火力+25%、1でも減ると-15%", flavor:"余裕がある時はイキるが、擦り傷一つで急に弱気になる。" },
-  { id:"ab_lucky", name:"ラッキーパンチ", desc:"会心率+15%", flavor:"適当に振ったら急所に当たった！を頻発させる強運。" },
-  { id:"ab_voice", name:"声がいい", desc:"めっちゃイケボ（特に意味はない）", flavor:"とにかく声が良い。クソネームを叫ぶ時だけ妙にカッコいい。" },
-  { id:"ab_smell", name:"いいにおいがしそう", desc:"いいにおいがしそう（特に意味はない）", flavor:"すれ違うと柔軟剤かお日様のいいにおいがする気がする。" },
-  { id:"ab_face", name:"顔が良い", desc:"顔が良くなる（特に意味はない）", flavor:"顔面偏差値がカンストしている。サバイバルには特に役立たない。" }
-];
-
-// 地形定義
-const BIOMES = {
-  grass:    { id:"grass",    name:"🌿 草原",     color:"#3b7a46", mp:1, temp:0,  desc:"穏やかな気候。休むと体温が平熱に戻る。" },
-  forest:   { id:"forest",   name:"🌲 森林",     color:"#1e4d2b", mp:2, temp:0,  desc:"食料・キノコ豊富。逃走しやすい。『やや湿った』産地。" },
-  ruins:    { id:"ruins",    name:"🏚️ 廃墟",     color:"#525866", mp:1, temp:0,  desc:"薬箱・日用品・近代兵器・『半額の』が落ちている。" },
-  desert:   { id:"desert",   name:"🏜️ 砂漠",     color:"#c29b59", mp:1, temp:1,  desc:"暑さで体温上昇。伝説＆パチモン神話武器の宝庫！" },
-  snow:     { id:"snow",     name:"❄️ 雪原",     color:"#c8d6e5", mp:2, temp:-1, desc:"寒さで体温低下。刀・こたつ布団・マンモス肉の産地。" },
-  polluted: { id:"polluted", name:"☣️ 汚染区域", color:"#5f277a", mp:3, temp:0,  desc:"入ると毒＆HP減。呪いパーツ・0.5記号・砥石の巣窟！" },
-  flower:   { id:"flower",   name:"🌸 花畑",     color:"#c95b8f", mp:1, temp:0,  desc:"休むとHP大きく回復。脱出用の『七色の花』が咲く。" },
-  sea:      { id:"sea",      name:"🌊 浅瀬・海", color:"#1e4e79", mp:3, temp:-1, desc:"移動が重いが、魚や沈没お宝（消防車・戦闘機）が眠る。" }
-};
-
-const FLOWER_COLORS = ["赤の花", "橙の花", "黄の花", "緑の花", "青の花", "藍の花", "紫の花"];
-const PHASES = ["朝", "昼", "夕", "夜"];
-const WEATHERS = [
-  { id:"sunny", label:"☀️ 快晴", tempMod:0 },
-  { id:"rain",  label:"🌧️ 雨",   tempMod:-1 },
-  { id:"fog",   label:"🌫️ 霧",   tempMod:0 },
-  { id:"heat",  label:"🔥 灼熱", tempMod:1 },
-  { id:"blizz", label:"❄️ 吹雪", tempMod:-2 }
-];
-
-/* ==========================================================================
-   4. デフォルトSVGアイコン生成＆状態管理
-   ========================================================================== */
-function makeDefaultAvatar(emoji, bg) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="96">${emoji}</text></svg>`;
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-}
-
-const DEFAULT_PLAYER_IMG = makeDefaultAvatar("🧭", "#253459");
-const DEFAULT_BUDDY_IMG  = makeDefaultAvatar("🌸", "#592543");
-
-let state = null;
-let battle = null;
-let pendingEncounter = null;
-let setupAbilMode = "select";
-let isInitialSetup = true;
-let showMapFace = true;
-
-function createNewState(keepDex = null) {
-  const map = generateIslandMap();
-  const starterWep = createEquipInstance(WEAPON_BASES[0], [], []); // 無印の棒
-  const starterArmor = createEquipInstance(ARMOR_BASES[0], [], []); // 無印の布
-  const ring = { ...ACCESSORIES.find(a => a.id === "ac_ring"), uid: uid(), type:"accessory" };
-
-  return {
-    day: 1,
-    phaseIdx: 0,
-    stepsInPhase: 0,
-    weather: WEATHERS[0],
-    dust: 30,
-    bossesDefeated: 0,
-    flowers: [],
-    abilResetUsed: false,
-    flowerBurst: false,
-
-    player: {
-      name: "漂流者",
-      img: DEFAULT_PLAYER_IMG,
-      hp: 100, maxHp: 100,
-      mp: 100, maxMp: 100,
-      ap: 30, maxAp: 30,
-      flower: 6, maxFlower: 6,
-      temp: 0, // -3(凍死寸前) 〜 0(普通) 〜 +3(熱中症寸前)
-      status: { poison: false, charm: false, stun: false },
-      abilities: ["ab_allwep", "ab_bed", "ab_lucky"],
-      x: 7, y: 2
-    },
-    buddy: {
-      name: "バディ",
-      img: DEFAULT_BUDDY_IMG,
-      hp: 100, maxHp: 100,
-      mp: 100, maxMp: 100,
-      flower: 6, maxFlower: 6,
-      status: { poison: false, charm: false, stun: false },
-      weapon: null
-    },
-    equipped: {
-      right: starterWep,
-      left: null,
-      armor: starterArmor,
-      acc1: ring,
-      acc2: null
-    },
-    inventory: [
-      createEquipInstance(WEAPON_BASES.find(w => w.id === "w_nunuken"), [PREFIXES.find(p => p.id === "p_shimetta")], []),
-      createEquipInstance(WEAPON_BASES.find(w => w.id === "w_bou"), [PREFIXES.find(p => p.id === "p_raimei")], [SUFFIXES.find(s => s.id === "s_bang")])
-    ],
-    items: { onigiri: 2, antidote: 1, medkit: 1 },
-    map: map,
-    eventsToday: ["不思議な無人島『フタハナ島』に漂着した。"],
-    dex: keepDex || { bases: ["w_bou", "a_nuno", "w_nunuken"], parts: ["p_shimetta", "p_raimei", "s_bang"], accs: ["ac_ring"], hall: [] }
-  };
-}
-
-/** 15x11のファミコン風無人島マップを生成 */
 function generateIslandMap() {
-  const W = 15, H = 11;
   const grid = [];
-  for (let y = 0; y < H; y++) {
+  for (let y = 0; y < MAP_H; y++) {
     const row = [];
-    for (let x = 0; x < W; x++) {
-      let b = "grass";
-      if (x === 0 || y === 0 || x === W - 1 || y === H - 1) b = "sea";
-      else if (x >= 6 && x <= 8 && y >= 4 && y <= 6) b = "ruins";
-      else if (y <= 3 && x >= 4 && x <= 10) b = "grass";
-      else if (x <= 4 && y >= 2 && y <= 7) b = "forest";
-      else if (x >= 10 && y >= 2 && y <= 7) b = "desert";
-      else if (y >= 8) b = "snow";
-      else b = "grass";
-      row.push({ biome: b, obj: null, visited: false });
+    for (let x = 0; x < MAP_W; x++) {
+      let biome = "sea";
+      let landmark = "";
+
+      // 1. 北西の離れ小島（浅瀬で渡れる）
+      if (x >= 2 && x <= 7 && y >= 1 && y <= 5 && Math.hypot(x - 4.5, y - 3) <= 3.1) {
+        biome = (x === 3 && y === 2) ? "flower" : "grass";
+        landmark = "北西の離れ小島";
+      }
+      // 離れ小島への浅瀬の道（海マス2マス分で渡れる目印）
+      else if ((x === 7 && y === 5) || (x === 8 && y === 6)) {
+        biome = "sea";
+        landmark = "離れ小島への浅瀬";
+      }
+      // 2. 本島メイン形状（三日月型の内海・入り江をえぐる）
+      else {
+        const inNorthPlains = (x >= 8 && x <= 19 && y >= 5 && y <= 10);
+        const inWestForest = (x >= 2 && x <= 9 && y >= 8 && y <= 18);
+        const inCenterRuins = (x >= 11 && x <= 21 && y >= 12 && y <= 18);
+        const inEastDesertPeninsula = (x >= 20 && x <= 32 && y >= 6 && y <= 11);
+        const inSouthEastSnowRidge = (x >= 21 && x <= 31 && y >= 15 && y <= 21);
+        const inSouthWestPolluted = (x >= 7 && x <= 14 && y >= 18 && y <= 22);
+
+        // 中央の三日月型の内海・入り江（x:14..22, y:10..13付近をえぐる）
+        const inInnerBay = (x >= 14 && x <= 23 && y >= 10 && y <= 12) || (x >= 18 && x <= 22 && y === 13);
+
+        if (!inInnerBay) {
+          if (inSouthWestPolluted) {
+            biome = "polluted";
+            landmark = "奥まった汚染秘境";
+          } else if (inSouthEastSnowRidge) {
+            biome = "snow";
+            landmark = "雪原の山岳尾根";
+          } else if (inEastDesertPeninsula) {
+            biome = "desert";
+            landmark = (x >= 29) ? "東の砂漠半島・古代遺跡" : "東の砂漠半島";
+          } else if (inCenterRuins) {
+            biome = "ruins";
+            landmark = (x >= 14 && x <= 17 && y >= 14 && y <= 16) ? "崩壊スーパー跡" : "崩壊した市街地";
+          } else if (inWestForest) {
+            biome = "forest";
+            landmark = (y >= 14) ? "迷いの湿地帯" : "迷いの森林";
+          } else if (inNorthPlains) {
+            biome = "grass";
+            landmark = "北の草原";
+          }
+        } else {
+          landmark = "三日月型の内海";
+        }
+      }
+
+      // ランダム微調整で自然な海岸線・小湿地・汚染の飛び地を作る
+      if (biome === "grass" && x >= 15 && x <= 18 && y === 6) {
+        biome = "flower";
+        landmark = "陽だまりの花畑";
+      }
+      if (biome === "desert" && x === 31 && y === 8) {
+        biome = "polluted";
+        landmark = "遺跡奥の呪われし祭壇";
+      }
+
+      row.push({
+        x, y, biome, landmark,
+        obj: null,
+        restPoint: null,
+        visited: false,
+        seen: false
+      });
     }
     grid.push(row);
   }
-  // 汚染区域・花畑を点在配置
-  const pollutedPts = [[2,8],[12,8],[11,3],[4,5]];
-  pollutedPts.forEach(([x,y]) => { grid[y][x].biome = "polluted"; });
-  const flowerPts = [[7,1],[2,3],[12,2],[7,9],[3,6],[11,6],[8,3]];
-  flowerPts.forEach(([x,y], idx) => {
-    grid[y][x].biome = "flower";
-    grid[y][x].obj = { type:"flower", flowerName: FLOWER_COLORS[idx % 7] };
+
+  // 安全な休憩ポイント（7ヶ所）を配置
+  REST_POINTS_DEF.forEach(rp => {
+    const c = grid[rp.y][rp.x];
+    if (c.biome === "sea") c.biome = "grass";
+    c.restPoint = { name: rp.name, icon: rp.icon };
+    c.landmark = rp.name;
   });
 
-  // 初期オブジェクト配置
-  populateMapObjects(grid);
-  // 島のヌシ（3体）
-  const bossPts = [[12,5],[7,9],[2,8]];
-  const bossNames = ["砂漠の狂鍛冶師", "雪原のコタツ魔人", "汚染区域の濁点泥棒"];
-  bossPts.forEach(([x,y], i) => {
-    grid[y][x].obj = { type:"boss", name: bossNames[i], bossIdx: i };
+  // 7色の花を島全体の花畑・秘境に1色ずつ配置
+  const flowerSpots = [
+    { x: 3,  y: 2,  color: "赤" },
+    { x: 16, y: 6,  color: "橙" },
+    { x: 5,  y: 11, color: "黄" },
+    { x: 14, y: 14, color: "緑" },
+    { x: 30, y: 7,  color: "青" },
+    { x: 28, y: 19, color: "藍" },
+    { x: 10, y: 21, color: "紫" }
+  ];
+  flowerSpots.forEach(fs => {
+    const c = grid[fs.y][fs.x];
+    c.biome = "flower";
+    c.obj = { type: "flower", color: fs.color };
   });
 
-  grid[2][7].visited = true;
-  return { w: W, h: H, grid };
+  // 島のヌシ（3体）を奥まったエリアに配置
+  const bossSpots = [
+    { x: 31, y: 9,  name: "砂漠遺跡のガーディアン", hp: 170, atk: 24, def: 10 },
+    { x: 29, y: 20, name: "雪原尾根の古マンモス",   hp: 200, atk: 27, def: 12 },
+    { x: 9,  y: 21, name: "汚染秘境の呪詛鍛冶師",   hp: 230, atk: 30, def: 14 }
+  ];
+  bossSpots.forEach(bs => {
+    const c = grid[bs.y][bs.x];
+    c.obj = { type: "boss", name: bs.name, hp: bs.hp, maxHp: bs.hp, atk: bs.atk, def: bs.def };
+  });
+
+  // 840マスにたっぷりお宝・食料・薬箱・変人漂流者を配置
+  const placeRandomObjects = (type, count, filterFn) => {
+    let placed = 0, tries = 0;
+    while (placed < count && tries < 600) {
+      tries++;
+      const rx = Math.floor(Math.random() * MAP_W);
+      const ry = Math.floor(Math.random() * MAP_H);
+      const c = grid[ry][rx];
+      if (!c.obj && !c.restPoint && filterFn(c)) {
+        c.obj = { type };
+        placed++;
+      }
+    }
+  };
+  placeRandomObjects("equip", 26, c => c.biome !== "sea" || Math.random() < 0.2);
+  placeRandomObjects("food", 22, c => ["grass", "forest", "snow", "flower"].includes(c.biome));
+  placeRandomObjects("med", 10, c => ["ruins", "grass", "forest"].includes(c.biome));
+  placeRandomObjects("npc", 14, c => c.biome !== "sea");
+
+  return { w: MAP_W, h: MAP_H, grid };
 }
 
-function populateMapObjects(grid) {
-  const H = grid.length, W = grid[0].length;
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      if (grid[y][x].obj || (x === 7 && y === 2)) continue;
-      const r = Math.random();
-      const b = grid[y][x].biome;
-      if (r < 0.08) grid[y][x].obj = { type:"equip" };
-      else if (r < 0.14) grid[y][x].obj = { type:"food" };
-      else if (r < 0.17 && b === "ruins") grid[y][x].obj = { type:"med" };
-      else if (r < 0.21) grid[y][x].obj = { type:"npc" };
+function revealAround(px, py) {
+  const g = state.map.grid;
+  if (g[py] && g[py][px]) g[py][px].visited = true;
+  for (let dy = -2; dy <= 2; dy++) {
+    for (let dx = -2; dx <= 2; dx++) {
+      const nx = px + dx, ny = py + dy;
+      if (nx >= 0 && nx < state.map.w && ny >= 0 && ny < state.map.h) {
+        g[ny][nx].seen = true;
+      }
     }
   }
 }
 
-/* ==========================================================================
-   5. 装備生成・ステータス計算・図鑑登録
-   ========================================================================== */
-function createEquipInstance(base, prefixes = [], suffixes = []) {
-  const isArmor = ARMOR_BASES.some(a => a.id === base.id);
-  return {
-    uid: uid(),
-    type: isArmor ? "armor" : "weapon",
-    base: { ...base },
-    prefixes: prefixes.map(p => ({ ...p })),
-    suffixes: suffixes.map(s => ({ ...s })),
-    locked: false
+function calcExplorePercent() {
+  let totalLand = 0, seenLand = 0;
+  for (let y = 0; y < state.map.h; y++) {
+    for (let x = 0; x < state.map.w; x++) {
+      const c = state.map.grid[y][x];
+      if (c.biome !== "sea") {
+        totalLand++;
+        if (c.seen || c.visited) seenLand++;
+      }
+    }
+  }
+  return totalLand > 0 ? Math.round((seenLand / totalLand) * 100) : 0;
+}
+<!-- ... existing code ... -->
+      status: { poison: false, charm: false, stun: false },
+      abilities: ["ab_allwep", "ab_bed", "ab_lucky"],
+      x: 10, y: 8
+    },
+<!-- ... existing code ... -->
   };
 }
-
-/** 厳密にオプション0〜2個でドロップ装備を生成 */
-function generateDropEquip(biomeId) {
-  const isArmor = Math.random() < 0.3;
-  const pool = (isArmor ? ARMOR_BASES : WEAPON_BASES).filter(b => !b.areas || b.areas.includes(biomeId));
-  const base = rand(pool.length ? pool : (isArmor ? ARMOR_BASES : WEAPON_BASES));
-
-  // オプション数：0個(30%) / 1個(45%) / 2個(25%)
-  const roll = Math.random();
-  const opCount = roll < 0.30 ? 0 : (roll < 0.75 ? 1 : 2);
-  const prefixes = [];
-  const suffixes = [];
-
-  for (let i = 0; i < opCount; i++) {
-    if (Math.random() < 0.65) {
-      prefixes.push(rand(PREFIXES));
-    } else {
-      suffixes.push(rand(SUFFIXES));
-    }
-  }
-  const eq = createEquipInstance(base, prefixes, suffixes);
-  registerDex(eq);
-  return eq;
-}
-
-function registerDex(eq) {
-  if (!state || !eq) return;
-  if (eq.type === "accessory") {
-    if (!state.dex.accs.includes(eq.id)) state.dex.accs.push(eq.id);
-    return;
-  }
-  if (!state.dex.bases.includes(eq.base.id)) state.dex.bases.push(eq.base.id);
-  (eq.prefixes || []).forEach(p => { if (!state.dex.parts.includes(p.id)) state.dex.parts.push(p.id); });
-  (eq.suffixes || []).forEach(s => { if (!state.dex.parts.includes(s.id)) state.dex.parts.push(s.id); });
-}
-
-function hasAbility(id) {
-  return state && state.player.abilities.includes(id);
-}
-function hasAccessory(id) {
-  return state && ((state.equipped.acc1 && state.equipped.acc1.id === id) || (state.equipped.acc2 && state.equipped.acc2.id === id));
-}
-function getMaxWidthLimit() {
-  return hasAccessory("ac_belt") ? 20.0 : 17.0;
-}
-
-/** 単体装備の実効ステータスと状態（JUST FIT / 溢れ / 重複）を計算 */
-function evalEquip(eq) {
-  if (!eq) return null;
-  const name = getEquipFullName(eq);
-  const width = calcWidth(name);
-  const limit = getMaxWidthLimit();
-  const dup = getDuplicateInfo(eq);
-  const isOverflow = width > limit;
-  const isJustFit = (width === limit) && dup.level < 3;
-  const isForcedFit = (width === limit) && dup.level >= 3;
-
-  let atk = eq.base.atk || 0;
-  let def = eq.base.def || 0;
-  let spd = eq.base.spd || 0;
-  let hp = eq.base.hp || 0;
-  let crit = 5;
-  let atkPct = 0;
-  let r = eq.base.r || 1, b = eq.base.b || 1, g = eq.base.g || 1, run = eq.base.run || 1;
-
-  const seen = {};
-  const allParts = [...(eq.prefixes || []), ...(eq.suffixes || [])];
-  for (const p of allParts) {
-    seen[p.id] = (seen[p.id] || 0) + 1;
-    // 2個目以降は効果半減（0.5記号の重複は無効）
-    let mult = 1.0;
-    if (seen[p.id] >= 2) mult = p.isHalfSym ? 0 : 0.5;
-    atk += (p.atk || 0) * mult;
-    def += (p.def || 0) * mult;
-    spd += (p.spd || 0) * mult;
-    hp += (p.hp || 0) * mult;
-    crit += (p.crit || 0) * mult;
-    atkPct += (p.atkPct || 0) * mult;
-    r += (p.r || 0) * mult;
-    b += (p.b || 0) * mult;
-    g += (p.g || 0) * mult;
-  }
-
-  atk = Math.round(atk * (1 + atkPct / 100));
-  if (isJustFit) {
-    atk = Math.round(atk * 1.25);
-    def = Math.round(def * 1.25);
-    spd = Math.round(spd * 1.25);
-    hp = Math.round(hp * 1.25);
-  }
-  if (isOverflow) {
-    atk = Math.round(atk * 0.5);
-    def = Math.round(def * 0.5);
-    spd = Math.round(spd * 0.5);
-  }
-  if (dup.level >= 1) spd = Math.round(spd * 0.85);
-  if (eq.base.pachi && hasAccessory("ac_mono")) {
-    atk = Math.round(atk * 1.5);
-  }
-
-  return { name, width, limit, dup, isOverflow, isJustFit, isForcedFit, atk, def, spd, hp, crit, r, b, g, run };
-}
-
-/** プレイヤー総合ステータス計算 */
-function calcPlayerTotalStats() {
-  const rEv = evalEquip(state.equipped.right);
-  const lEv = evalEquip(state.equipped.left);
-  const aEv = evalEquip(state.equipped.armor);
-
-  let atk = 8 + (rEv ? rEv.atk : 0) + (lEv ? Math.round(lEv.atk * 0.8) : 0) + (aEv ? aEv.atk : 0);
-  let def = 4 + (rEv ? rEv.def : 0) + (lEv ? lEv.def : 0) + (aEv ? aEv.def : 0);
-  let spd = 10 + (rEv ? rEv.spd : 0) + (lEv ? Math.round(lEv.spd * 0.5) : 0) + (aEv ? aEv.spd : 0);
-  let maxHp = 100 + (aEv ? aEv.hp : 0);
-  let crit = 5 + (rEv ? rEv.crit : 0) + (lEv ? lEv.crit : 0);
-
-  if (hasAbility("ab_armor") && aEv) { def = Math.round(def * 1.25); maxHp += Math.round(aEv.hp * 0.25); }
-  if (hasAbility("ab_allwep")) { atk = Math.round(atk * 1.1); def = Math.round(def * 1.1); }
-  if (hasAbility("ab_slayer")) { atk = Math.round(atk * 1.35); def = Math.round(def * 1.35); spd = Math.round(spd * 1.2); }
-  if (hasAbility("ab_lucky")) crit += 15;
-  if (hasAccessory("ac_ring")) { atk = Math.round(atk * 1.25); def = Math.round(def * 1.25); spd = Math.round(spd * 1.25); }
-
-  // 完璧主義の定規
-  if (hasAccessory("ac_ruler")) {
-    [rEv, lEv, aEv].forEach(ev => { if (ev && ev.isJustFit) { crit += 15; spd += 5; } });
-  }
-  // バイト圧縮機
-  let halfBonus = 0;
-  if (hasAccessory("ac_byte")) {
-    [rEv, lEv, aEv].forEach(ev => { if (ev) halfBonus += countHalfChars(ev.name) * 4; });
-    atk = Math.round(atk * (1 + halfBonus / 100));
-  }
-
-  state.player.maxHp = maxHp;
-  if (state.player.hp > maxHp) state.player.hp = maxHp;
-  return { atk, def, spd, maxHp, crit, rEv, lEv, aEv };
-}
-
-/* ==========================================================================
-   6. マップ描画（ファミコン／ドラクエ風ドット調Canvas）＆移動
-   ========================================================================== */
-const avatarCache = {};
-function getCachedImg(src) {
-  if (!avatarCache[src]) {
-    const img = new Image();
-    img.src = src;
-    avatarCache[src] = img;
-  }
-  return avatarCache[src];
-}
-
-function drawMap() {
-  const canvas = document.getElementById("mapCanvas");
-  if (!canvas || !state) return;
-  const ctx = canvas.getContext("2d");
-  const W = state.map.w, H = state.map.h;
-  const tw = canvas.width / W;
-  const th = canvas.height / H;
-
-  const detectRange = hasAbility("ab_eye") ? 4 : 2;
-  const px = state.player.x, py = state.player.y;
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const cell = state.map.grid[y][x];
-      const biome = BIOMES[cell.biome];
-      const dist = Math.abs(x - px) + Math.abs(y - py);
-
-      // タイル背景
-      ctx.fillStyle = biome.color;
-      ctx.fillRect(x * tw, y * th, tw, th);
-
-      // ドット風テクスチャ模様
-      ctx.fillStyle = "rgba(0,0,0,0.14)";
-      if ((x + y) % 2 === 0) ctx.fillRect(x * tw + 2, y * th + 2, 4, 4);
-      ctx.strokeStyle = "rgba(0,0,0,0.22)";
-      ctx.strokeRect(x * tw, y * th, tw, th);
-
-      // 探知範囲外は少し暗く
-      if (dist > detectRange && !cell.visited) {
-        ctx.fillStyle = "rgba(8,12,24,0.45)";
-        ctx.fillRect(x * tw, y * th, tw, th);
-      }
-
-      // 探知範囲内のオブジェクトアイコン
-      if (cell.obj && (dist <= detectRange || cell.obj.type === "boss" || cell.obj.type === "flower")) {
-        ctx.font = "18px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        let icon = "🎁";
-        if (cell.obj.type === "food") icon = "🍎";
-        else if (cell.obj.type === "med") icon = "💊";
-        else if (cell.obj.type === "flower") icon = "🌸";
-        else if (cell.obj.type === "npc") icon = "👤";
-        else if (cell.obj.type === "boss") icon = "👑";
-        ctx.fillText(icon, x * tw + tw / 2, y * th + th / 2 + 1);
-      }
-    }
-  }
-
-  // プレイヤー位置描画
-  const cx = px * tw + tw / 2;
-  const cy = py * th + th / 2;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, Math.min(tw, th) * 0.44, 0, Math.PI * 2);
-  ctx.fillStyle = "#f4c44e";
-  ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = "#fff";
-  ctx.stroke();
-
-  if (showMapFace) {
-    ctx.clip();
-    const img = getCachedImg(state.player.img);
-    if (img.complete) {
-      ctx.drawImage(img, cx - tw * 0.42, cy - th * 0.42, tw * 0.84, th * 0.84);
-    }
-  } else {
-    ctx.font = "16px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("🙂", cx, cy + 1);
-  }
-  ctx.restore();
-}
-
-function toggleMapIcon() {
-  showMapFace = !showMapFace;
-  document.getElementById("btnMapIcon").textContent = showMapFace ? "🙂 マップ顔:ON" : "🙂 マップ顔:OFF";
-  drawMap();
-}
-
+<!-- ... existing code ... -->
 function movePlayer(dx, dy) {
   if (battle) { showToast("戦闘中は移動できません！"); return; }
   const nx = state.player.x + dx;
   const ny = state.player.y + dy;
-  if (nx < 0 || ny < 0 || nx >= state.map.w || ny >= state.map.h) return;
+  if (nx < 0 || nx >= state.map.w || ny < 0 || ny >= state.map.h) return;
 
   const cell = state.map.grid[ny][nx];
   const biome = BIOMES[cell.biome];
-
-  // MP消費計算
-  let mpCost = hasAbility("ab_float") ? 1 : biome.mp;
-  if (hasAbility("ab_small") && mpCost > 1) mpCost = Math.max(1, mpCost - 1);
-  if (state.player.temp <= -2) mpCost += 1;
+  const mpCost = hasAbility("ab_float") ? 1 : biome.mp;
 
   state.player.x = nx;
   state.player.y = ny;
-  cell.visited = true;
-  pendingEncounter = null;
+  revealAround(nx, ny);
+  state.player.mp = Math.max(0, state.player.mp - mpCost);
+  if (state.player.mp === 0) {
+    state.player.hp = Math.max(1, state.player.hp - 5);
+    addLog("😵 お腹が空いて力が出ない…(HP-5)", "bad");
+  }
   playSFX("tap");
-
-  consumeMP(mpCost);
-  applyTerrainAndStatusTick(biome);
   advanceTimeStep(1);
+
+  // 休憩ポイント効果：完全安全地帯＆体温スーッと平熱リセット
+  if (cell.restPoint) {
+    if (state.player.temp !== 0) {
+      state.player.temp = 0;
+      addLog(`⛺ 『${cell.restPoint.name}』に到着！安全な場所で体温が平熱に戻った。`, "good");
+    } else {
+      addLog(`⛺ 安全な休憩ポイント『${cell.restPoint.name}』に到着した。`, "good");
+    }
+    pendingEncounter = null;
+    updateAllUI();
+    saveGame(false);
+    return;
+  }
 
   // マス上のオブジェクト処理
   if (cell.obj) {
     handleCellObject(cell);
+  } else if (Math.random() < 0.25 && biome.id !== "flower") {
+    // 移動時の程よいランダムエンカウント（約25%）
+    spawnRandomEncounter(biome.id, cell);
   }
   updateAllUI();
   saveGame(false);
 }
-
-function consumeMP(amount) {
-  state.player.mp = Math.max(0, state.player.mp - amount);
-  state.buddy.mp = Math.max(0, state.buddy.mp - Math.max(1, Math.floor(amount * 0.8)));
-  if (state.player.mp === 0) {
-    state.player.hp = Math.max(1, state.player.hp - 5);
-    addLog("お腹が空きすぎて体力が削られた！何か食べるかバディをかじろう…", "bad");
-  }
-}
-
-function applyTerrainAndStatusTick(biome) {
-  // 体温変化
-  if (!hasAbility("ab_notemp")) {
-    let delta = biome.temp + state.weather.tempMod;
-    if (delta > 0 && hasAccessory("ac_fan")) delta = 0;
-    if (delta < 0 && (hasAccessory("ac_muffler") || (state.equipped.armor && state.equipped.armor.base.coldResist))) delta = 0;
-    if (biome.id === "grass" && state.weather.tempMod === 0) {
-      if (state.player.temp > 0) state.player.temp--;
-      else if (state.player.temp < 0) state.player.temp++;
-    } else if (delta !== 0) {
-      state.player.temp = clamp(state.player.temp + (delta > 0 ? 1 : -1), -3, 3);
-    }
-    if (Math.abs(state.player.temp) >= 3) {
-      state.player.hp = Math.max(1, state.player.hp - 6);
-      addLog(state.player.temp > 0 ? "🥵 暑すぎる！熱中症でHPが少し減った。" : "🥶 寒すぎる！低体温でHPが少し減った。", "bad");
-    }
-  }
-  // 汚染区域
-  if (biome.id === "polluted" && !hasAbility("ab_nopollute")) {
-    const resist = state.equipped.armor && state.equipped.armor.base.poisonResist;
-    if (!resist) {
-      state.player.status.poison = true;
-      state.player.hp = Math.max(1, state.player.hp - 8);
-      addLog("☣️ 汚染区域の瘴気で【毒】状態になった！", "bad");
-    }
-  }
-  // 毒ダメージ（気楽な小ダメージ）
-  if (state.player.status.poison) {
-    state.player.hp = Math.max(1, state.player.hp - 4);
-  }
-  // 自然AP回復
-  state.player.ap = Math.min(state.player.maxAp, state.player.ap + 2);
-}
-
-function advanceTimeStep(steps) {
-  state.stepsInPhase += steps;
-  if (state.stepsInPhase >= 5) {
-    state.stepsInPhase = 0;
-    state.phaseIdx++;
-    // 時間帯経過の自然回復＆空腹進行
-    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 8);
-    state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + 8);
-    state.player.ap = Math.min(state.player.maxAp, state.player.ap + 6);
-    if (state.phaseIdx >= 4) {
-      // 夜の終わり → 焚き火タイム
-      state.phaseIdx = 3;
-      openCampfireModal(true);
-    } else {
-      addLog(`⏰ 時間帯が【${state.day}日目・${PHASES[state.phaseIdx]}】になった（HP/AP自然回復）。`, "sys");
-    }
-  }
-}
-
-function handleCellObject(cell) {
-  const obj = cell.obj;
-  const biomeId = cell.biome;
-  if (obj.type === "flower") {
-    if (!state.flowers.includes(obj.flowerName)) {
-      state.flowers.push(obj.flowerName);
-      playSFX("justfit");
-      addLog(`🌸 七色の花【${obj.flowerName}】を摘んだ！（${state.flowers.length}/7）`, "good");
-      recordTodayEvent(`花畑で七色の花『${obj.flowerName}』を摘んだ。`);
-    }
-    cell.obj = null;
-  } else if (obj.type === "equip") {
-    const eq = generateDropEquip(biomeId);
-    state.inventory.push(eq);
-    playSFX("drop");
-    addLog(`🎁 装備を拾った：【${getEquipFullName(eq)}】(${calcWidth(getEquipFullName(eq))}文字)`, "good");
-    cell.obj = null;
-  } else if (obj.type === "food") {
-    const pool = biomeId === "snow" ? ["mammoth", "shroom_stripe", "onigiri"] :
-                 biomeId === "sea" ? ["fish", "fish", "onigiri"] :
-                 biomeId === "forest" ? ["shroom_purple", "shroom_stripe", "salad", "onigiri"] :
-                 ["onigiri", "salad", "pill"];
-    const id = rand(pool);
-    addItem(id, 1);
-    playSFX("drop");
-    addLog(`🍎 ${ITEMS_DB[id].icon} ${ITEMS_DB[id].name} を拾った！`, "good");
-    cell.obj = null;
-  } else if (obj.type === "med") {
-    const id = rand(["antidote", "sedative", "medkit"]);
-    addItem(id, 1);
-    playSFX("drop");
-    addLog(`💊 薬箱から ${ITEMS_DB[id].icon} ${ITEMS_DB[id].name} を見つけた！`, "good");
-    cell.obj = null;
-  } else if (obj.type === "npc" || obj.type === "boss") {
-    const isBoss = obj.type === "boss";
-    const enemyWep = generateDropEquip(biomeId);
-    // 変人NPCはクソネームを盛る
-    if (enemyWep.prefixes.length === 0) enemyWep.prefixes.push(rand(PREFIXES));
-    pendingEncounter = {
-      isBoss,
-      cell,
-      name: isBoss ? `👑 島のヌシ：${obj.name}` : rand(["謎の漂流者", "クソネーム鍛冶師", "半額ハンター", "キノコ愛好家", "迷子の剣士"]),
-      weapon: enemyWep,
-      hp: isBoss ? 140 + state.day * 20 : 55 + state.day * 12,
-      maxHp: isBoss ? 140 + state.day * 20 : 55 + state.day * 12,
-      atk: isBoss ? 22 + state.day * 3 : 11 + state.day * 2,
-      def: isBoss ? 10 : 4
-    };
-    addLog(`👤 ${pendingEncounter.name}と遭遇！『${getEquipFullName(enemyWep)}』を構えている！`, "battle");
-    switchTab("explore", document.querySelectorAll(".tab-btn")[0]);
-  }
-}
-
-function doExplore() {
-  if (battle) return;
-  if (state.player.ap < 3) { showToast("APが足りません！「少し休む」で回復しよう"); return; }
-  state.player.ap -= 3;
-  const cell = state.map.grid[state.player.y][state.player.x];
-  const b = cell.biome;
-  const r = Math.random();
-
-  if (b === "polluted" && r < 0.08) {
-    addItem("whetstone", 1);
-    playSFX("justfit");
-    addLog("🪨 超レアアイテム『真っ白な砥石』を掘り当てた！！", "chain");
-    recordTodayEvent("汚染区域で超レア『真っ白な砥石』を発見した！");
-  } else if (r < 0.45) {
-    const eq = generateDropEquip(b);
-    state.inventory.push(eq);
-    playSFX("drop");
-    addLog(`🔍 探索で【${getEquipFullName(eq)}】を見つけた！`, "good");
-  } else if (r < 0.65) {
-    const acc = rand(ACCESSORIES);
-    if (!hasAccessory(acc.id) && !state.inventory.some(i => i.id === acc.id)) {
-      const inst = { ...acc, uid: uid(), type: "accessory" };
-      state.inventory.push(inst);
-      registerDex(inst);
-      playSFX("justfit");
-      addLog(`💍 レアアクセサリ【${acc.name}】を発見した！`, "chain");
-    } else {
-      state.dust += 8;
-      addLog("✨ 鍛冶の粉を 8 個拾った！", "good");
-    }
-  } else if (r < 0.85) {
-    const id = rand(["onigiri", "shroom_purple", "shroom_stripe", "pill", "antidote"]);
-    addItem(id, 1);
-    playSFX("drop");
-    addLog(`🔍 ${ITEMS_DB[id].icon} ${ITEMS_DB[id].name} を見つけた！`, "good");
-  } else {
-    state.dust += 10;
-    addLog("✨ 誰かの置き手紙と鍛冶の粉 10 個を見つけた。", "sys");
-  }
-  advanceTimeStep(1);
-  updateAllUI();
-}
-
+<!-- ... existing code ... -->
 function doRest() {
   if (battle) return;
   const cell = state.map.grid[state.player.y][state.player.x];
-  const heal = cell.biome === "flower" ? 45 : 22;
-  state.player.hp = Math.min(state.player.maxHp, state.player.hp + heal);
-  state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + heal);
-  state.player.ap = Math.min(state.player.maxAp, state.player.ap + 14);
-  if (cell.biome === "grass" || cell.biome === "flower") {
+  if (cell.restPoint) {
+    // 休憩ポイントでの強化された休憩
+    const hpGain = 35;
+    const apGain = 18;
+    state.player.hp = Math.min(state.player.maxHp, state.player.hp + hpGain);
+    state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + hpGain);
+    state.player.ap = Math.min(state.player.maxAp, state.player.ap + apGain);
     state.player.temp = 0;
-    if (state.player.status.poison && Math.random() < 0.5) {
+    if (state.player.status.poison && Math.random() < 0.7) {
       state.player.status.poison = false;
-      addLog("🌿 穏やかな風に当たって【毒】が抜けた！", "good");
+      addLog("🌿 休憩ポイントでゆっくり休んだおかげで毒も抜けた！", "good");
     }
+    playSFX("justfit");
+    addLog(`⛺ 『${cell.restPoint.name}』で${state.buddy.name}とゆっくり休んだ！(双方HP+${hpGain}, AP+${apGain}, 体温平熱)`, "buddy");
+    showBubble("buddy", "ここ、落ち着くね…");
+    recordTodayEvent(`休憩ポイント『${cell.restPoint.name}』で${state.buddy.name}とゆっくり羽を休めた。`);
+  } else {
+    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 15);
+    state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + 15);
+    state.player.ap = Math.min(state.player.maxAp, state.player.ap + 12);
+    if (["grass", "forest", "ruins", "flower"].includes(cell.biome)) state.player.temp = 0;
+    playSFX("tap");
+    addLog("⛺ 少し腰を下ろして休んだ。(双方HP+15, AP+12)", "good");
   }
-  consumeMP(4);
   advanceTimeStep(1);
-  addLog(`⛺ 少し休んだ（HP+${heal} / AP回復）。`, "sys");
   updateAllUI();
 }
-
+<!-- ... existing code ... -->
 /* ==========================================================================
-   7. 3色＋逃走のシンプル手動戦闘＆ピタゴラスイッチ連鎖エンジン
+   11. 13×11 追従スクロールマップ描画＆全体俯瞰ミニマップ
    ========================================================================== */
-function startBattle() {
-  if (!pendingEncounter) return;
-  battle = {
-    ...pendingEncounter,
-    intent: rand(["red", "blue", "green"]),
-    enemyStatus: { wet: false, burn: false, bleed: false },
-    haste: 0,
-    lastStandUsed: false
-  };
-  pendingEncounter = null;
-  playSFX("hit");
-  addLog(`⚔️ ${battle.name}とのバトル開始！`, "battle");
-  updateAllUI();
-}
+function renderMap() {
+  const gridEl = document.getElementById("mapGrid");
+  gridEl.innerHTML = "";
+  const px = state.player.x;
+  const py = state.player.y;
+  revealAround(px, py);
 
-function doTrade() {
-  if (!pendingEncounter) return;
-  if (state.dust >= 10) {
-    state.dust -= 10;
-    const eq = pendingEncounter.weapon;
-    state.inventory.push(eq);
-    registerDex(eq);
-    playSFX("drop");
-    addLog(`🤝 粉10個と交換で『${getEquipFullName(eq)}』を譲ってもらった！`, "good");
-    pendingEncounter.cell.obj = null;
-    pendingEncounter = null;
+  const camX = Math.max(0, Math.min(state.map.w - VIEW_W, px - Math.floor(VIEW_W / 2)));
+  const camY = Math.max(0, Math.min(state.map.h - VIEW_H, py - Math.floor(VIEW_H / 2)));
+
+  const curCell = state.map.grid[py][px];
+  const curBiome = BIOMES[curCell.biome];
+  const lmText = curCell.landmark ? `・${curCell.landmark}` : "";
+  document.getElementById("uiAreaName").textContent = `${curBiome.icon} ${curBiome.name}${lmText}`;
+  document.getElementById("uiCoords").textContent = `(${px}, ${py})`;
+  document.getElementById("uiExplorePct").textContent = `踏破 ${calcExplorePercent()}%`;
+
+  // 休憩ポイントUI切り替え
+  const restBanner = document.getElementById("restSafeBanner");
+  const btnRest = document.getElementById("btnRestAction");
+  if (curCell.restPoint) {
+    restBanner.style.display = "block";
+    restBanner.innerHTML = `⛺ <b>安全地帯『${curCell.restPoint.name}』</b>：敵に襲われません。落ち着いて17文字合成や装備整理ができます！`;
+    btnRest.textContent = "⛺ 休憩ポイントでゆっくり休む (HP+35/AP+18/平熱)";
+    btnRest.className = "btn-rest-safe";
   } else {
-    showToast("鍛冶の粉が10個必要です！");
-  }
-  updateAllUI();
-}
-
-function ignoreEncounter() {
-  addLog("👀 そっと見なかったことにして通り過ぎた。", "sys");
-  pendingEncounter = null;
-  updateAllUI();
-}
-
-function useFlowerBurst() {
-  if (state.player.flower <= 1) { showToast("これ以上Flowerを削ると危険です！"); return; }
-  state.player.flower--;
-  state.flowerBurst = true;
-  playSFX("justfit");
-  addLog("✿ Flowerを1輪散らした！次の攻撃が超強化される！", "chain");
-  updateAllUI();
-}
-
-function battleTurn(cmd) {
-  if (!battle) return;
-  if (state.player.status.stun) {
-    state.player.status.stun = false;
-    addLog("⚡ スタンしていて動けなかった！（解除された）", "bad");
-    enemyAttackTurn();
-    updateAllUI();
-    return;
+    restBanner.style.display = "none";
+    btnRest.textContent = "⛺ 少し休む (HP/AP回復 / 1行動)";
+    btnRest.className = "btn-green";
   }
 
-  const stats = calcPlayerTotalStats();
-  const rWep = state.equipped.right;
-  const rEv = stats.rEv;
+  for (let vy = 0; vy < VIEW_H; vy++) {
+    for (let vx = 0; vx < VIEW_W; vx++) {
+      const mx = camX + vx;
+      const my = camY + vy;
+      const c = state.map.grid[my][mx];
+      const b = BIOMES[c.biome];
+      const div = document.createElement("div");
+      div.className = "map-cell";
+      div.style.background = b.color;
+      if (!c.seen && !c.visited) div.classList.add("fog");
+      if (c.restPoint) div.classList.add("rest-point");
 
-  // 逃走
-  if (cmd === "run") {
-    const runMult = (rEv ? rEv.run : 1) * (hasAbility("ab_ace") ? 3 : 1);
-    const chance = (state.map.grid[state.player.y][state.player.x].biome === "forest" ? 0.85 : 0.65) * runMult;
-    if (Math.random() < chance) {
-      addLog("💨 スタコラサッサと華麗に逃げ切った！", "sys");
-      battle = null;
-      updateAllUI();
-      return;
-    } else {
-      addLog("💨 逃げようとしたが回り込まれた！", "bad");
-      enemyAttackTurn();
-      updateAllUI();
-      return;
-    }
-  }
+      const dist = Math.abs(mx - px) + Math.abs(my - py);
+      if (mx === px && my === py) {
+        div.classList.add("player-here");
+        if (state.showMapFace) {
+          div.innerHTML = `<img src="${state.player.img}" style="width:92%;height:92%;border-radius:50%;object-fit:cover;">`;
+        } else {
+          div.textContent = "🧑";
+        }
+      } else if (c.restPoint && (c.seen || c.visited)) {
+        div.textContent = c.restPoint.icon;
+      } else if (c.obj && (dist <= 2 || c.seen || hasAbility("ab_eye"))) {
+        if (c.obj.type === "flower") div.textContent = "🌸";
+        else if (c.obj.type === "boss") div.textContent = "💀";
+        else if (c.obj.type === "equip") div.textContent = "⚔️";
+        else if (c.obj.type === "food") div.textContent = "🍙";
+        else if (c.obj.type === "med") div.textContent = "💊";
+        else if (c.obj.type === "npc") div.textContent = "👤";
+      } else {
+        div.textContent = (c.seen || c.visited) ? b.icon : "";
+        div.style.opacity = "0.72";
+      }
 
-  // 重複ペナルティ判定（くどい／うるさい／舌を噛んだ）
-  const maxDup = Math.max(rEv ? rEv.dup.level : 0, stats.lEv ? stats.lEv.dup.level : 0);
-  const activeName = rEv ? rEv.name : "素手";
-  if (maxDup >= 3 && Math.random() < 0.30) {
-    const selfDmg = 12;
-    state.player.hp = Math.max(1, state.player.hp - selfDmg);
-    addLog(`🩸 『${activeName}』を叫ぼうとして思いっきり舌を噛んだ！自分に${selfDmg}ダメ＆行動キャンセル！`, "bad");
-    showBubble("buddy", "普通の武器を持って…！");
-    enemyAttackTurn();
-    updateAllUI();
-    return;
-  } else if (maxDup >= 1 && Math.random() < (maxDup === 2 ? 0.20 : 0.12)) {
-    addLog(`👅 『${activeName.slice(0, 6)}…』名前を噛んで空振りした！`, "bad");
-    enemyAttackTurn();
-    updateAllUI();
-    return;
-  }
-
-  // 3色じゃんけん相性（赤>緑, 青>赤, 緑>青）
-  const winMap = { red: "green", blue: "red", green: "blue" };
-  let colorMult = 1.0;
-  let matchMsg = "";
-  if (winMap[cmd] === battle.intent) { colorMult = 1.35; matchMsg = "【相性有利！】"; }
-  else if (winMap[battle.intent] === cmd) { colorMult = 0.75; matchMsg = "【相性不利】"; }
-
-  // 武器の色補正＆アビリティ補正
-  let wepColorMult = rEv ? (cmd === "red" ? rEv.r : cmd === "blue" ? rEv.b : rEv.g) : 1.0;
-  let dmg = Math.max(5, Math.round((stats.atk * colorMult * wepColorMult) - battle.def * 0.4));
-
-  // カテゴリ特攻アビリティ
-  if (rWep) {
-    if (rWep.base.cat === "daily" && hasAbility("ab_daily")) dmg = Math.round(dmg * 1.25);
-    if (rWep.base.cat === "vehicle" && hasAbility("ab_vehicle")) dmg = Math.round(dmg * 1.25);
-    if (rWep.base.cat === "sword" && hasAbility("ab_sword")) dmg = Math.round(dmg * 1.25);
-    if (rWep.base.cat === "modern" && hasAbility("ab_modern")) dmg = Math.round(dmg * 1.25);
-  }
-  if (hasAbility("ab_backwater") && state.player.hp <= state.player.maxHp * 0.3) dmg = Math.round(dmg * 1.7);
-  if (hasAbility("ab_komono")) dmg = Math.round(dmg * (state.player.hp >= state.player.maxHp ? 1.25 : 0.85));
-  if (state.flowerBurst) { dmg = Math.round(dmg * 2.2); state.flowerBurst = false; }
-
-  // 会心
-  let isCrit = Math.random() * 100 < stats.crit;
-  if (isCrit) dmg = Math.round(dmg * 1.6);
-
-  battle.hp -= dmg;
-  playSFX("hit");
-  addLog(`⚔️ ${matchMsg}『${activeName}』の攻撃！ ${dmg}ダメージ！${isCrit ? " 💥会心！" : ""}`, "battle");
-
-  // ピタゴラスイッチ連鎖エンジン（最大8連鎖）
-  runSynergyChains(isCrit, stats);
-
-  // バディ援護攻撃
-  if (battle.hp > 0 && state.buddy.hp > 0) {
-    const bEv = evalEquip(state.buddy.weapon);
-    let bDmg = bEv ? Math.max(4, Math.round(bEv.atk * 0.7)) : 6;
-    if (hasAbility("ab_share")) bDmg = Math.round(bDmg * 1.5);
-    battle.hp -= bDmg;
-    addLog(`💕 ${state.buddy.name}の援護${bEv ? `『${bEv.name}』` : ""}！ ${bDmg}ダメージ！`, "buddy");
-  }
-
-  // 勝利判定
-  if (battle.hp <= 0) {
-    winBattle();
-    return;
-  }
-
-  // 敵の反撃＆次の気配予告
-  enemyAttackTurn(cmd === "blue" ? 0.7 : 1.0);
-  if (battle) {
-    battle.intent = rand(["red", "blue", "green"]);
-  }
-  updateAllUI();
-}
-
-function runSynergyChains(isCrit, stats) {
-  let chain = 0;
-  const maxChain = 8;
-  const eqs = [state.equipped.right, state.equipped.left].filter(Boolean);
-  const allParts = eqs.flatMap(e => [e.base, ...e.prefixes, ...e.suffixes]);
-  const hasPart = (key) => allParts.some(p => p[key]);
-
-  // 二刀流の黄金比
-  let chainMult = 1.0;
-  if (hasAccessory("ac_golden") && stats.rEv && stats.lEv) {
-    const sumW = stats.rEv.width + stats.lEv.width;
-    if (sumW >= 30.0 && sumW <= 34.0) chainMult *= 2.0;
-  }
-
-  const triggerChain = (emoji, label, bonusDmg) => {
-    if (chain >= maxChain || !battle || battle.hp <= 0) return;
-    chain++;
-    const finalDmg = Math.round(bonusDmg * chainMult);
-    battle.hp -= finalDmg;
-    playSFX("chain");
-    addLog(`${emoji} [${chain} CHAIN!] ${label} (+${finalDmg}ダメ)`, "chain");
-    showChainPopup(`${emoji} ${chain} CHAIN!`);
-  };
-
-  // 1. 濡れ付与
-  if (hasPart("wet")) {
-    battle.enemyStatus.wet = true;
-    addLog("💧 敵はビチャビチャの【濡れ】状態になった！", "sys");
-  }
-  // 2. 濁点引きちぎり
-  if (hasPart("stripDaku")) {
-    battle.def = Math.max(0, battle.def - 4);
-    triggerChain("💢", "エクスカリハ”ーが敵の防御の『濁点』を引きちぎった！", 14);
-  }
-  // 3. 濡れ → 落雷コンボ
-  if (hasPart("lightning") && (battle.enemyStatus.wet || Math.random() < 0.35)) {
-    const mult = battle.enemyStatus.wet ? 2.5 : 1.0;
-    triggerChain("⚡", battle.enemyStatus.wet ? "【濡れ×落雷】確定会心の大放電！" : "雷鳴の落雷！", Math.round(14 * mult));
-  }
-  // 4. 《雷神のくしゃみ》3連発
-  if (hasPart("lightning3") && (battle.enemyStatus.wet || isCrit)) {
-    for (let i = 0; i < 3; i++) {
-      triggerChain("🌩️", `《雷神のくしゃみ》${i + 1}連目！`, 16);
-    }
-  }
-  // 5. 会心 → 出血 / 落下追撃 / 闇追撃
-  if (isCrit && hasPart("bleed")) {
-    battle.enemyStatus.bleed = true;
-    triggerChain("🩸", "会心からの【出血】追撃！", 12);
-  }
-  if (hasPart("dropHit") && Math.random() < 0.45) {
-    triggerChain("📦", "うっかり落とした謎の落下追撃！", 15);
-  }
-  if (hasPart("darkHit") && Math.random() < 0.5) {
-    triggerChain("👾", "半角濁点『ﾞ』のバグ闇追撃！", 10);
-  }
-  // 6. くまさん模様＆加速 → 連撃
-  if (hasPart("haste")) {
-    battle.haste++;
-    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 5);
-    triggerChain("🐻", `くまさんパワーで回復＆【加速】(${battle.haste})！`, 8);
-  }
-  if (hasPart("multi")) {
-    triggerChain("⚔️", "二連撃の追撃ヒット！", Math.round(stats.atk * 0.55));
-  }
-}
-
-function showChainPopup(text) {
-  const el = document.getElementById("chainPopup");
-  el.textContent = text;
-  el.classList.add("show");
-  clearTimeout(window._chainTimer);
-  window._chainTimer = setTimeout(() => el.classList.remove("show"), 900);
-}
-
-function enemyAttackTurn(guardMult = 1.0) {
-  if (!battle) return;
-  if (hasAbility("ab_dodge") && Math.random() < 0.20) {
-    addLog("✨ 【見切り】敵の攻撃を華麗にかわした！", "good");
-    return;
-  }
-  const stats = calcPlayerTotalStats();
-  const maxDup = Math.max(stats.rEv ? stats.rEv.dup.level : 0, stats.lEv ? stats.lEv.dup.level : 0);
-  let dmg = Math.max(3, Math.round((battle.atk - stats.def * 0.45) * guardMult));
-  if (maxDup >= 2) {
-    dmg = Math.round(dmg * 1.3);
-    addLog("📢 武器の名前がうるさすぎて敵がブチ切れている！（被ダメ+30%）", "bad");
-  }
-
-  state.player.hp -= dmg;
-  shakeAvatar("cardPlayer");
-  addLog(`💥 ${battle.name}の反撃！ ${dmg}ダメージ！`, "bad");
-
-  if (hasAbility("ab_regen") && state.player.hp > 0) {
-    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 6);
-  }
-
-  if (state.player.hp <= 0) {
-    if (hasAbility("ab_last") && !battle.lastStandUsed) {
-      state.player.hp = 1;
-      battle.lastStandUsed = true;
-      addLog("🔥 【ラストスタンド】HP1で踏みとどまった！", "chain");
-      return;
-    }
-    // 自動キス蘇生判定
-    if (!hasAbility("ab_slayer") && state.buddy.hp > 0 && state.player.flower >= 2) {
-      state.player.flower -= 2;
-      state.player.hp = Math.round(state.player.maxHp * 0.6);
-      playSFX("justfit");
-      addLog(`💋 ${state.buddy.name}がキスで蘇生してくれた！（Flower-2）`, "buddy");
-      showBubble("buddy", "死なせないから…！");
-      recordTodayEvent(`戦闘で倒れたが、${state.buddy.name}にキスで蘇生してもらった。`);
-    } else {
-      // 回収リザルトへ
-      battle = null;
-      openResultModal(false, "力尽きてしまい、†案内人†に回収された…");
+      // 隣接マスをタップして移動
+      div.onclick = () => {
+        if (dist === 1) movePlayer(mx - px, my - py);
+        else if (mx === px && my === py) doExplore();
+      };
+      gridEl.appendChild(div);
     }
   }
 }
 
-function winBattle() {
-  const b = battle;
-  battle = null;
-  playSFX("justfit");
-  const dustGain = b.isBoss ? 35 : 12;
-  state.dust += dustGain;
-  state.inventory.push(b.weapon);
-  registerDex(b.weapon);
-  b.cell.obj = null;
-  addLog(`🏆 ${b.name}に勝利！『${getEquipFullName(b.weapon)}』と粉${dustGain}個を獲得！`, "good");
-  recordTodayEvent(`${b.name}を倒し、『${getEquipFullName(b.weapon)}』を奪った。`);
-
-  if (b.isBoss) {
-    state.bossesDefeated++;
-    if (state.bossesDefeated >= 3) {
-      openResultModal(true, "👑 島のヌシ3体をすべて撃破し、伝説のペアとなった！");
-      return;
-    }
-  }
-  if (hasAccessory("ac_ring") && Math.random() < 0.6) {
-    showBubble("buddy", "今のすっごくかっこよかったよ！");
-  }
-  updateAllUI();
-  saveGame(false);
+function openMinimapModal() {
+  const pct = calcExplorePercent();
+  document.getElementById("minimapPctBadge").textContent = `踏破 ${pct}%`;
+  document.getElementById("minimapFlyHint").style.display = hasAbility("ab_fly") ? "block" : "none";
+  drawMinimapCanvas();
+  document.getElementById("modalMinimap").classList.add("open");
 }
 
-/* ==========================================================================
-   8. 17文字不可逆合成釜＆真っ白な砥石
-   ========================================================================== */
-function renderForge() {
-  const baseSel = document.getElementById("forgeBaseSelect");
-  const matSel = document.getElementById("forgeMatSelect");
-  const prevBase = baseSel.value;
-  const prevMat = matSel.value;
-
-  const equipCandidates = [
-    ...(state.equipped.right ? [{ eq: state.equipped.right, label: "[右手] " }] : []),
-    ...(state.equipped.left ? [{ eq: state.equipped.left, label: "[左手] " }] : []),
-    ...(state.equipped.armor ? [{ eq: state.equipped.armor, label: "[防具] " }] : []),
-    ...state.inventory.filter(e => e.type !== "accessory").map(eq => ({ eq, label: "[倉庫] " }))
-  ];
-
-  baseSel.innerHTML = `<option value="">-- ベースを選択 --</option>` +
-    equipCandidates.map(c => `<option value="${c.eq.uid}">${c.label}${getEquipFullName(c.eq)} (${calcWidth(getEquipFullName(c.eq))}文字)</option>`).join("");
-  if (prevBase) baseSel.value = prevBase;
-
-  const matCandidates = state.inventory.filter(e => e.type !== "accessory" && e.uid !== baseSel.value && ((e.prefixes.length + e.suffixes.length) > 0));
-  matSel.innerHTML = `<option value="">-- 素材(OP1個以上)を選択 --</option>` +
-    matCandidates.map(eq => `<option value="${eq.uid}">${getEquipFullName(eq)} (OP:${eq.prefixes.length + eq.suffixes.length}個)</option>`).join("");
-  if (prevMat && matCandidates.some(e => e.uid === prevMat)) matSel.value = prevMat;
-
-  const baseEq = findEquipAnywhere(baseSel.value);
-  const matEq = state.inventory.find(e => e.uid === matSel.value);
-  const limit = getMaxWidthLimit();
-
-  // 左枠：ベース装備情報＆無料語順入れ替え
-  const baseInfoEl = document.getElementById("forgeBaseInfo");
-  if (baseEq) {
-    const bEv = evalEquip(baseEq);
-    let reorderHtml = "";
-    if (baseEq.prefixes.length > 1) {
-      reorderHtml += `<div style="font-size:11px; color:var(--text-muted); margin-top:6px;">接頭辞の並び替え（無料）：</div><div class="part-chips">` +
-        baseEq.prefixes.map((p, idx) => `<span class="part-chip">${formatEquipNameHTML(p.name)}
-          ${idx > 0 ? `<button class="btn-sm" style="padding:1px 5px;" onclick="moveBasePart('${baseEq.uid}','prefixes',${idx},-1)">◀</button>` : ""}
-          ${idx < baseEq.prefixes.length - 1 ? `<button class="btn-sm" style="padding:1px 5px;" onclick="moveBasePart('${baseEq.uid}','prefixes',${idx},1)">▶</button>` : ""}
-        </span>`).join("") + `</div>`;
-    }
-    if (baseEq.suffixes.length > 1) {
-      reorderHtml += `<div style="font-size:11px; color:var(--text-muted); margin-top:6px;">接尾辞の並び替え（無料）：</div><div class="part-chips">` +
-        baseEq.suffixes.map((s, idx) => `<span class="part-chip">${formatEquipNameHTML(s.name)}
-          ${idx > 0 ? `<button class="btn-sm" style="padding:1px 5px;" onclick="moveBasePart('${baseEq.uid}','suffixes',${idx},-1)">◀</button>` : ""}
-          ${idx < baseEq.suffixes.length - 1 ? `<button class="btn-sm" style="padding:1px 5px;" onclick="moveBasePart('${baseEq.uid}','suffixes',${idx},1)">▶</button>` : ""}
-        </span>`).join("") + `</div>`;
-    }
-    baseInfoEl.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-        <strong class="r-${baseEq.base.rarity}">${formatEquipNameHTML(bEv.name)}</strong>
-        <button class="btn-sm" onclick="openEquipDetail('${baseEq.uid}')">詳細</button>
-      </div>
-      <div class="equip-meta" style="margin-top:3px;">
-        <span>幅 ${bEv.width.toFixed(1)}/${limit.toFixed(1)}</span>
-        <span>ATK:${bEv.atk} DEF:${bEv.def} SPD:${bEv.spd}</span>
-      </div>
-      ${reorderHtml}
-    `;
-  } else {
-    baseInfoEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">土台にする装備を選んでください</span>`;
-  }
-
-  // 右枠：素材装備情報（全OP強制引き継ぎ）
-  const matInfoEl = document.getElementById("forgeMatInfo");
-  if (matEq) {
-    const chips = [
-      ...matEq.prefixes.map(p => `<span class="part-chip">[接頭] ${formatEquipNameHTML(p.name)} (${calcWidth(p.name).toFixed(1)})</span>`),
-      ...matEq.suffixes.map(s => `<span class="part-chip">[接尾] ${formatEquipNameHTML(s.name)} (${calcWidth(s.name).toFixed(1)})</span>`)
-    ];
-    matInfoEl.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-        <strong class="r-${matEq.base.rarity}">${formatEquipNameHTML(getEquipFullName(matEq))}</strong>
-        <button class="btn-sm" onclick="openEquipDetail('${matEq.uid}')">詳細</button>
-      </div>
-      <div style="font-size:11.5px; color:var(--accent-warm); margin-top:4px;">強制合体するパーツ一覧：</div>
-      <div class="part-chips">${chips.join("")}</div>
-    `;
-  } else {
-    matInfoEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">OPが1個以上付いた倉庫装備を選んでください</span>`;
-  }
-
-  // 真っ白な砥石ボタン表示判定
-  const whetBtn = document.getElementById("btnUseWhetstone");
-  const hasWhet = (state.items.whetstone || 0) > 0;
-  whetBtn.style.display = (baseEq && hasWhet && (baseEq.prefixes.length + baseEq.suffixes.length) > 0) ? "inline-flex" : "none";
-  if (hasWhet) whetBtn.textContent = `🪨 真っ白な砥石で素体に戻す (所持:${state.items.whetstone})`;
-
-  // 完成予想プレビュー
-  const widthText = document.getElementById("forgeWidthText");
-  const widthBar = document.getElementById("forgeWidthBar");
-  const previewName = document.getElementById("forgePreviewName");
-  const warnBox = document.getElementById("forgeWarnings");
-  const execBtn = document.getElementById("btnDoForge");
-
-  if (baseEq && matEq) {
-    const previewEq = {
-      ...baseEq,
-      prefixes: [...baseEq.prefixes, ...matEq.prefixes],
-      suffixes: [...baseEq.suffixes, ...matEq.suffixes]
-    };
-    const pEv = evalEquip(previewEq);
-    widthText.textContent = `${pEv.width.toFixed(1)} / ${limit.toFixed(1)}`;
-    widthBar.style.width = `${Math.min(100, (pEv.width / limit) * 100)}%`;
-    widthBar.className = "width-gauge-fill" + (pEv.isOverflow ? " over" : pEv.isJustFit ? " just" : "");
-    previewName.innerHTML = `<span class="r-${baseEq.base.rarity}">${formatEquipNameHTML(pEv.name)}</span>`;
-
-    const warns = [];
-    if (pEv.isOverflow) warns.push(`<span class="overflow-badge">❌ 上限オーバー（合成不可）</span>`);
-    if (pEv.isJustFit) warns.push(`<span class="just-fit-badge">✨ JUST FIT!! 発動（ステ+25%）</span>`);
-    if (pEv.isForcedFit) warns.push(`<span class="forced-fit-badge">無理やりFIT（重複3回でボーナス剥奪）</span>`);
-    if (pEv.dup.level > 0) warns.push(`<span class="dup-badge">⚠️ 重複ペナルティ：${pEv.dup.label}</span>`);
-    if (state.dust < 10) warns.push(`<span class="overflow-badge">✨ 鍛冶の粉が足りません (必要:10)</span>`);
-    warnBox.innerHTML = warns.join("");
-
-    execBtn.disabled = pEv.isOverflow || state.dust < 10;
-  } else if (baseEq) {
-    const bEv = evalEquip(baseEq);
-    widthText.textContent = `${bEv.width.toFixed(1)} / ${limit.toFixed(1)}`;
-    widthBar.style.width = `${Math.min(100, (bEv.width / limit) * 100)}%`;
-    widthBar.className = "width-gauge-fill" + (bEv.isOverflow ? " over" : bEv.isJustFit ? " just" : "");
-    previewName.innerHTML = `<span class="r-${baseEq.base.rarity}">${formatEquipNameHTML(bEv.name)}</span>`;
-    warnBox.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">右枠に素材装備を選ぶと合成プレビューが表示されます</span>`;
-    execBtn.disabled = true;
-  } else {
-    widthText.textContent = `0.0 / ${limit.toFixed(1)}`;
-    widthBar.style.width = "0%";
-    widthBar.className = "width-gauge-fill";
-    previewName.textContent = "ベースと素材を選んでください";
-    warnBox.innerHTML = "";
-    execBtn.disabled = true;
-  }
-}
-
-function findEquipAnywhere(uidStr) {
-  if (!uidStr || !state) return null;
-  for (const k of ["right", "left", "armor", "acc1", "acc2"]) {
-    if (state.equipped[k] && state.equipped[k].uid === uidStr) return state.equipped[k];
-  }
-  if (state.buddy.weapon && state.buddy.weapon.uid === uidStr) return state.buddy.weapon;
-  return state.inventory.find(e => e.uid === uidStr) || null;
-}
-
-function moveBasePart(uidStr, partKey, idx, dir) {
-  const eq = findEquipAnywhere(uidStr);
-  if (!eq || !eq[partKey]) return;
-  const target = idx + dir;
-  if (target < 0 || target >= eq[partKey].length) return;
-  [eq[partKey][idx], eq[partKey][target]] = [eq[partKey][target], eq[partKey][idx]];
-  playSFX("tap");
-  updateAllUI();
-  saveGame(false);
-}
-
-function executeForge() {
-  const baseUid = document.getElementById("forgeBaseSelect").value;
-  const matUid = document.getElementById("forgeMatSelect").value;
-  const baseEq = findEquipAnywhere(baseUid);
-  const matIdx = state.inventory.findIndex(e => e.uid === matUid);
-  if (!baseEq || matIdx < 0 || baseEq.uid === matUid) return;
-  if (state.dust < 10) { showToast("鍛冶の粉が10個必要です！"); return; }
-
-  const matEq = state.inventory[matIdx];
-  const previewEq = {
-    ...baseEq,
-    prefixes: [...baseEq.prefixes, ...matEq.prefixes],
-    suffixes: [...baseEq.suffixes, ...matEq.suffixes]
-  };
-  const pEv = evalEquip(previewEq);
-  if (pEv.isOverflow) { showToast("文字数上限を超えています！"); return; }
-
-  state.dust -= 10;
-  baseEq.prefixes.push(...matEq.prefixes);
-  baseEq.suffixes.push(...matEq.suffixes);
-  state.inventory.splice(matIdx, 1);
-
-  const finalEv = evalEquip(baseEq);
-  registerDex(baseEq);
-  if (!state.dex.hall.includes(finalEv.name)) {
-    state.dex.hall.unshift(finalEv.name);
-    if (state.dex.hall.length > 20) state.dex.hall.pop();
-  }
-
-  playSFX(finalEv.isJustFit ? "justfit" : "forge");
-  addLog(`⚒️ 合成完了！【${finalEv.name}】(${finalEv.width.toFixed(1)}/${finalEv.limit.toFixed(1)})${finalEv.isJustFit ? " ✨JUST FIT!!" : ""}`, finalEv.isJustFit ? "chain" : "good");
-  recordTodayEvent(`17文字釜で『${finalEv.name}』(${finalEv.width.toFixed(1)}文字)を鍛え上げた。`);
-  showToast(finalEv.isJustFit ? "✨ JUST FIT!! 完璧な装備が完成！" : "⚒️ 合成が完了しました！");
-  updateAllUI();
-  saveGame(false);
-}
-
-function useWhetstoneOnBase() {
-  const baseUid = document.getElementById("forgeBaseSelect").value;
-  const baseEq = findEquipAnywhere(baseUid);
-  if (!baseEq || (state.items.whetstone || 0) <= 0) return;
-  openConfirmModal("🪨 真っ白な砥石を使用", `超レアアイテム『真っ白な砥石』を消費して、『${getEquipFullName(baseEq)}』の全パーツを剥がし真っさらな素体に戻しますか？`, () => {
-    state.items.whetstone--;
-    baseEq.prefixes = [];
-    baseEq.suffixes = [];
-    playSFX("justfit");
-    addLog(`🪨 真っ白な砥石で『${baseEq.base.name}』を真っさらな素体に戻した！`, "chain");
-    updateAllUI();
-    saveGame(false);
-  });
-}
-
-/* ==========================================================================
-   9. 装備着脱・分解・アイテム使用・バディコマンド
-   ========================================================================== */
-function addItem(id, qty = 1) {
-  state.items[id] = (state.items[id] || 0) + qty;
-}
-
-function equipItem(uidStr, slot) {
-  const idx = state.inventory.findIndex(e => e.uid === uidStr);
-  if (idx < 0) return;
-
-  const doSwap = () => {
-    const curIdx = state.inventory.findIndex(e => e.uid === uidStr);
-    if (curIdx < 0) return;
-    const eq = state.inventory.splice(curIdx, 1)[0];
-    if (slot === "buddy") {
-      if (state.buddy.weapon) state.inventory.unshift(state.buddy.weapon);
-      state.buddy.weapon = eq;
-      addLog(`💕 ${state.buddy.name}に『${getEquipFullName(eq)}』を渡した！`, "buddy");
-      showBubble("buddy", `え、この『${getEquipFullName(eq).slice(0, 8)}』くれるの…？`);
-    } else {
-      if (state.equipped[slot]) state.inventory.unshift(state.equipped[slot]);
-      state.equipped[slot] = eq;
-      addLog(`🎒 『${getEquipFullName(eq)}』を装備した！`, "sys");
-    }
-    playSFX("tap");
-    updateAllUI();
-    saveGame(false);
-  };
-
-  if ((slot === "acc1" || slot === "acc2") && state.equipped[slot] && state.equipped[slot].id === "ac_ring") {
-    openConfirmModal("💍 本当にバディとの絆を解除しますか？", `${state.buddy.name}「えっ…エンゲージリング外しちゃうの？ ふたりの思い出、もう終わりなの…？（うるうる）」`, doSwap);
-    return;
-  }
-  doSwap();
-}
-
-function unequipSlot(slot) {
-  const eq = state.equipped[slot];
-  if (!eq) return;
-  const doUnequip = () => {
-    state.inventory.unshift(eq);
-    state.equipped[slot] = null;
-    playSFX("tap");
-    addLog(`🎒 『${eq.type === "accessory" ? eq.name : getEquipFullName(eq)}』を外した。`, "sys");
-    updateAllUI();
-    saveGame(false);
-  };
-  if (eq.id === "ac_ring") {
-    openConfirmModal("💍 本当にバディとの絆を解除しますか？", `${state.buddy.name}「えっ…エンゲージリング外しちゃうの？ ふたりの思い出、もう終わりなの…？（うるうる）」`, doUnequip);
-    return;
-  }
-  doUnequip();
-}
-
-function salvageEquip(uidStr) {
-  const idx = state.inventory.findIndex(e => e.uid === uidStr);
-  if (idx < 0) return;
-  const eq = state.inventory[idx];
-  if (eq.locked) { showToast("🔒 ロック中の装備は分解できません！"); return; }
-  state.inventory.splice(idx, 1);
-  state.dust += 6;
-  playSFX("tap");
-  addLog(`✨ 『${eq.type === "accessory" ? eq.name : getEquipFullName(eq)}』を分解して鍛冶の粉+6を獲得！`, "sys");
-  updateAllUI();
-  saveGame(false);
-}
-
-function salvageDupCommons() {
-  const seenBlank = new Set();
-  let count = 0;
-  state.inventory = state.inventory.filter(eq => {
-    if (eq.locked || eq.type === "accessory") return true;
-    const isBlank = (eq.prefixes.length + eq.suffixes.length) === 0;
-    if (!isBlank) return true;
-    if (!seenBlank.has(eq.base.id)) {
-      seenBlank.add(eq.base.id);
-      return true;
-    }
-    count++;
-    return false;
-  });
-  if (count > 0) {
-    const gain = count * 6;
-    state.dust += gain;
-    playSFX("drop");
-    showToast(`🧹 ダブり無印素体 ${count}個を分解 → 粉+${gain}！`);
-    addLog(`🧹 ダブりの無印素体 ${count}個を一括分解して鍛冶の粉+${gain}を獲得！`, "good");
-    updateAllUI();
-    saveGame(false);
-  } else {
-    showToast("分解できるダブり無印素体はありません");
-  }
-}
-
-function openTurnInfoModal() {
-  const rem = 5 - state.stepsInPhase;
-  const nextPhase = state.phaseIdx < 3 ? `${state.day}日目・${PHASES[state.phaseIdx + 1]}` : `焚き火タイム（${state.day}日目・夜終了）`;
-  document.getElementById("turnInfoSummary").innerHTML = `
-    <div>現在：<strong>${state.day}日目・${PHASES[state.phaseIdx]}</strong>（${state.weather.label}）</div>
-    <div style="color:var(--accent-cyan); font-weight:700; margin-top:4px;">⏳ あと ${rem} 行動で【${nextPhase}】へ進行します</div>
-  `;
-  document.getElementById("modalTurnInfo").classList.add("open");
-}
-
-function openItemDetail(id) {
-  const it = ITEMS_DB[id];
-  const count = state.items[id] || 0;
-  if (!it || count <= 0) return;
-  document.getElementById("itemDetTitle").textContent = `${it.icon} ${it.name}（所持: ${count}）`;
-  document.getElementById("itemDetMeta").textContent = it.kind === "food" ? "カテゴリ：食料・消耗品" : it.kind === "med" ? "カテゴリ：医薬品" : "カテゴリ：超レア特殊アイテム";
-  document.getElementById("itemDetEffect").innerHTML = `<strong>効果：</strong>${it.desc}`;
-  const riskEl = document.getElementById("itemDetRisk");
-  if (it.risk) { riskEl.style.display = "block"; riskEl.textContent = it.risk; }
-  else { riskEl.style.display = "none"; }
-  document.getElementById("itemDetFlavor").textContent = `「${it.flavor}」`;
-
-  let btns = `<button onclick="closeModal('modalItemDetail')">閉じる</button>`;
-  if (it.kind !== "special") {
-    btns += `<button class="btn-green" onclick="closeModal('modalItemDetail'); useItem('${id}','player')">自分に使う</button>`;
-    if (it.targetBuddy) {
-      btns += `<button class="btn-pink" onclick="closeModal('modalItemDetail'); useItem('${id}','buddy')">バディに使う</button>`;
-    }
-  }
-  btns += `<button class="btn-danger btn-sm" onclick="discardItem('${id}')">1個捨てる</button>`;
-  document.getElementById("itemDetActions").innerHTML = btns;
-  document.getElementById("modalItemDetail").classList.add("open");
-}
-
-function discardItem(id) {
-  if (!state.items[id] || state.items[id] <= 0) return;
-  state.items[id]--;
-  closeModal("modalItemDetail");
-  addLog(`🗑️ ${ITEMS_DB[id].name} を1個捨てた。`, "sys");
-  updateAllUI();
-}
-
-function openBuddyWeaponDetail() {
-  if (!state.buddy.weapon) return;
-  openEquipDetail(state.buddy.weapon.uid, "buddy");
-}
-
-function toggleLockEquip(uidStr) {
-  const eq = findEquipAnywhere(uidStr);
-  if (!eq) return;
-  eq.locked = !eq.locked;
-  playSFX("tap");
-  showToast(eq.locked ? "🔒 装備をロックしました" : "🔓 ロックを解除しました");
-  updateAllUI();
-  if (document.getElementById("modalEquipDetail").classList.contains("open")) {
-    openEquipDetail(uidStr);
-  }
-}
-
-function sendToForge(uidStr, role) {
-  closeModal("modalEquipDetail");
-  switchTab("forge", document.querySelectorAll(".tab-btn")[2]);
-  if (role === "base") document.getElementById("forgeBaseSelect").value = uidStr;
-  else document.getElementById("forgeMatSelect").value = uidStr;
-  renderForge();
-}
-
-/** どこからでも開けるリッチな装備詳細モーダル */
-function openEquipDetail(uidStr, sourceSlot = null) {
-  let eq = null;
-  let equippedSlot = sourceSlot;
-  for (const k of ["right", "left", "armor", "acc1", "acc2"]) {
-    if (state.equipped[k] && state.equipped[k].uid === uidStr) { eq = state.equipped[k]; equippedSlot = k; break; }
-  }
-  if (!eq && state.buddy.weapon && state.buddy.weapon.uid === uidStr) { eq = state.buddy.weapon; equippedSlot = "buddy"; }
-  if (!eq) eq = state.inventory.find(e => e.uid === uidStr);
-  if (!eq) return;
-
-  const isAcc = eq.type === "accessory";
-  const isInv = state.inventory.some(e => e.uid === uidStr);
-
-  if (isAcc) {
-    document.getElementById("eqDetHeader").textContent = "💍 アクセサリ詳細";
-    document.getElementById("eqDetName").innerHTML = `<span class="r-${eq.rarity}">${eq.name}</span>`;
-    document.getElementById("eqDetBadges").innerHTML = `<span class="badge">${RARITY_LABEL[eq.rarity]}</span>${eq.locked ? `<span class="badge">🔒 ロック中</span>` : ""}`;
-    document.getElementById("eqDetWidthSection").style.display = "none";
-    document.getElementById("eqDetStatsSection").style.display = "none";
-    document.getElementById("eqDetAptSection").style.display = "none";
-    document.getElementById("eqDetPenaltyBox").style.display = "none";
-    document.getElementById("eqDetPartsList").innerHTML = `
-      <div class="part-detail-card">
-        <strong>固有ルール書き換え効果：</strong>${eq.desc}
-        <div class="flavor-box" style="margin:6px 0 0;">「${eq.flavor || ""}」</div>
-      </div>`;
-    let qBtns = `<button class="btn-sm" onclick="toggleLockEquip('${eq.uid}')">${eq.locked ? "🔓 ロック解除" : "🔒 ロック"}</button>`;
-    if (isInv) {
-      qBtns += `<button class="btn-sm btn-primary" onclick="closeModal('modalEquipDetail'); equipItem('${eq.uid}','acc1')">アクセ1へ</button>
-                <button class="btn-sm btn-primary" onclick="closeModal('modalEquipDetail'); equipItem('${eq.uid}','acc2')">アクセ2へ</button>
-                <button class="btn-sm btn-danger" onclick="closeModal('modalEquipDetail'); salvageEquip('${eq.uid}')">粉+6</button>`;
-    } else if (equippedSlot) {
-      qBtns += `<button class="btn-sm" onclick="closeModal('modalEquipDetail'); unequipSlot('${equippedSlot}')">外す</button>`;
-    }
-    document.getElementById("eqDetQuickActions").innerHTML = qBtns;
-    document.getElementById("modalEquipDetail").classList.add("open");
-    return;
-  }
-
-  // 武器・防具の詳細表示
-  const ev = evalEquip(eq);
-  const limit = getMaxWidthLimit();
-  const isWep = eq.type === "weapon";
-
-  document.getElementById("eqDetHeader").textContent = isWep ? "⚔️ 武器詳細" : "🛡️ 防具詳細";
-  document.getElementById("eqDetName").innerHTML = `<span class="r-${eq.base.rarity}">${formatEquipNameHTML(ev.name)}</span>`;
-  let bHtml = `<span class="badge">${RARITY_LABEL[eq.base.rarity]}</span><span class="badge">${eq.base.cat}</span>`;
-  if (ev.isJustFit) bHtml += `<span class="just-fit-badge">✨ JUST FIT!! (全ステ+25%)</span>`;
-  if (ev.isForcedFit) bHtml += `<span class="forced-fit-badge">無理やりFIT (重複3回で剥奪)</span>`;
-  if (ev.isOverflow) bHtml += `<span class="overflow-badge">❌ 文字溢れ (効果半減)</span>`;
-  if (ev.dup.level > 0) bHtml += `<span class="dup-badge">⚠️ ${ev.dup.label}</span>`;
-  if (eq.locked) bHtml += `<span class="badge">🔒 ロック中</span>`;
-  document.getElementById("eqDetBadges").innerHTML = bHtml;
-
-  // 文字幅ゲージ＆パーツ幅内訳チップ
-  document.getElementById("eqDetWidthSection").style.display = "block";
-  document.getElementById("eqDetWidthText").textContent = `${ev.width.toFixed(1)} / ${limit.toFixed(1)} 文字`;
-  const wBar = document.getElementById("eqDetWidthBar");
-  wBar.style.width = Math.min(100, (ev.width / limit) * 100) + "%";
-  wBar.className = "width-gauge-fill" + (ev.isJustFit ? " just" : ev.isOverflow ? " over" : "");
-
-  const chips = [
-    ...eq.prefixes.map(p => `<span class="part-chip">[接頭] ${formatEquipNameHTML(p.name)} (${calcWidth(p.name).toFixed(1)})</span>`),
-    `<span class="part-chip" style="border-color:var(--accent-gold);">[本体] ${formatEquipNameHTML(eq.base.name)} (${calcWidth(eq.base.name).toFixed(1)})</span>`,
-    ...eq.suffixes.map(s => `<span class="part-chip">[接尾] ${formatEquipNameHTML(s.name)} (${calcWidth(s.name).toFixed(1)})</span>`)
-  ];
-  document.getElementById("eqDetWidthChips").innerHTML = chips.join("");
-
-  // ステータス＆現在同枠装備との差分比較
-  document.getElementById("eqDetStatsSection").style.display = "block";
-  const compEq = isWep ? state.equipped.right : state.equipped.armor;
-  const compEv = (compEq && compEq.uid !== eq.uid) ? evalEquip(compEq) : null;
-  document.getElementById("eqDetCompareLabel").textContent = compEv ? `最終ステータス（現在装備中の${isWep ? "右手" : "防具"}との比較）` : "最終計算済みステータス";
-
-  const fmtDiff = (val, baseVal) => {
-    if (!compEv) return "";
-    const d = val - baseVal;
-    if (d > 0) return `<span class="diff-up">+${d}</span>`;
-    if (d < 0) return `<span class="diff-down">${d}</span>`;
-    return `<span class="diff-eq">±0</span>`;
-  };
-  document.getElementById("eqDetStatsGrid").innerHTML = `
-    <div class="stat-cell"><div>ATK</div><div class="stat-val">${ev.atk}${fmtDiff(ev.atk, compEv?.atk)}</div></div>
-    <div class="stat-cell"><div>DEF</div><div class="stat-val">${ev.def}${fmtDiff(ev.def, compEv?.def)}</div></div>
-    <div class="stat-cell"><div>SPD</div><div class="stat-val">${ev.spd}${fmtDiff(ev.spd, compEv?.spd)}</div></div>
-    <div class="stat-cell"><div>最大HP</div><div class="stat-val">+${ev.hp}${fmtDiff(ev.hp, compEv?.hp)}</div></div>
-    <div class="stat-cell"><div>会心率</div><div class="stat-val">${ev.crit}%${fmtDiff(ev.crit, compEv?.crit)}</div></div>
-    <div class="stat-cell"><div>逃走倍率</div><div class="stat-val">×${ev.run.toFixed(1)}</div></div>
-  `;
-
-  // 3色適性バー
-  document.getElementById("eqDetAptSection").style.display = "block";
-  const pct = (v) => Math.min(100, Math.round((v / 2.2) * 100));
-  document.getElementById("eqDetAptBars").innerHTML = `
-    <div class="apt-row"><span>🔴 赤パワー</span><div class="apt-track"><div class="apt-fill-red" style="width:${pct(ev.r)}%"></div></div><span>×${ev.r.toFixed(2)}</span></div>
-    <div class="apt-row"><span>🔵 青技巧守</span><div class="apt-track"><div class="apt-fill-blue" style="width:${pct(ev.b)}%"></div></div><span>×${ev.b.toFixed(2)}</span></div>
-    <div class="apt-row"><span>🟢 緑連撃速</span><div class="apt-track"><div class="apt-fill-green" style="width:${pct(ev.g)}%"></div></div><span>×${ev.g.toFixed(2)}</span></div>
-    <div class="apt-row"><span>💨 逃走適性</span><div class="apt-track"><div class="apt-fill-run" style="width:${pct(ev.run)}%"></div></div><span>×${ev.run.toFixed(2)}</span></div>
-  `;
-
-  // 重複ペナルティ詳細
-  const penBox = document.getElementById("eqDetPenaltyBox");
-  if (ev.dup.level > 0) {
-    penBox.style.display = "block";
-    const msgs = [
-      "",
-      "⚠️ 重複ペナルティ Lv1【くどい】：同じパーツが重複しています。2個目以降の効果が半減(記号は無効)され、速度-15%＆12%で名前を噛んで空振りします。",
-      "⚠️ 重複ペナルティ Lv2【うるさい】：自己主張が激しすぎます！上記に加えて空振り率20%＆敵の殺意が上がり被ダメージ+30%！",
-      "⚠️ 重複ペナルティ Lv3【舌を噛んだ】：もはや何の武器か不明です！30%で舌を噛んで自傷＆行動キャンセル、さらにJUST FITボーナスが剥奪されます。"
-    ];
-    penBox.textContent = msgs[ev.dup.level];
-  } else {
-    penBox.style.display = "none";
-  }
-
-  // 本体＆全パーツ個別詳細＋フレーバー
-  const seen = {};
-  let partsHtml = `
-    <div class="part-detail-card" style="border-color:var(--accent-gold);">
-      <div style="display:flex; justify-content:space-between;"><strong>[本体] ${formatEquipNameHTML(eq.base.name)}</strong><span>幅 ${calcWidth(eq.base.name).toFixed(1)}</span></div>
-      <div style="color:var(--accent-cyan); margin-top:2px;">${eq.base.desc || "基本装備"}</div>
-      <div class="flavor-box" style="margin:5px 0 0; font-size:11.5px;">「${eq.base.flavor || ""}」</div>
-    </div>`;
-
-  [...eq.prefixes.map(p => ({ ...p, kindLabel: "接頭辞" })), ...eq.suffixes.map(s => ({ ...s, kindLabel: "接尾辞" }))].forEach(p => {
-    seen[p.id] = (seen[p.id] || 0) + 1;
-    const isDup = seen[p.id] >= 2;
-    const dupTag = isDup ? (p.isHalfSym ? `<span class="dup-badge">重複無効</span>` : `<span class="dup-badge">重複半減</span>`) : "";
-    partsHtml += `
-      <div class="part-detail-card ${isDup ? "dimmed" : ""}">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong>[${p.kindLabel}] ${formatEquipNameHTML(p.name)} ${dupTag}</strong>
-          <span>幅 ${calcWidth(p.name).toFixed(1)}</span>
-        </div>
-        <div style="color:var(--accent-green); margin-top:2px;">${p.desc}</div>
-        <div class="flavor-box" style="margin:5px 0 0; font-size:11.5px;">「${p.flavor || ""}」</div>
-      </div>`;
-  });
-  document.getElementById("eqDetPartsList").innerHTML = partsHtml;
-
-  // クイック操作ボタン
-  let qBtns = `<button class="btn-sm" onclick="toggleLockEquip('${eq.uid}')">${eq.locked ? "🔓 ロック解除" : "🔒 ロック"}</button>`;
-  qBtns += `<button class="btn-sm btn-gold" onclick="sendToForge('${eq.uid}','base')">⚒️ 合成ベースへ</button>`;
-  if (isInv && (eq.prefixes.length + eq.suffixes.length > 0)) {
-    qBtns += `<button class="btn-sm btn-gold" onclick="sendToForge('${eq.uid}','mat')">🧪 合成素材へ</button>`;
-  }
-  if (isInv) {
-    if (isWep) {
-      qBtns += `<button class="btn-sm btn-primary" onclick="closeModal('modalEquipDetail'); equipItem('${eq.uid}','right')">右手へ</button>
-                <button class="btn-sm btn-primary" onclick="closeModal('modalEquipDetail'); equipItem('${eq.uid}','left')">左手へ</button>
-                <button class="btn-sm btn-pink" onclick="closeModal('modalEquipDetail'); equipItem('${eq.uid}','buddy')">バディへ</button>`;
-    } else {
-      qBtns += `<button class="btn-sm btn-primary" onclick="closeModal('modalEquipDetail'); equipItem('${eq.uid}','armor')">防具へ</button>`;
-    }
-    qBtns += `<button class="btn-sm btn-danger" onclick="closeModal('modalEquipDetail'); salvageEquip('${eq.uid}')">粉+6</button>`;
-  } else if (equippedSlot && equippedSlot !== "buddy") {
-    qBtns += `<button class="btn-sm" onclick="closeModal('modalEquipDetail'); unequipSlot('${equippedSlot}')">装備を外す</button>`;
-  }
-  document.getElementById("eqDetQuickActions").innerHTML = qBtns;
-  document.getElementById("modalEquipDetail").classList.add("open");
-}
-
-function useItem(id, target = "player") {
-  if (!state.items[id] || state.items[id] <= 0) return;
-  if (id === "whetstone") { showToast("17文字合成釜タブで使ってください！"); return; }
-  state.items[id]--;
-  const mpMult = hasAbility("ab_full") ? 1.3 : 1.0;
-  const actor = target === "buddy" ? state.buddy : state.player;
-  const whoLabel = target === "buddy" ? `${state.buddy.name}に` : "";
-
-  if (id === "onigiri") {
-    actor.mp = Math.min(100, actor.mp + Math.round(35 * mpMult));
-    actor.hp = Math.min(actor.maxHp, actor.hp + 10);
-    addLog(`🍙 ${whoLabel}安全なおにぎりを食べさせた！おいしい。`, "good");
-  } else if (id === "fish") {
-    actor.mp = Math.min(100, actor.mp + Math.round(40 * mpMult));
-    actor.hp = Math.min(actor.maxHp, actor.hp + 15);
-    addLog(`🐟 ${whoLabel}焼いたお魚を食べた！香ばしい。`, "good");
-  } else if (id === "mammoth") {
-    actor.mp = Math.min(100, actor.mp + Math.round(75 * mpMult));
-    actor.hp = Math.min(actor.maxHp, actor.hp + 35);
-    addLog(`🍖 ${whoLabel}マンモス肉を豪快にかぶりついた！満腹！`, "good");
-  } else if (id === "salad") {
-    actor.mp = Math.min(100, actor.mp + Math.round(25 * mpMult));
-    actor.status.poison = false;
-    addLog(`🥗 ${whoLabel}野草サラダを食べて毒が抜けた！`, "good");
-  } else if (id === "shroom_purple") {
-    if (Math.random() < 0.55) {
-      state.player.mp = Math.min(100, state.player.mp + Math.round(50 * mpMult));
-      state.player.hp = Math.min(state.player.maxHp, state.player.hp + 30);
-      addLog("🍄 光る紫キノコ…意外と美味い！大回復！", "good");
-    } else {
-      state.player.status.poison = true;
-      state.player.hp = Math.max(1, state.player.hp - 12);
-      addLog("🍄 光る紫キノコを食べて【毒】にあたった！うげぇ！", "bad");
-      recordTodayEvent("怪しい『光る紫キノコ』を食べて毒にあたった。");
-    }
-  } else if (id === "shroom_stripe") {
-    if (Math.random() < 0.55) {
-      state.player.mp = Math.min(100, state.player.mp + Math.round(40 * mpMult));
-      state.player.ap = Math.min(state.player.maxAp, state.player.ap + 15);
-      addLog("🍄 縞模様のキノコで元気が出た！", "good");
-    } else {
-      state.player.status.stun = true;
-      addLog("🍄 縞模様のキノコで痺れて【スタン】した！", "bad");
-    }
-  } else if (id === "pill") {
-    const r = Math.random();
-    if (r < 0.45) {
-      state.player.hp = state.player.maxHp;
-      addLog("💊 ラベルのない錠剤が奇跡的に効いてHP全回復！", "good");
-    } else if (r < 0.75) {
-      state.player.status.charm = true;
-      addLog("💊 変な錠剤で【魅了】状態になってしまった…！", "bad");
-    } else {
-      state.player.hp = Math.max(1, state.player.hp - 15);
-      addLog("💊 腹痛を起こした！HP-15", "bad");
-    }
-  } else if (id === "antidote") {
-    actor.status.poison = false;
-    addLog(`🧪 ${whoLabel}解毒薬を使って【毒】を治した！`, "good");
-  } else if (id === "sedative") {
-    actor.status.charm = false;
-    actor.status.stun = false;
-    addLog(`💉 ${whoLabel}鎮静剤を使って正気に戻った！`, "good");
-  } else if (id === "medkit") {
-    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 60);
-    state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + 60);
-    addLog("🩹 救急パックで2人ともHP+60回復！", "good");
-  }
-  playSFX("drop");
-  updateAllUI();
-}
-
-function buddyAction(kind) {
-  const mult = hasAbility("ab_bed") ? 1.5 : 1.0;
-  if (kind === "bite") {
-    const hpLoss = 8;
-    const mpGain = Math.round(18 * mult);
-    const nearFull = state.player.hp >= state.player.maxHp * 0.85;
-    state.player.hp = Math.max(1, state.player.hp - hpLoss);
-    state.buddy.hp = Math.max(1, state.buddy.hp - hpLoss);
-    state.player.mp = Math.min(100, state.player.mp + mpGain);
-    state.buddy.mp = Math.min(100, state.buddy.mp + mpGain);
-    shakeAvatar("cardBuddy");
-    playSFX("hit");
-    if (nearFull) {
-      addLog(`🦷 ${state.buddy.name}の腕をガジガジかじった！(MP+${mpGain})`, "buddy");
-      showBubble("buddy", "今、愛じゃなくシステム的にかじったよね？");
-      recordTodayEvent(`HPが余っていたのでシステム的に${state.buddy.name}の腕をかじった。`);
-    } else {
-      addLog(`🦷 お互いにかじり合って空腹をしのいだ！(MP+${mpGain})`, "buddy");
-      showBubble("buddy", "痛っ…でもちょっと落ち着いたかも");
-    }
-  } else if (kind === "touch") {
-    if (state.player.ap < 5) { showToast("APが5必要です"); return; }
-    state.player.ap -= 5;
-    const heal = Math.round(25 * mult);
-    state.player.hp = Math.min(state.player.maxHp, state.player.hp + heal);
-    state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + heal);
-    state.player.temp = 0;
-    state.player.status.charm = false;
-    playSFX("drop");
-    addLog(`🤝 ${state.buddy.name}とふれあった。HP+${heal}・体温安定！`, "buddy");
-    showBubble("buddy", "あったかいね…");
-  } else if (kind === "slap") {
-    const loss = Math.max(5, Math.round(state.player.maxHp * 0.1));
-    state.player.hp = Math.max(1, state.player.hp - loss);
-    state.player.status.charm = false;
-    state.player.status.stun = false;
-    shakeAvatar("cardPlayer");
-    playSFX("hit");
-    addLog(`✋ ${state.buddy.name}に思いっきりビンタしてもらった！状態異常が吹っ飛んだ！`, "buddy");
-    showBubble("buddy", "しっかりしてっ！！");
-  } else if (kind === "kiss") {
-    if (hasAbility("ab_slayer")) { showToast("【殺戮者】はキス蘇生ができません！"); return; }
-    if (state.buddy.flower < 2) { showToast("Flowerが足りません"); return; }
-    state.buddy.flower -= 2;
-    state.buddy.hp = state.buddy.maxHp;
-    playSFX("justfit");
-    addLog(`💋 ${state.buddy.name}にキスをした！HP全回復！(Flower-2)`, "buddy");
-    showBubble("buddy", "っ…ありがとう…！");
-  }
-  updateAllUI();
-}
-
-function shakeAvatar(cardId) {
-  const el = document.getElementById(cardId);
-  el.classList.remove("shake");
-  void el.offsetWidth;
-  el.classList.add("shake");
-}
-
-function showBubble(who, text) {
-  const el = document.getElementById(who === "player" ? "bubblePlayer" : "bubbleBuddy");
-  el.textContent = text;
-  el.classList.add("show");
-  clearTimeout(window["_bub_" + who]);
-  window["_bub_" + who] = setTimeout(() => el.classList.remove("show"), 2600);
-}
-
-/* ==========================================================================
-   10. AIバディ日誌・焚き火タイム・クリア判定
-   ========================================================================== */
-function recordTodayEvent(text) {
-  state.eventsToday.push(text);
-  if (state.eventsToday.length > 8) state.eventsToday.shift();
-}
-
-function buildAIDiaryPrompt() {
-  const biome = BIOMES[state.map.grid[state.player.y][state.player.x].biome];
-  const rName = getEquipFullName(state.equipped.right);
-  const lName = getEquipFullName(state.equipped.left);
-  const aName = getEquipFullName(state.equipped.armor);
-  const tempLabel = getTempLabel(state.player.temp);
-  const evs = state.eventsToday.map(e => `・${e}`).join("\n");
-
-  return `【不思議な無人島サバイバル：${state.day}日目・${PHASES[state.phaseIdx]}（${biome.name} / ${state.weather.label}）】
-・プレイヤー：${state.player.name}（HP:${state.player.hp}/${state.player.maxHp}, MP:${state.player.mp}/100, 体温:${tempLabel}, Flower:${state.player.flower}）
-・バディ：${state.buddy.name}（援護武器：${getEquipFullName(state.buddy.weapon)}）
-・現在の装備：右手『${rName}』 / 左手『${lName}』 / 防具『${aName}』
-・七色の花：${state.flowers.length}/7種
-・今日の出来事：
-${evs}
-
-★あなたはバディ「${state.buddy.name}」として、この状況や変な装備名にツッコミや掛け合いをしてください。
-そして最後に、今夜の焚き火ボーナスとして次のうち1つを選んで宣言してください：
-[A: 絆が深まった(HP・体温回復)] [B: 謎の差し入れ(おにぎり+1)] [C: ツッコミが冴えた(鍛冶の粉+15)]`;
-}
-
-function copyAIDiary() {
-  copyTextSafe(buildAIDiaryPrompt());
-}
-
-let campfireAdvancesDay = false;
-function openCampfireModal(advancesDay) {
-  campfireAdvancesDay = advancesDay;
-  document.getElementById("campTitle").textContent = `🔥 焚き火タイム（${state.day}日目・夜）`;
-  document.getElementById("campDiaryText").value = buildAIDiaryPrompt();
-  document.getElementById("modalCampfire").classList.add("open");
-}
-
-function copyCampDiary() {
-  copyTextSafe(document.getElementById("campDiaryText").value);
-}
-
-function claimCampBonus(choice) {
-  if (choice === "A") {
-    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 40);
-    state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + 40);
-    state.player.temp = 0;
-    addLog("🔥 焚き火ボーナス[A]：絆が深まりHP＆体温が回復した！", "buddy");
-  } else if (choice === "B") {
-    addItem("onigiri", 1);
-    addLog("🔥 焚き火ボーナス[B]：安全なおにぎり+1 を手に入れた！", "good");
-  } else if (choice === "C") {
-    state.dust += 15;
-    addLog("🔥 焚き火ボーナス[C]：ツッコミが冴えて鍛冶の粉+15！", "good");
-  }
-  closeModal("modalCampfire");
-
-  if (campfireAdvancesDay) {
-    if (state.day >= 7) {
-      openResultModal(true, "🚢 7日間を生き延び、救助船がフタハナ島に到着した！");
-      return;
-    }
-    state.day++;
-    state.phaseIdx = 0;
-    state.stepsInPhase = 0;
-    state.weather = rand(WEATHERS);
-    state.eventsToday = [`${state.day}日目の朝を迎えた（天気：${state.weather.label}）。`];
-    populateMapObjects(state.map.grid);
-    addLog(`🌅 【${state.day}日目・朝】が始まった！天気は ${state.weather.label}。`, "sys");
-  }
-  updateAllUI();
-  saveGame(false);
-}
-
-function makeBouquet() {
-  if (state.flowers.length < 7) return;
-  openResultModal(true, "💐 七色の花を集めてブーケを完成させ、フタハナ島から脱出した！");
-}
-
-function openResultModal(isClear, reason) {
-  document.getElementById("resTitle").textContent = isClear ? "🎉 フタハナ島 生還！" : "🥀 探索終了（回収）";
-  document.getElementById("resImgP").src = state.player.img;
-  document.getElementById("resImgB").src = state.buddy.img;
-  document.getElementById("resNameP").textContent = state.player.name;
-  document.getElementById("resNameB").textContent = state.buddy.name;
-  document.getElementById("resSummary").innerHTML = `
-    <div style="font-weight:700; color:var(--accent-gold); margin-bottom:6px;">${reason}</div>
-    <div>生存日数：${state.day}日目・${PHASES[state.phaseIdx]} / 七色の花：${state.flowers.length}/7 / ヌシ撃破：${state.bossesDefeated}/3</div>
-    <div style="margin-top:6px;">最終右手：<b>${getEquipFullName(state.equipped.right)}</b></div>
-    <div>最終左手：<b>${getEquipFullName(state.equipped.left)}</b></div>
-    <div>最終防具：<b>${getEquipFullName(state.equipped.armor)}</b></div>
-  `;
-  document.getElementById("modalResult").classList.add("open");
-}
-
-function restartKeepDex() {
-  const dex = state.dex;
-  const pName = state.player.name, pImg = state.player.img;
-  const bName = state.buddy.name, bImg = state.buddy.img;
-  state = createNewState(dex);
-  state.player.name = pName; state.player.img = pImg;
-  state.buddy.name = bName; state.buddy.img = bImg;
-  closeModal("modalResult");
-  openSetupModal(true);
-  updateAllUI();
-}
-
-/* ==========================================================================
-   11. キャラ登録＆手動アジャスト付きアイコントリミング（200x200 JPEG圧縮）
-   ========================================================================== */
-function openSetupModal(initial) {
-  isInitialSetup = initial;
-  document.getElementById("inPlayerName").value = state.player.name;
-  document.getElementById("inBuddyName").value = state.buddy.name;
-  document.getElementById("prevSetupPlayer").src = state.player.img;
-  document.getElementById("prevSetupBuddy").src = state.buddy.img;
-  document.getElementById("btnCancelSetup").style.display = initial ? "none" : "inline-flex";
-  document.getElementById("setupAbilArea").style.display = initial ? "block" : "none";
-
-  const s1 = document.getElementById("selAbil1");
-  const s2 = document.getElementById("selAbil2");
-  const s3 = document.getElementById("selAbil3");
-  s1.innerHTML = ABILITIES_SLOT1.map(a => `<option value="${a.id}">${a.name}：${a.desc}</option>`).join("");
-  const allOpts = ABILITIES_ALL.map(a => `<option value="${a.id}">${a.name}：${a.desc}</option>`).join("");
-  s2.innerHTML = allOpts;
-  s3.innerHTML = allOpts;
-  s1.value = state.player.abilities[0];
-  s2.value = state.player.abilities[1];
-  s3.value = state.player.abilities[2];
-
-  document.getElementById("modalSetup").classList.add("open");
-}
-
-function setAbilMode(mode) {
-  setupAbilMode = mode;
-  document.getElementById("abilSelectBox").style.display = mode === "select" ? "block" : "none";
-  document.getElementById("abilRandomBox").style.display = mode === "random" ? "block" : "none";
-}
-
-function confirmSetup() {
-  state.player.name = document.getElementById("inPlayerName").value.trim() || "漂流者";
-  state.buddy.name = document.getElementById("inBuddyName").value.trim() || "バディ";
-  if (isInitialSetup) {
-    if (setupAbilMode === "random") {
-      const a1 = rand(ABILITIES_SLOT1).id;
-      const a2 = rand(ABILITIES_ALL).id;
-      const a3 = rand(ABILITIES_ALL.filter(a => a.id !== a2)).id;
-      state.player.abilities = [a1, a2, a3];
-      addLog("🎲 ランダム異能が配布された！バディ/アビタブで確認しよう！", "chain");
-    } else {
-      state.player.abilities = [
-        document.getElementById("selAbil1").value,
-        document.getElementById("selAbil2").value,
-        document.getElementById("selAbil3").value
-      ];
-    }
-    if (hasAbility("ab_flower")) {
-      state.player.flower = 8; state.player.maxFlower = 8;
-    }
-  }
-  closeModal("modalSetup");
-  updateAllUI();
-  saveGame(false);
-}
-
-function openAbilResetModal() {
-  if (state.abilResetUsed) return;
-  openConfirmModal("🔄 アビリティ2・3枠目リセット", "ゲーム中1回だけ2・3枠目をランダム再抽選します。よろしいですか？", () => {
-    const a2 = rand(ABILITIES_ALL).id;
-    const a3 = rand(ABILITIES_ALL.filter(a => a.id !== a2)).id;
-    state.player.abilities[1] = a2;
-    state.player.abilities[2] = a3;
-    state.abilResetUsed = true;
-    addLog("🔄 アビリティ2・3枠目を再抽選した！", "chain");
-    updateAllUI();
-  });
-}
-
-// 手動アジャストトリミング
-let cropTarget = "player";
-let cropImg = null;
-let cropX = 0, cropY = 0, cropZoom = 1.0;
-let isDragging = false, dragStartX = 0, dragStartY = 0;
-
-function openCropModal(who) {
-  cropTarget = who;
-  cropImg = null;
-  cropX = 0; cropY = 0; cropZoom = 1.0;
-  document.getElementById("cropZoom").value = 1.0;
-  document.getElementById("cropFileInput").value = "";
-  const ctx = document.getElementById("cropCanvas").getContext("2d");
-  ctx.clearRect(0, 0, 240, 240);
-  ctx.fillStyle = "#96a2c2";
-  ctx.font = "13px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("画像ファイルを選択してください", 120, 125);
-  document.getElementById("modalCrop").classList.add("open");
-}
-
-function drawCropCanvas() {
-  const canvas = document.getElementById("cropCanvas");
+function drawMinimapCanvas() {
+  const canvas = document.getElementById("minimapCanvas");
   const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, 240, 240);
-  if (!cropImg) return;
-  const baseScale = Math.max(240 / cropImg.width, 240 / cropImg.height);
-  const w = cropImg.width * baseScale * cropZoom;
-  const h = cropImg.height * baseScale * cropZoom;
-  ctx.drawImage(cropImg, 120 - w / 2 + cropX, 120 - h / 2 + cropY, w, h);
-}
+  const cellW = canvas.width / state.map.w;   // 15px
+  const cellH = canvas.height / state.map.h;  // 15px
+  const px = state.player.x;
+  const py = state.player.y;
 
-function confirmCrop() {
-  if (!cropImg) { showToast("先に画像を選択してください"); return; }
-  // 200x200pxにリサイズ＆JPEG軽量圧縮
-  const out = document.createElement("canvas");
-  out.width = 200; out.height = 200;
-  const octx = out.getContext("2d");
-  octx.fillStyle = "#0f1320";
-  octx.fillRect(0, 0, 200, 200);
-  const ratio = 200 / 240;
-  const baseScale = Math.max(240 / cropImg.width, 240 / cropImg.height);
-  const w = cropImg.width * baseScale * cropZoom * ratio;
-  const h = cropImg.height * baseScale * cropZoom * ratio;
-  octx.drawImage(cropImg, 100 - w / 2 + cropX * ratio, 100 - h / 2 + cropY * ratio, w, h);
-  const dataUrl = out.toDataURL("image/jpeg", 0.78);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  if (cropTarget === "player") {
-    state.player.img = dataUrl;
-    document.getElementById("prevSetupPlayer").src = dataUrl;
-  } else {
-    state.buddy.img = dataUrl;
-    document.getElementById("prevSetupBuddy").src = dataUrl;
+  for (let y = 0; y < state.map.h; y++) {
+    for (let x = 0; x < state.map.w; x++) {
+      const c = state.map.grid[y][x];
+      const b = BIOMES[c.biome];
+      ctx.fillStyle = b.color;
+      ctx.fillRect(x * cellW, y * cellH, cellW, cellH);
+
+      // 未踏は霧で暗く
+      if (!c.seen && !c.visited) {
+        ctx.fillStyle = "rgba(5, 8, 15, 0.62)";
+        ctx.fillRect(x * cellW, y * cellH, cellW, cellH);
+      }
+
+      // グリッド線うっすら
+      ctx.strokeStyle = "rgba(0,0,0,0.22)";
+      ctx.strokeRect(x * cellW, y * cellH, cellW, cellH);
+
+      // 発見済みマーカー
+      if (c.seen || c.visited || hasAbility("ab_eye")) {
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const cx = x * cellW + cellW / 2;
+        const cy = y * cellH + cellH / 2 + 1;
+        if (c.restPoint) {
+          ctx.fillText(c.restPoint.icon, cx, cy);
+        } else if (c.obj) {
+          if (c.obj.type === "flower") ctx.fillText("🌸", cx, cy);
+          else if (c.obj.type === "boss") ctx.fillText("💀", cx, cy);
+          else if (Math.abs(x - px) + Math.abs(y - py) <= 4 || hasAbility("ab_eye")) {
+            ctx.fillStyle = "#ffd54f";
+            ctx.beginPath();
+            ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
   }
-  closeModal("modalCrop");
-  updateAllUI();
-  saveGame(false);
-  showToast("📷 アイコンを保存しました！");
-}
 
-/* ==========================================================================
-   12. UI描画・ログ・セーブ管理
-   ========================================================================== */
-function getTempLabel(t) {
-  if (t <= -3) return "凍死寸前";
-  if (t === -2) return "低体温";
-  if (t === -1) return "やや寒い";
-  if (t === 0) return "普通";
-  if (t === 1) return "やや暑い";
-  if (t === 2) return "高体温";
-  return "熱中症寸前";
-}
+  // 現在地ハイライト
+  const pcx = px * cellW + cellW / 2;
+  const pcy = py * cellH + cellH / 2;
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(pcx, pcy, 6, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "#ffd54f";
+  ctx.beginPath();
+  ctx.arc(pcx, pcy, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 1;
 
-function addLog(text, type = "sys") {
-  const box = document.getElementById("logBox");
-  const div = document.createElement("div");
-  div.className = `log-entry log-${type}`;
-  div.textContent = text;
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
-  while (box.children.length > 60) box.removeChild(box.firstChild);
-}
-
-function switchTab(name, btn) {
-  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
-  document.getElementById("tab-" + name).classList.add("active");
-  if (btn) btn.classList.add("active");
-  if (name === "forge") renderForge();
-  if (name === "diary") renderDiaryAndDex();
-}
-
-function closeModal(id) {
-  document.getElementById(id).classList.remove("open");
-}
-
-let confirmCallback = null;
-function openConfirmModal(title, msg, onOk) {
-  document.getElementById("confirmTitle").textContent = title;
-  document.getElementById("confirmMsg").textContent = msg;
-  confirmCallback = onOk;
-  document.getElementById("confirmOkBtn").onclick = () => {
-    closeModal("modalConfirm");
-    if (confirmCallback) confirmCallback();
+  canvas.onclick = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const tx = Math.floor(((e.clientX - rect.left) / rect.width) * state.map.w);
+    const ty = Math.floor(((e.clientY - rect.top) / rect.height) * state.map.h);
+    if (tx < 0 || tx >= state.map.w || ty < 0 || ty >= state.map.h) return;
+    const c = state.map.grid[ty][tx];
+    const b = BIOMES[c.biome];
+    const infoEl = document.getElementById("minimapSelectedInfo");
+    if (!c.seen && !c.visited) {
+      infoEl.textContent = `(${tx}, ${ty}) 霧に包まれた未踏のエリア…`;
+    } else {
+      const lm = c.landmark ? `（${c.landmark}）` : "";
+      const rp = c.restPoint ? ` [安全地帯:${c.restPoint.name}]` : "";
+      infoEl.textContent = `(${tx}, ${ty}) ${b.icon}${b.name}${lm}${rp}`;
+      if (hasAbility("ab_fly") && !battle) {
+        state.player.x = tx;
+        state.player.y = ty;
+        revealAround(tx, ty);
+        playSFX("justfit");
+        addLog(`🕊️ 【飛行】で (${tx}, ${ty}) ${b.name}${lm} へファストトラベルした！`, "good");
+        closeModal("modalMinimap");
+        updateAllUI();
+        saveGame(false);
+      }
+    }
   };
-  document.getElementById("modalConfirm").classList.add("open");
 }
-
-function updateAllUI() {
-  if (!state) return;
-  const stats = calcPlayerTotalStats();
-
-  // ヘッダー＆「あと◯行動」ステップゲージ更新
-  document.getElementById("uiDayPhase").textContent = `${state.day}日目・${PHASES[state.phaseIdx]}`;
-  const remSteps = 5 - state.stepsInPhase;
-  const dotsHtml = Array.from({ length: 5 }, (_, i) => {
-    const filled = i < state.stepsInPhase;
-    const isWarn = remSteps === 1 && filled;
-    return `<span class="step-dot ${filled ? (isWarn ? "warn" : "filled") : ""}"></span>`;
-  }).join("");
-  document.getElementById("uiTurnCounter").innerHTML = `⏳ あと${remSteps}行動 <span class="step-dots">${dotsHtml}</span>`;
-
-  document.getElementById("uiWeather").textContent = state.weather.label;
-  document.getElementById("uiFlowers").textContent = `🌸 花 ${state.flowers.length}/7`;
-  document.getElementById("uiDust").textContent = `✨ 粉 ${state.dust}`;
-  document.getElementById("uiBosses").textContent = `👑 ヌシ ${state.bossesDefeated}/3`;
-
-  // プレイヤー＆バディ
-  document.getElementById("imgPlayer").src = state.player.img;
-  document.getElementById("imgBuddy").src = state.buddy.img;
-  document.getElementById("uiPlayerName").textContent = state.player.name;
-  document.getElementById("uiBuddyName").textContent = state.buddy.name;
-  document.getElementById("uiPlayerFlower").textContent = "✿".repeat(state.player.flower) + "❀".repeat(Math.max(0, state.player.maxFlower - state.player.flower));
-  document.getElementById("uiBuddyFlower").textContent = "✿".repeat(state.buddy.flower) + "❀".repeat(Math.max(0, state.buddy.maxFlower - state.buddy.flower));
-
-  document.getElementById("uiPlayerHP").textContent = `${state.player.hp}/${state.player.maxHp}`;
-  document.getElementById("barPlayerHP").style.width = `${(state.player.hp / state.player.maxHp) * 100}%`;
-  document.getElementById("uiPlayerMP").textContent = `${state.player.mp}/100`;
-  document.getElementById("barPlayerMP").style.width = `${state.player.mp}%`;
-  document.getElementById("uiPlayerAP").textContent = `${state.player.ap}/${state.player.maxAp}`;
-  document.getElementById("barPlayerAP").style.width = `${(state.player.ap / state.player.maxAp) * 100}%`;
-  document.getElementById("uiPlayerTemp").textContent = getTempLabel(state.player.temp);
-
-  let badges = `<span class="badge ${state.player.temp < 0 ? "badge-temp-cold" : state.player.temp > 0 ? "badge-temp-hot" : "badge-temp-ok"}">${getTempLabel(state.player.temp)}</span>`;
-  if (state.player.status.poison) badges += `<span class="badge badge-poison">毒</span>`;
-  if (state.player.status.charm) badges += `<span class="badge badge-charm">魅了</span>`;
-  if (state.player.status.stun) badges += `<span class="badge badge-stun">スタン</span>`;
-  document.getElementById("uiPlayerBadges").innerHTML = badges;
-
-  document.getElementById("uiBuddyHP").textContent = `${state.buddy.hp}/${state.buddy.maxHp}`;
-  document.getElementById("barBuddyHP").style.width = `${(state.buddy.hp / state.buddy.maxHp) * 100}%`;
-  document.getElementById("uiBuddyMP").textContent = `${state.buddy.mp}/100`;
-  document.getElementById("barBuddyMP").style.width = `${state.buddy.mp}%`;
-  document.getElementById("uiBuddyWeapon").textContent = state.buddy.weapon ? getEquipFullName(state.buddy.weapon) : "なし";
-
-  // 地形情報
-  const biome = BIOMES[state.map.grid[state.player.y][state.player.x].biome];
-  document.getElementById("uiBiomeName").textContent = `${biome.name} (${state.player.x}, ${state.player.y})`;
-  document.getElementById("uiBiomeDesc").textContent = biome.desc;
-  document.getElementById("btnBouquet").style.display = state.flowers.length >= 7 ? "inline-flex" : "none";
-
-  // 探索／戦闘切替
-  document.getElementById("exploreView").style.display = battle ? "none" : "block";
-  document.getElementById("battleView").style.display = battle ? "block" : "none";
-  if (pendingEncounter && !battle) {
-    document.getElementById("encounterBox").style.display = "block";
-    document.getElementById("encTitle").textContent = `${pendingEncounter.name}が現れた！`;
-    document.getElementById("encSub").textContent = `所持武器：『${getEquipFullName(pendingEncounter.weapon)}』`;
-    document.getElementById("btnTrade").style.display = pendingEncounter.isBoss ? "none" : "inline-flex";
-  } else {
-    document.getElementById("encounterBox").style.display = "none";
-  }
-  if (battle) {
-    document.getElementById("btlEnemyName").textContent = battle.name;
-    document.getElementById("btlEnemyWeapon").textContent = `武器：『${getEquipFullName(battle.weapon)}』`;
-    document.getElementById("btlEnemyHPText").textContent = `${Math.max(0, battle.hp)}/${battle.maxHp}`;
-    document.getElementById("btlEnemyHPBar").style.width = `${Math.max(0, (battle.hp / battle.maxHp) * 100)}%`;
-    const st = [];
-    if (battle.enemyStatus.wet) st.push("💧濡れ");
-    if (battle.enemyStatus.bleed) st.push("🩸出血");
-    document.getElementById("btlEnemyStatus").textContent = st.join(" ");
-    const intentEl = document.getElementById("btlEnemyIntent");
-    if (battle.intent === "red") { intentEl.className = "enemy-intent intent-red"; intentEl.textContent = "気配：🔴 赤（力任せ）"; }
-    else if (battle.intent === "blue") { intentEl.className = "enemy-intent intent-blue"; intentEl.textContent = "気配：🔵 青（身構え）"; }
-    else { intentEl.className = "enemy-intent intent-green"; intentEl.textContent = "気配：🟢 緑（素早い）"; }
-  }
-
-  // 装備5枠＆倉庫
-  document.getElementById("uiTotalStats").textContent = `ATK:${stats.atk} / DEF:${stats.def} / SPD:${stats.spd} / 会心:${stats.crit}% / 上限:${getMaxWidthLimit().toFixed(1)}文字`;
-  renderEquipTab();
-  renderAbilitiesTab();
-  renderForge();
-  renderDiaryAndDex();
-  drawMap();
-}
-
-function renderEquipTab() {
-  const slots = [
-    { key:"right", label:"右手武器" },
-    { key:"left", label:"左手武器" },
-    { key:"armor", label:"防具" },
-    { key:"acc1", label:"アクセサリ1" },
-    { key:"acc2", label:"アクセサリ2" }
-  ];
-  document.getElementById("equippedSlots").innerHTML = slots.map(s => {
-    const eq = state.equipped[s.key];
-    if (!eq) return `<div class="equip-slot" style="cursor:default;"><div class="slot-label"><span>${s.label}</span></div><div style="color:var(--text-muted); font-size:12px;">未装備</div></div>`;
-    if (eq.type === "accessory") {
-      return `<div class="equip-slot" onclick="openEquipDetail('${eq.uid}','${s.key}')">
-        <div class="slot-label"><span>${s.label}</span><button class="btn-sm" onclick="event.stopPropagation(); unequipSlot('${s.key}')">外す</button></div>
-        <div class="equip-name r-${eq.rarity}">${eq.name}</div>
-        <div class="equip-meta">${eq.desc}</div></div>`;
-    }
-    const ev = evalEquip(eq);
-    return `<div class="equip-slot ${ev.isJustFit ? "just-fit" : ev.isOverflow ? "overflow" : ""}" onclick="openEquipDetail('${eq.uid}','${s.key}')">
-      <div class="slot-label"><span>${s.label} (${ev.width}/${ev.limit})</span><button class="btn-sm" onclick="event.stopPropagation(); unequipSlot('${s.key}')">外す</button></div>
-      <div class="equip-name r-${eq.base.rarity}">${formatEquipNameHTML(ev.name)}</div>
-      <div class="equip-meta">
-        <span>ATK:${ev.atk} DEF:${ev.def} SPD:${ev.spd}</span>
-        ${ev.isJustFit ? `<span class="just-fit-badge">JUST FIT!!</span>` : ""}
-        ${ev.isForcedFit ? `<span class="forced-fit-badge">無理やりFIT</span>` : ""}
-        ${ev.isOverflow ? `<span class="overflow-badge">文字溢れ</span>` : ""}
-        ${ev.dup.level > 0 ? `<span class="dup-badge">${ev.dup.label}</span>` : ""}
-      </div></div>`;
-  }).join("");
-
-  document.getElementById("uiInvCount").textContent = `(${state.inventory.length}個 / タップで詳細)`;
-  document.getElementById("invEquipList").innerHTML = state.inventory.map(eq => {
-    if (eq.type === "accessory") {
-      return `<div class="inv-item" onclick="openEquipDetail('${eq.uid}')"><div class="equip-name r-${eq.rarity}">💍 ${eq.name} ${eq.locked ? "🔒" : ""}</div>
-        <div class="equip-meta">${eq.desc}</div>
-        <div style="display:flex; gap:4px; flex-wrap:wrap;" onclick="event.stopPropagation()">
-          <button class="btn-sm btn-primary" onclick="equipItem('${eq.uid}','acc1')">アクセ1</button>
-          <button class="btn-sm btn-primary" onclick="equipItem('${eq.uid}','acc2')">アクセ2</button>
-          <button class="btn-sm" onclick="salvageEquip('${eq.uid}')">粉+6</button>
-        </div></div>`;
-    }
-    const ev = evalEquip(eq);
-    const isWep = eq.type === "weapon";
-    return `<div class="inv-item ${ev.isJustFit ? "just-fit" : ""}" onclick="openEquipDetail('${eq.uid}')">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span class="equip-name r-${eq.base.rarity}" style="margin:0;">${formatEquipNameHTML(ev.name)} ${eq.locked ? "🔒" : ""}</span>
-        <span style="font-size:11px; color:var(--text-muted);">${ev.width}文字</span>
-      </div>
-      <div class="equip-meta">
-        <span>ATK:${ev.atk} DEF:${ev.def} SPD:${ev.spd}</span>
-        ${ev.isJustFit ? `<span class="just-fit-badge">JUST FIT!!</span>` : ""}
-        ${ev.dup.level > 0 ? `<span class="dup-badge">${ev.dup.label}</span>` : ""}
-      </div>
-      <div style="display:flex; gap:4px; flex-wrap:wrap;" onclick="event.stopPropagation()">
-        ${isWep ? `<button class="btn-sm btn-primary" onclick="equipItem('${eq.uid}','right')">右手</button>
-                   <button class="btn-sm btn-primary" onclick="equipItem('${eq.uid}','left')">左手</button>
-                   <button class="btn-sm btn-pink" onclick="equipItem('${eq.uid}','buddy')">バディへ</button>`
-                : `<button class="btn-sm btn-primary" onclick="equipItem('${eq.uid}','armor')">防具</button>`}
-        <button class="btn-sm" onclick="openEquipDetail('${eq.uid}')">詳細</button>
-        <button class="btn-sm" onclick="salvageEquip('${eq.uid}')">粉+6</button>
-      </div></div>`;
-  }).join("") || `<div style="color:var(--text-muted); font-size:12px;">倉庫は空です</div>`;
-
-  const itemKeys = Object.keys(state.items).filter(k => state.items[k] > 0);
-  document.getElementById("invItemList").innerHTML = itemKeys.map(k => {
-    const it = ITEMS_DB[k];
-    return `<div class="inv-item" onclick="openItemDetail('${k}')">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>${it.icon} ${it.name} ×${state.items[k]}</strong>
-        <button class="btn-sm btn-green" onclick="event.stopPropagation(); openItemDetail('${k}')">詳細/使う</button>
-      </div>
-      <div class="equip-meta">${it.desc}</div></div>`;
-  }).join("") || `<div style="color:var(--text-muted); font-size:12px;">アイテムはありません</div>`;
-}
-
-function renderAbilitiesTab() {
-  const allAb = [...ABILITIES_SLOT1, ...ABILITIES_ALL];
-  document.getElementById("abilityCards").innerHTML = state.player.abilities.map((id, i) => {
-    const ab = allAb.find(a => a.id === id) || { name: id, desc: "", flavor: "" };
-    return `<div class="equip-slot" style="cursor:default;"><div class="slot-label"><span>枠${i + 1}${i === 0 ? "（特別枠）" : ""}</span></div>
-      <div class="equip-name" style="color:var(--accent-cyan);">${ab.name}</div>
-      <div class="equip-meta">${ab.desc}</div>
-      <div style="font-size:11px; color:var(--text-muted); font-style:italic; margin-top:4px;">「${ab.flavor || ""}」</div></div>`;
-  }).join("");
-  const btn = document.getElementById("btnResetAbil");
-  btn.disabled = state.abilResetUsed;
-  btn.textContent = state.abilResetUsed ? "🔄 リセット済" : "🔄 2・3枠目をリセット (残り1回)";
-}
-
-let currentDexTab = "bases";
-function renderDexEntries(kind) {
-  currentDexTab = kind || currentDexTab;
-  const grid = document.getElementById("dexEntriesGrid");
-  if (!grid || !state) return;
-  if (currentDexTab === "bases") {
-    const all = [...WEAPON_BASES, ...ARMOR_BASES];
-    grid.innerHTML = all.filter(b => state.dex.bases.includes(b.id)).map(b =>
-      `<div class="part-detail-card" style="margin:0;">
-        <div style="display:flex; justify-content:space-between;"><strong class="r-${b.rarity}">${b.name}</strong><span>幅 ${calcWidth(b.name).toFixed(1)}</span></div>
-        <div style="color:var(--accent-cyan); font-size:11px;">${b.desc || ""}</div>
-        <div style="color:var(--text-muted); font-size:11px; font-style:italic; margin-top:3px;">「${b.flavor || ""}」</div>
-      </div>`
-    ).join("");
-  } else if (currentDexTab === "parts") {
-    const all = [...PREFIXES, ...SUFFIXES];
-    grid.innerHTML = all.filter(p => state.dex.parts.includes(p.id)).map(p =>
-      `<div class="part-detail-card" style="margin:0;">
-        <div style="display:flex; justify-content:space-between;"><strong class="r-${p.rarity}">${formatEquipNameHTML(p.name)}</strong><span>幅 ${calcWidth(p.name).toFixed(1)}</span></div>
-        <div style="color:var(--accent-green); font-size:11px;">${p.desc}</div>
-        <div style="color:var(--text-muted); font-size:11px; font-style:italic; margin-top:3px;">「${p.flavor || ""}」</div>
-      </div>`
-    ).join("");
-  } else {
-    grid.innerHTML = ACCESSORIES.filter(a => state.dex.accs.includes(a.id)).map(a =>
-      `<div class="part-detail-card" style="margin:0;">
-        <strong class="r-${a.rarity}">💍 ${a.name}</strong>
-        <div style="color:var(--accent-gold); font-size:11px;">${a.desc}</div>
-        <div style="color:var(--text-muted); font-size:11px; font-style:italic; margin-top:3px;">「${a.flavor || ""}」</div>
-      </div>`
-    ).join("");
-  }
-}
-
-function renderDiaryAndDex() {
-  document.getElementById("aiDiaryPreview").value = buildAIDiaryPrompt();
-  const totalBase = WEAPON_BASES.length + ARMOR_BASES.length;
-  const totalPart = PREFIXES.length + SUFFIXES.length;
-  const totalAcc = ACCESSORIES.length;
-  const comp = Math.round(((state.dex.bases.length + state.dex.parts.length + state.dex.accs.length) / (totalBase + totalPart + totalAcc)) * 100);
-  document.getElementById("uiDexRate").textContent = `(コンプ率 ${comp}%)`;
-  document.getElementById("dexSummary").textContent = `本体: ${state.dex.bases.length}/${totalBase} ／ パーツ: ${state.dex.parts.length}/${totalPart} ／ アクセサリ: ${state.dex.accs.length}/${totalAcc} ／ 七色の花: ${state.flowers.length}/7`;
-  document.getElementById("hallOfFame").innerHTML = state.dex.hall.slice(0, 12).map(n => `<span class="part-chip">${formatEquipNameHTML(n)}</span>`).join("") || `<span style="font-size:12px; color:var(--text-muted);">まだ合成した装備がありません</span>`;
-  renderDexEntries(currentDexTab);
-}
-
+<!-- ... existing code ... -->
 /* ==========================================================================
-   13. セーブ・ロード（localStorage自動保存＆JSONエクスポート/インポート）
+   13. セーブ・ロード（localStorage自動保存＆旧15x11マップ安全マイグレーション）
    ========================================================================== */
-const SAVE_KEY = "futahana_17smith_v1";
+const SAVE_KEY = "nanahana_v03b_save";
+const LEGACY_SAVE_KEY = "nanahana_v03a_save";
 
-function saveGame(notify = false) {
+function saveGame(showNotice = false) {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    if (notify) showToast("💾 セーブしました！");
+    if (showNotice) showToast("💾 セーブしました！");
   } catch (e) {
-    if (notify) showToast("セーブ容量エラーが発生しました");
+    if (showNotice) showToast("⚠️ セーブ容量エラー");
   }
 }
 
 function loadGame() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    let raw = localStorage.getItem(SAVE_KEY);
+    let migratedFromLegacy = false;
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_SAVE_KEY);
+      if (raw) migratedFromLegacy = true;
+    }
     if (!raw) return false;
-    state = JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.player || !parsed.map) return false;
+
+    // 旧マップ（15x11等）からの安全マイグレーション
+    if (parsed.map.w !== MAP_W || parsed.map.h !== MAP_H) {
+      parsed.map = generateIslandMap();
+      parsed.player.x = 10;
+      parsed.player.y = 8;
+      state = parsed;
+      revealAround(10, 8);
+      saveGame(false);
+      addLog("🗺️ v0.3bの広大な新マップ（35×24）へキャラ＆図鑑を引き継ぎました！", "chain");
+      return true;
+    }
+    state = parsed;
+    revealAround(state.player.x, state.player.y);
+    if (migratedFromLegacy) saveGame(false);
     return true;
   } catch (e) {
     return false;
   }
 }
-
-function openSaveModal() {
-  document.getElementById("modalSave").classList.add("open");
-}
-
-function exportSaveJSON() {
-  copyTextSafe(JSON.stringify(state));
-}
-
-function importSaveJSON() {
-  try {
-    const raw = document.getElementById("importJsonText").value.trim();
-    const parsed = JSON.parse(raw);
-    if (!parsed.player || !parsed.map) throw new Error("invalid");
-    state = parsed;
-    saveGame(false);
-    closeModal("modalSave");
-    updateAllUI();
-    showToast("📥 セーブデータを復元しました！");
-  } catch (e) {
-    showToast("❌ JSONの形式が正しくありません");
-  }
-}
-
-function askNewGame() {
-  closeModal("modalSave");
-  openConfirmModal("🔄 新しく最初から遊ぶ", "現在の進行データをリセットして1日目から始めますか？（図鑑は引き継がれます）", () => {
-    restartKeepDex();
-  });
-}
-
-/* ==========================================================================
-   14. イベントリスナー＆起動初期化
-   ========================================================================== */
-window.onload = function () {
-  // マップクリック移動
-  const mapCanvas = document.getElementById("mapCanvas");
-  mapCanvas.addEventListener("click", (e) => {
-    if (!state || battle) return;
-    const rect = mapCanvas.getBoundingClientRect();
-    const tx = Math.floor(((e.clientX - rect.left) / rect.width) * state.map.w);
-    const ty = Math.floor(((e.clientY - rect.top) / rect.height) * state.map.h);
-    const dx = tx - state.player.x;
-    const dy = ty - state.player.y;
-    if (dx === 0 && dy === 0) { doExplore(); return; }
-    if (Math.abs(dx) >= Math.abs(dy)) movePlayer(dx > 0 ? 1 : -1, 0);
-    else movePlayer(0, dy > 0 ? 1 : -1);
-  });
-
-  // キーボード矢印移動
-  window.addEventListener("keydown", (e) => {
-    if (document.querySelector(".modal-backdrop.open")) return;
-    if (e.key === "ArrowUp") { e.preventDefault(); movePlayer(0, -1); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); movePlayer(0, 1); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); movePlayer(-1, 0); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); movePlayer(1, 0); }
-  });
-
-  // アイコントリミング操作（ファイル・ズーム・マウス/タッチドラッグ）
-  document.getElementById("cropFileInput").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => { cropImg = img; cropX = 0; cropY = 0; cropZoom = 1.0; document.getElementById("cropZoom").value = 1.0; drawCropCanvas(); };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-  document.getElementById("cropZoom").addEventListener("input", (e) => {
-    cropZoom = parseFloat(e.target.value);
-    drawCropCanvas();
-  });
-  const cropC = document.getElementById("cropCanvas");
-  const startDrag = (cx, cy) => { isDragging = true; dragStartX = cx - cropX; dragStartY = cy - cropY; };
-  const moveDrag = (cx, cy) => { if (!isDragging) return; cropX = cx - dragStartX; cropY = cy - dragStartY; drawCropCanvas(); };
-  const endDrag = () => { isDragging = false; };
-  cropC.addEventListener("mousedown", e => startDrag(e.clientX, e.clientY));
-  window.addEventListener("mousemove", e => moveDrag(e.clientX, e.clientY));
-  window.addEventListener("mouseup", endDrag);
-  cropC.addEventListener("touchstart", e => { e.preventDefault(); startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-  cropC.addEventListener("touchmove", e => { e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-  cropC.addEventListener("touchend", endDrag);
-
-  // ロードまたは新規開始
-  if (loadGame()) {
-    addLog("💾 セーブデータを読み込みました。フタハナ島の探索を再開します！", "sys");
-    updateAllUI();
-  } else {
-    state = createNewState();
-    addLog("🏝️ 不思議な無人島『フタハナ島』へようこそ！7日間生き延びるか、七色の花を集めよう。", "sys");
-    updateAllUI();
-    openSetupModal(true);
-  }
-
-  // 30秒ごとの自動セーブ
-  setInterval(() => saveGame(false), 30000);
-};
-</script>
-</body>
-</html>
+<!-- ... existing code ... -->
