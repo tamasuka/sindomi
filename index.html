@@ -384,6 +384,9 @@
     padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
     background: rgba(251,191,36,0.15); border: 1px solid var(--gold); color: #fde68a;
   }
+  .ach-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin-top: 6px;
+  }
   .ach-card {
     background: #0d1426; border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px;
     font-size: 11px; opacity: 0.58;
@@ -835,7 +838,6 @@
         </div>
       </div>
       <div id="forgePickerList" class="inv-grid"></div>
-    </div>
     </div>
 
     <!-- タブ3：日誌・図鑑 -->
@@ -2252,6 +2254,81 @@ function doHide() {
   saveGame();
 }
 
+function shakeAvatar(which) {
+  const el = document.getElementById(which === "player" ? "uiPlayerAvatar" : "uiBuddyAvatar");
+  if (!el) return;
+  el.classList.remove("shake");
+  void el.offsetWidth;
+  el.classList.add("shake");
+}
+
+function buddyAction(act) {
+  if (state.gameOver) return;
+  if (battle && battle.bossKey) {
+    showToast("👑 ヌシ戦のプレッシャーで戦闘中は使用できません！");
+    return;
+  }
+  const mult = (hasAb("ab_bed") ? 1.6 : 1.0) * (hasAb("ab_share") ? 1.2 : 1.0);
+  const st = getPlayerStats();
+  if (act === "bite") {
+    if (state.buddy.downed) { showToast("バディが倒れています！キスで蘇生しよう"); return; }
+    playSFX("bite"); shakeAvatar("buddy"); shakeAvatar("player");
+    const hpLoss = 8;
+    const mpGain = Math.round(16 * mult);
+    const wasFull = state.player.hp >= st.maxHp * 0.9;
+    state.player.hp = Math.max(1, state.player.hp - hpLoss);
+    state.buddy.hp = Math.max(1, state.buddy.hp - hpLoss);
+    state.player.mp = Math.min(state.player.baseMaxMp, state.player.mp + mpGain);
+    state.buddy.mp = Math.min(state.buddy.maxMp, state.buddy.mp + mpGain);
+    addLog(`🦷 ${state.buddy.name}の腕を甘噛みした！(互いHP-${hpLoss} / MP+${mpGain})`, "buddy");
+    if (wasFull) addLog(`💬 ${state.buddy.name}「今、愛とかじゃなくてシステム的にHP余ってるから甘噛みしたよね……？」`, "buddy");
+    recordEvent(`お腹が空いて${state.buddy.name}の腕を甘噛みした。`);
+  } else if (act === "touch") {
+    if (state.buddy.downed) { showToast("バディが倒れています！"); return; }
+    const mpLoss = 8;
+    if (state.player.mp < mpLoss) { showToast("お腹が空きすぎてふれあう元気がない……"); return; }
+    playSFX("drop"); shakeAvatar("buddy");
+    const heal = Math.round(22 * mult);
+    state.player.mp = Math.max(0, state.player.mp - mpLoss);
+    state.buddy.mp = Math.max(0, state.buddy.mp - mpLoss);
+    state.player.hp = Math.min(st.maxHp, state.player.hp + heal);
+    state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + heal);
+    state.player.temp = 0;
+    addLog(`🤝 ${state.buddy.name}と触れ合って落ち着いた (互いMP-${mpLoss} / HP+${heal} / 体温安定)`, "buddy");
+  } else if (act === "slap") {
+    if (state.buddy.downed) { showToast("バディが倒れています！"); return; }
+    playSFX("slap"); shakeAvatar("player");
+    const hasAil = state.player.ailments.poison || state.player.ailments.charm || state.player.ailments.stun;
+    if (!hasAil) {
+      addLog(`✋ ${state.buddy.name}「えっ、今べつに状態異常じゃないよね！？ 気合いを入れてほしいだけ！？」`, "buddy");
+      showToast("状態異常はありません（バディが戸惑っている）");
+      return;
+    }
+    const cost = Math.max(5, Math.round(st.maxHp * 0.1));
+    state.player.hp = Math.max(1, state.player.hp - cost);
+    state.player.ailments = { poison: false, charm: false, stun: false };
+    addLog(`✋ バシッ！${state.buddy.name}に喝を入れられて正気に戻った！(HP-${cost} / 状態異常全解除)`, "buddy");
+    recordEvent(`${state.buddy.name}に思いっきり喝を入れられて正気に戻った。`);
+  } else if (act === "kiss") {
+    if (!state.buddy.downed) { showToast("バディは元気です！（倒れた時に使用）"); return; }
+    if (state.player.petals < 2) { showToast("花びらが足りません（2枚必要）"); return; }
+    state.player.petals -= 2;
+    state.buddy.downed = false;
+    state.buddy.hp = Math.round(state.buddy.maxHp * 0.6);
+    playSFX("justfit");
+    addLog(`💋 花びらを2枚散らして${state.buddy.name}にキスで蘇生した！`, "buddy");
+    recordEvent(`花びらを散らして${state.buddy.name}をキスで蘇生した。`);
+  } else if (act === "petal") {
+    if (state.player.petals < 1) { showToast("花びらが残っていません！"); return; }
+    state.player.petals -= 1;
+    state.player.petalBoost = 3;
+    playSFX("chain");
+    addLog("🌸 花びらを1枚解放！3戦闘のあいだ攻撃力1.45倍！", "chain");
+  }
+  updateAllUI();
+  saveGame();
+}
+
 /* =========================================================
    6. ドロップ生成（0〜2 OP）＆図鑑登録
    ========================================================= */
@@ -2295,6 +2372,29 @@ function generateRandomEquip(biome) {
       base = pick(patiPool);
     } else {
       base = pick(pool.length && Math.random() < 0.70 ? pool : allowedW);
+    }
+  }
+
+  const r = Math.random();
+  const opCount = r < 0.25 ? 0 : r < 0.72 ? 1 : 2;
+  const prefixes = [];
+  const suffixes = [];
+  const allowedPres = isWater ? PREFIXES : PREFIXES.filter(p => !p.seaOnly);
+  const seaPres = PREFIXES.filter(p => p.seaOnly);
+  const allowedSufs = isWater ? SUFFIXES : SUFFIXES.filter(s => !s.seaOnly);
+  const normalSufs = allowedSufs.filter(s => !s.comboFinisher);
+  const comboSufs = allowedSufs.filter(s => s.comboFinisher);
+  const seaSufs = SUFFIXES.filter(s => s.seaOnly);
+
+  for (let i = 0; i < opCount; i++) {
+    if (Math.random() < 0.58) {
+      const p = (isWater && seaPres.length && Math.random() < 0.35) ? pick(seaPres) : pick(allowedPres);
+      prefixes.push(p.id);
+    } else if (isWater && seaSufs.length && Math.random() < 0.25) {
+      suffixes.push(pick(seaSufs).id);
+    } else {
+      const s = (Math.random() < 0.30 && comboSufs.length) ? pick(comboSufs) : pick(normalSufs);
+      suffixes.push(s.id);
     }
   }
   return createEquip(isArmor ? "armor" : "weapon", base.id, prefixes, suffixes);
