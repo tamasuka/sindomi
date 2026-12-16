@@ -1,9 +1,68 @@
+<!-- =========================================================================
+  『七花 〜17文字の不思議な無人島〜』開発引き継ぎメモ（HTML内蔵版）
+  Current Version: v0.3l
+  ---------------------------------------------------------------------------
+  【1. プロジェクト概要・絶対ルール】
+  - ジャンル: バディと2人旅の無人島7日間サバイバル ＆ 17文字不可逆合成RPG
+  - 構成: 完全オフライン・単一HTML（Vanilla HTML/CSS/JS、外部ライブラリなし）
+  - ターゲットUI: 13インチ縦画面（タブレット縦置き）での視認性・操作性重視
+  - 安定性要件:
+    * localStorage キー "nanahana_v03d_save" のセーブ互換を極力維持（ensureStateDefaultsで補完）
+    * alert() / confirm() 禁止（modalConfirm を使用）
+    * window.onload の try-catch による白画面ガード＆リカバリーUIを維持
+  - トーン＆安全配慮:
+    * デスゲーム的な殺伐さや過激・自傷・薬物誤認表現を避け、ゆるくユーモラスな
+      表現に統一する（AIバディ連携の日誌コピペ時にフィルター誤爆しない配慮）。
+
+  【2. コアシステム仕様】
+  - 17文字不可逆合成パズル:
+    * 全角=1.0 / 半角=0.5、上限17.0文字（『拡張の帯』で+3.0）。ちょうどで【JUST FIT!!】(+25%)。
+    * OP（接頭辞・接尾辞）はすべて全角に統一。半角文字はパチモン武器・防具本体の
+      個性（ﾇﾇ剣、ｸﾞﾝｸﾞﾆﾙ、ﾖﾛｲ 等）として際立たせる設計。
+    * 王道RPG系OP＆コンボを主軸にしつつ、厳選したトンチキ系（やや湿った・くまさん・
+      実家から届いた・《雷神のくしゃみ》等）で緩急とインパクトを出す構成。
+    * 素材消費＆OP個別成功率（C:95 / U:85 / R:70 / E:55 / L:45%）＋追い砥粉(+15で+20%)。
+    * 『真っ白な砥石』はヌシ（通常ヌシ／試練のヌシ）撃破限定ドロップ。
+    * 装備中アイテムも直接合成可能（素材時は赤警告＆確認モーダル）。全装備にカテゴリバッジ表示。
+  - マップ＆探索＆地形対策:
+    * 35x24マス変則島、13x11追従ビュー、全体マップ＋花方角レーダー＋休憩ポイント7ヶ所。
+    * 周辺探索は1マスにつき1回まで（探索済みマスはグレー表示になり、2時間帯経過で復活）。
+    * 周辺探索の極稀ドロップ（約2.5%）として、各種アビリティの代わりになる
+      超レア『異能アクセサリ』（9種・Rainbow）を実装。
+    * アビリティ『人魚姫』または『潜水服』『魔法のシュノーケル』で海マスの進入・探索が可能。
+      海エリア限定武器（トライデント・冷凍マグロ・錆びた錨）＆海限定OPを実装。
+    * 地形無効化装備：砂漠暑さ／雪山寒さ／汚染毒／海進入／移動MP消費0の防具＆アクセを搭載。
+    * マップ移動・飛行は行動カウント0。探索/戦闘/休憩の6行動で朝→昼→夕→夜が進行。
+  - 戦闘＆コンボ＆エンドコンテンツ:
+    * 赤＞緑＞青＞赤 の3色じゃんけん＋逃走。
+      - 勝ち：与ダメ1.45倍 ＆ 敵の反撃不可（完全封殺）
+      - あいこ：通常どおり殴り合い（1.0倍 vs 1.0倍）
+      - 負け：通常攻撃不可。バディの攻撃力分だけ被ダメ軽減 ＋ 反撃系OP（《鉄壁のカウンター》・こたつ布団）のみ発動
+    * 敵の手は基本非公開。『心眼』は「敵が出さない1色」を見抜く仕様（負けなしの手が分かる）。
+    * ヌシ戦（通常ヌシ・試練のヌシ）では戦闘中のバディアクション使用不可。
+    * 敗北時：花びら2枚以上でキス蘇生、残り1枚なら最後の花びらが砕けて踏みとどまり、花びら0でHP0になるとゲームオーバー。
+    * 最大8連鎖。5大状態異常消費起爆・会心星屑・疾風連撃・鉄壁カウンター・聖光裁き・
+      大津波などの王道コンボに加え、一点豪華の《雷神のくしゃみ》を搭載。
+    * クリア後やりこみ: 実績トロフィー（10種＋戦績記録）＆ 無限『試練のヌシ（Rank制）』。
+
+  【3. 変更履歴メモ】
+  - v0.3f: 移動行動0、OP個別成功率＆追い砥粉、リッチ戦闘ログ、ヌシ強化
+  - v0.3g: フィルター配慮の語彙マイルド化、ふれあうMP消費化、5系統状態異常起爆接尾辞
+  - v0.3h: OPを完全全角化、食べ物16種化＆ドロップ率上方修正＆図鑑対応、引き継ぎメモ内蔵
+  - v0.3i: アイテム一括廃棄、探索の空振り＆中盤以降の難易度引き締め、実績＆試練のヌシ追加
+  - v0.3j: 探索1マス1回制限＆時間復活、真っ白な砥石ヌシ限定化、王道OP＆コンボ中心へ刷新、
+           海探索＆『人魚姫』＆海限定装備・OP、地形無効防具・アクセ追加、カテゴリバッジ＆日用品増量
+  - v0.3k: じゃんけん新ルール（勝ち＝反撃封殺／負け＝通常攻撃不可＋バディ防御軽減＋反撃OPのみ発動）、
+           『心眼』を「敵が出さない1色を見抜く」仕様へ調整、探索限定の超レア異能アクセ9種追加
+  - v0.3l: ヌシ戦中のバディアクション禁止、花びら0死亡でゲームオーバー画面実装、
+           有効アビリティの常時バッジ表示（異能アクセ含む）、初期設定のおすすめアビリティマーク追加
+========================================================================= -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>七花 〜17文字の不思議な無人島〜 v0.3g</title>
+<title>七花 〜17文字の不思議な無人島〜 v0.3l</title>
 <style>
   :root {
     --bg: #0b101d;
@@ -152,6 +211,11 @@
   .tile-flower { background: #4c1d4b; }
   .tile-rest { background: #1e3a5f; box-shadow: inset 0 0 6px #38bdf8; }
   .tile-void { background: #050810; }
+  .tile.explored { filter: saturate(0.25) brightness(0.62); }
+  .tile.explored::after {
+    content: ""; position: absolute; inset: 0;
+    background: rgba(15, 23, 42, 0.32); pointer-events: none;
+  }
   .tile-avatar {
     width: 86%; height: 86%; border-radius: 50%; object-fit: cover;
     border: 1.5px solid #fbbf24;
@@ -248,6 +312,34 @@
   .badge-forcedfit { background: rgba(148,163,184,0.2); border-color: #94a3b8; color: #cbd5e1; }
   .badge-warn { background: rgba(248,113,113,0.2); border-color: #f87171; color: #fecaca; }
   .badge-eq { background: rgba(96,165,250,0.2); border-color: #60a5fa; color: #bfdbfe; }
+  .cat-badge {
+    display: inline-block; padding: 1px 5px; border-radius: 5px; font-size: 9.8px; font-weight: 700;
+    border: 1px solid #334155; background: #0f172a; color: #cbd5e1; margin-right: 3px; vertical-align: middle;
+  }
+  .cat-daily { border-color: #4ade80; color: #bbf7d0; background: rgba(34,197,94,0.14); }
+  .cat-sword { border-color: #60a5fa; color: #bfdbfe; background: rgba(59,130,246,0.14); }
+  .cat-myth { border-color: #fbbf24; color: #fef08a; background: rgba(245,158,11,0.14); }
+  .cat-short { border-color: #f472b6; color: #fbcfe8; background: rgba(236,72,153,0.14); }
+  .cat-vehicle { border-color: #f87171; color: #fecaca; background: rgba(239,68,68,0.14); }
+  .cat-stealth { border-color: #38bdf8; color: #bae6fd; background: rgba(14,165,233,0.14); }
+  .cat-armor { border-color: #94a3b8; color: #e2e8f0; background: rgba(100,116,139,0.2); }
+  .cat-acc { border-color: #c084fc; color: #f3e8ff; background: rgba(168,85,247,0.16); }
+  .ab-badge-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .ab-badge {
+    display: inline-flex; align-items: center; gap: 2px;
+    padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 700;
+    background: rgba(96,165,250,0.14); border: 1px solid #3b82f6; color: #dbeafe;
+    cursor: pointer; user-select: none;
+  }
+  .ab-badge:hover { background: rgba(96,165,250,0.28); }
+  .ab-badge.from-acc {
+    background: rgba(192,132,252,0.18); border-color: #c084fc; color: #f3e8ff;
+  }
+  .buddy-lock-note {
+    display: none; margin-top: 5px; font-size: 10.5px; font-weight: 700;
+    color: #fca5a5; background: rgba(127,29,29,0.28); border: 1px solid #ef4444;
+    border-radius: 6px; padding: 3px 7px;
+  }
   .diff-pos { color: #4ade80; font-weight: 700; }
   .diff-neg { color: #f87171; font-weight: 700; }
 
@@ -268,6 +360,24 @@
   }
   .inv-card:hover { border-color: var(--accent); }
   .inv-card.justfit { border-color: var(--gold); }
+
+  /* やりこみ実績カード */
+  .ach-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; margin-top: 6px;
+  }
+  .ach-card {
+    background: #0d1426; border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px;
+    font-size: 11px; opacity: 0.58;
+  }
+  .ach-card.unlocked {
+    opacity: 1; border-color: var(--gold); background: rgba(251,191,36,0.09);
+  }
+  .btn-trial {
+    background: linear-gradient(135deg, #3b0764, #7e22ce);
+    border-color: #c084fc; color: #f3e8ff;
+    box-shadow: 0 0 10px rgba(192,132,252,0.35);
+  }
+  .btn-trial:hover:not(:disabled) { background: linear-gradient(135deg, #581c87, #9333ea); }
 
   /* 合成釜 */
   .forge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -444,7 +554,7 @@
     <div class="header-bar">
       <div class="title-group">
         <span class="app-title">🏝️ 七花</span>
-        <span class="ver-badge">v0.3g</span>
+        <span class="ver-badge">v0.3l</span>
         <span id="uiDayTime" class="pill pill-gold">1日目 朝</span>
         <span id="uiStepPill" class="pill pill-step" onclick="openStepModal()" title="タップでターン経過のしくみを見る">
           あと<b id="uiStepsLeft">6</b>行動<span style="font-size:10px;opacity:0.85;">(移動0)</span>
@@ -465,6 +575,7 @@
       <span id="uiPowder" class="pill pill-gold">✨ 砥粉: 30</span>
       <span id="uiWhetstone" class="pill">🪨 砥石: 0</span>
       <button class="btn-sm btn-gold" id="btnBouquet" style="display:none;" onclick="winByBouquet()">💐 七色のブーケで脱出！</button>
+      <button class="btn-sm btn-trial" id="btnTrialBoss" style="display:none;" onclick="confirmChallengeTrialBoss()">🌌 試練のヌシ (Rank.1)</button>
     </div>
   </div>
 
@@ -523,7 +634,7 @@
           <div></div><button onclick="movePlayer(0,1)">▼</button><div></div>
         </div>
         <div class="action-row" style="flex:1; justify-content:flex-end;">
-          <button class="btn-primary" onclick="doExplore()">🔍 周辺探索</button>
+          <button class="btn-primary" id="btnExplore" onclick="doExplore()">🔍 周辺探索</button>
           <button class="btn-danger" onclick="doSeekBattle()">⚔️ 気配を探して戦う</button>
           <button class="btn-green" onclick="doRest()">⛺ ひと休み</button>
           <button onclick="doHide()">🌿 隠れる</button>
@@ -566,6 +677,7 @@
             <div class="bar-bg"><div id="barPExp" class="bar-fill bar-exp" style="width:0%"></div></div>
           </div>
           <div style="font-size:11px; margin-top:4px; color:#f9a8d4;">🌸 花びら：<b id="uiPetals">6</b>/6</div>
+          <div id="uiPlayerAbilities" class="ab-badge-row" title="タップでアビリティ効果を確認"></div>
         </div>
       </div>
 
@@ -585,12 +697,13 @@
             <div class="bar-label"><span>まんぷく(MP)</span><span id="uiBMp">100/100</span></div>
             <div class="bar-bg"><div id="barBMp" class="bar-fill bar-mp" style="width:100%"></div></div>
           </div>
+          <div id="uiBuddyLockNote" class="buddy-lock-note">👑 ヌシ戦のプレッシャーで戦闘中は使用不可！</div>
           <div class="action-row" style="margin-top:6px;">
-            <button class="btn-sm" onclick="buddyAction('bite')">🦷 甘噛みする</button>
-            <button class="btn-sm btn-green" onclick="buddyAction('touch')">🤝 ふれあう</button>
-            <button class="btn-sm btn-danger" onclick="buddyAction('slap')">✋ 喝を入れてもらう</button>
-            <button class="btn-sm btn-purple" onclick="buddyAction('kiss')">💋 キス蘇生</button>
-            <button class="btn-sm btn-gold" onclick="buddyAction('petal')">🌸 花びら解放</button>
+            <button class="btn-sm buddy-act-btn" onclick="buddyAction('bite')">🦷 甘噛みする</button>
+            <button class="btn-sm btn-green buddy-act-btn" onclick="buddyAction('touch')">🤝 ふれあう</button>
+            <button class="btn-sm btn-danger buddy-act-btn" onclick="buddyAction('slap')">✋ 喝を入れてもらう</button>
+            <button class="btn-sm btn-purple buddy-act-btn" onclick="buddyAction('kiss')">💋 キス蘇生</button>
+            <button class="btn-sm btn-gold buddy-act-btn" onclick="buddyAction('petal')">🌸 花びら解放</button>
           </div>
         </div>
       </div>
@@ -701,6 +814,15 @@
         </div>
       </div>
 
+      <div style="background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong>🏆 やりこみ・実績トロフィー</strong>
+          <span id="uiAchCount" class="badge badge-justfit">0/10 達成</span>
+        </div>
+        <div id="uiRecordSummary" style="font-size:11px; color:#cbd5e1; margin-top:5px;"></div>
+        <div id="uiAchList" class="ach-grid"></div>
+      </div>
+
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <strong>📚 図鑑</strong>
         <span id="uiDexCount" class="badge">0種</span>
@@ -714,7 +836,7 @@
 <div class="modal-backdrop" id="modalSetup">
   <div class="modal-box">
     <h2 class="modal-title">
-      <span>🏝️ 七花 〜17文字の不思議な無人島〜 <span class="ver-badge">v0.3g</span></span>
+      <span>🏝️ 七花 〜17文字の不思議な無人島〜 <span class="ver-badge">v0.3l</span></span>
       <button class="btn-sm btn-primary" onclick="openHelpModal()">？遊び方</button>
     </h2>
     <p style="font-size:11.5px; color:var(--text-muted); margin:0 0 10px 0;">
@@ -802,33 +924,39 @@
       <strong>🏝️ 帰り方（3つのクリア条件）</strong><br>
       ① <b>7日間生き残る</b>（7日目の夜を越えると救助が来ます）<br>
       ② <b>七色の花を7種集めてブーケ脱出</b><br>
-      ③ <b>島のヌシを3体撃破</b><br><br>
-      <strong>⏳ 行動カウント（v0.3g）</strong><br>
+      ③ <b>島のヌシを3体撃破</b><br>
+      ※いずれかを達成しても島に留まって遊べます！さらにクリア後は、倒すごとに強くなる無限チャレンジ<b>『🌌 試練のヌシ』</b>が解放されます。<br><br>
+      <strong>⏳ 行動カウント（v0.3l）</strong><br>
       <b>マップ移動・飛行は行動カウントを消費しません！</b><br>
-      探索・戦闘・休憩などで1行動進み、<b>6行動ごとに時間帯（朝→昼→夕→夜）が進みます</b>。全体マップの花方角レーダーを頼りに島を巡ろう！
+      探索・戦闘・休憩などで1行動進み、<b>6行動ごとに時間帯（朝→昼→夕→夜）が進みます</b>。周辺探索は1マスにつき1回まで（グレー表示になり、2時間帯経過で復活）。極稀にアビリティの代わりになる<b>超レア異能アクセ</b>が掘り出せることも！<br><br>
+      <strong>🌸 花びらとゲームオーバー</strong><br>
+      HPが0になると花びらを消費して蘇生・踏みとどまりができますが、<b>花びらが0の状態で倒れるとゲームオーバー</b>になります！
     </div>
     <div class="help-pane" id="helpPane1">
-      <strong>🗺️ 35×24の変な形の無人島</strong><br>
-      ・<b>草原/森</b>：穏やかで食料や薬草が豊富。<br>
-      ・<b>廃墟</b>：スーパー跡や近代兵器・日用品・薬箱。<br>
-      ・<b>砂漠/雪原</b>：体温が変化！伝説武器やパチモン・防寒具が眠る。<br>
-      ・<b>汚染区域</b>：毒になる危険地帯だが呪いの激レアパーツあり。<br>
-      ・<b>🏕️ 休憩ポイント（7ヶ所）</b>：敵が出ず体温が平熱に戻る安全地帯。強化休憩や合成に最適です。全体マップから位置を確認できます（『飛行』所持なら踏破済みマスへ瞬間移動OK）。
+      <strong>🗺️ 35×24の変な形の無人島＆海探索</strong><br>
+      ・<b>草原/森</b>：穏やかで野イチゴや島バナナなど食料・薬草が豊富。<br>
+      ・<b>廃墟</b>：スーパー跡や近代兵器・日用品・乾パン・薬箱。<br>
+      ・<b>砂漠/雪原</b>：体温が変化！対策防具（『砂漠の旅装束』『ダウンジャケット』）やアクセ（『冷却スカーフ』『ホカホカカイロ』）で無効化できます。<br>
+      ・<b>汚染区域</b>：毒になる危険地帯。『防護服』『防毒ガスマスク』やアビリティで完全対策可能。<br>
+      ・<b>🌊 海エリア</b>：アビリティ<b>『人魚姫』</b>や<b>『潜水服』『魔法のシュノーケル』</b>で進入＆探索可能！海限定の武器やOPも眠っています。<br>
+      ・<b>🏕️ 休憩ポイント（7ヶ所）</b>：敵が出ず体温が平熱に戻る安全地帯。
     </div>
     <div class="help-pane" id="helpPane2">
       <strong>🔥 全角1.0／半角0.5「17.0文字パズル」</strong><br>
-      ・半角英数記号・半角カナ・独立濁点(ﾞ ﾟ)は<b>0.5</b>、全角は<b>1.0</b>。<br>
-      ・半角OPは超希少な端数調整枠（`ﾌﾟﾁ`(1.5) / `ﾌﾟﾛ`(1.5)）のみ！半角パチモン武器（`ﾇﾇ剣` や `ｸﾞﾝｸﾞﾆﾙ` 等）と組み合わせて17.0文字ぴったりを狙おう。<br>
-      ・ドロップ装備は<b>0〜2個のOP</b>付き。合成は不可逆（語順変更は無料、全初期化は超レア『真っ白な砥石』のみ）。<br>
+      ・接頭辞・接尾辞OPはすべて<b>全角（1.0幅）</b>で統一！そのぶん、半角パチモン武器（`ﾇﾇ剣`・`ｴｸｽｶﾘﾊﾞｰ`・`ｸﾞﾝｸﾞﾆﾙ` 等）を拾ったときの異質さと省スペース感が際立ちます。<br>
+      ・ドロップ装備は<b>0〜2個のOP</b>付き。合成は不可逆（語順変更は無料、全初期化は<b>ヌシ撃破限定の超レア『真っ白な砥石』</b>のみ）。<br>
       ・上限ぴったりで<b>【JUST FIT!!】</b>（ステ+25%＆金色発光）。<br>
       ・<b>重複3段階ペナルティ</b>：同じOPが2個以上で<b>『くどい』</b>（速度-15%/12%噛んで空振り）→<b>『うるさい』</b>（被ダメ+30%/20%空振り）→<b>『舌を噛んだ』</b>（30%反動ダメージ＆JUST FIT剥奪→【無理やりFIT】）。<br>
       ・<b>OP個別成功率＆追い砥粉ブースト</b>：素材のOPごとに成功率判定（C:95% / U:85% / R:70% / E:55% / L:45%）。失敗してもベースは無傷！全失敗時は飛び散った砥粉+3回収。追い砥粉(+15)で全OP+20%補正。装備中アイテムもそのまま合成できます。
     </div>
     <div class="help-pane" id="helpPane3">
-      <strong>⚔️ 3色じゃんけん＋逃走＆連鎖</strong><br>
-      <b>🔴赤＞🟢緑＞🔵青＞🔴赤</b>。相性勝ちで与ダメ1.45倍＆被ダメ軽減、負けは痛い！<br>
-      敵の次の手は基本<b>「？？？」</b>（種族ごとの癖から予想しよう）。アビリティ<b>『心眼』</b>があれば完全に見通せます。<br>
-      各状態異常（【濡れ】【火傷】【凍結】【毒】【出血】）を付与し、対応する長文接尾辞で消費起爆する多彩なコンボ＆最大8連鎖が狙えます！<br>
+      <strong>⚔️ 3色じゃんけん＋逃走＆王道コンボ</strong><br>
+      <b>🔴赤＞🟢緑＞🔵青＞🔴赤</b>。<br>
+      ・<b>勝ち</b>：与ダメ1.45倍 ＆ <b>敵の反撃を完全に封じる！</b><br>
+      ・<b>あいこ</b>：お互い通常どおり殴り合い。<br>
+      ・<b>負け</b>：こちらの通常攻撃は不可。代わりに<b>バディの攻撃力分だけ被ダメを軽減</b>し、<b>反撃系OP（『鉄壁のカウンター』『実家のこたつ布団』）</b>のみ発動します！<br>
+      敵の次の手は基本<b>「？？？」</b>（種族ごとの癖から予想しよう）。アビリティ<b>『心眼』</b>（または異能アクセ『千里眼のモノクル』）があれば<b>「敵が出さない1色」</b>を見抜けます。<br>
+      5大状態異常（濡れ/火傷/凍結/毒/出血）を消費起爆する奥義のほか、<b>星屑メテオ・疾風迅雷・鉄壁カウンター・聖光の裁き・海限定の大津波</b>など王道コンボ＆最大8連鎖が狙えます！<br>
       LVアップで<b>最大HP+18 / まんぷく上限+18 / 基礎ATK+4＆会心+2%</b>の3択成長ができます。
     </div>
     <div class="help-pane" id="helpPane4">
@@ -837,6 +965,7 @@
       ・<b>ふれあう</b>：お互い少しまんぷく(MP)を消費してHP回復＆体温安定。<br>
       ・<b>喝を入れてもらう</b>：HP10%消費で自分の毒・魅了・スタンを即解除。<br>
       ・<b>分け合う</b>：食料をバディと半分こ（怪しいキノコはロシアンルーレット！）。<br>
+      ・※通常戦では戦闘中もバディコマンドが使えますが、<b>👑 ヌシ戦（試練のヌシ含む）の戦闘中は使用不可</b>です！<br>
       ・<b>AI日誌</b>：夜の焚き火や「日誌・図鑑」タブから1タップでログをコピーし、いつものAIに貼って掛け合いを楽しんだあと、[A][B][C]のボーナスを受け取れます！
     </div>
   </div>
@@ -964,6 +1093,19 @@
   </div>
 </div>
 
+<!-- モーダル13：ゲームオーバー画面 -->
+<div class="modal-backdrop" id="modalGameOver">
+  <div class="modal-box" style="max-width:430px; border-color:#ef4444; text-align:center;">
+    <h2 class="modal-title" style="justify-content:center; color:#fca5a5;"><span>🥀 GAME OVER</span></h2>
+    <p id="gameOverMsg" style="font-size:12.5px; line-height:1.65; white-space:pre-line; margin:6px 0 10px 0;"></p>
+    <div id="gameOverStats" style="font-size:11.5px; color:#cbd5e1; background:#0b1120; border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:12px;"></div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn-gold" onclick="resetGame(true)">🔄 同じキャラ＆アイコン＆図鑑を残して1日目から再挑戦</button>
+      <button class="btn-danger" onclick="resetGame(false)">💥 キャラも図鑑も初期化して最初から</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toastEl"></div>
 
 <script>
@@ -1077,28 +1219,56 @@ function closeModal(id) { document.getElementById(id).classList.remove("open"); 
 /* =========================================================
    2. データ辞書（武器・防具・接頭辞・接尾辞・アクセ・道具・アビリティ）
    ========================================================= */
+const CAT_INFO = {
+  daily: { label:"🧹日用品", cls:"cat-daily" },
+  sword: { label:"⚔️刀剣", cls:"cat-sword" },
+  myth: { label:"✨神話", cls:"cat-myth" },
+  short: { label:"🪡小型", cls:"cat-short" },
+  vehicle: { label:"🚒乗物", cls:"cat-vehicle" },
+  stealth: { label:"✈️ステルス", cls:"cat-stealth" },
+  armor: { label:"🛡️防具", cls:"cat-armor" },
+  acc: { label:"💍アクセ", cls:"cat-acc" }
+};
+
+function renderCatBadge(eqOrCat) {
+  const cat = typeof eqOrCat === "string" ? eqOrCat : (eqOrCat?.kind === "acc" ? "acc" : (getBaseObj(eqOrCat)?.cat || "daily"));
+  const info = CAT_INFO[cat] || CAT_INFO.daily;
+  return `<span class="cat-badge ${info.cls}">${info.label}</span>`;
+}
+
 const WEAPON_BASES = [
   { id:"w_stick", name:"棒", cat:"daily", rarity:"common", atk:5, def:1, spd:5, crit:5, red:1.0, blue:1.0, green:1.0, esc:1.0, tag:"short", desc:"残り16.0文字すべてを盛れる最強の器。", flavor:"ただの木の棒。だが17文字パズルにおいては無限の可能性を秘める。" },
   { id:"w_needle", name:"針", cat:"short", rarity:"uncommon", atk:4, def:0, spd:12, crit:12, red:0.8, blue:1.0, green:1.5, esc:1.1, tag:"short", desc:"超高速攻撃。手数と会心で連鎖を稼ぐ専用。", flavor:"裁縫箱から落ちてきた極細の針。構えると意外と怖い。" },
   { id:"w_twins", name:"双剣", cat:"sword", rarity:"legend", atk:16, def:2, spd:10, crit:12, red:1.2, blue:1.1, green:1.4, esc:1.0, doubleHit:true, desc:"1回の攻撃で2回ヒットする超レア王道武器。", flavor:"2本一組の美しい剣。文字幅2.0で2回攻撃は反則級。" },
-  { id:"w_holy", name:"聖剣", cat:"sword", rarity:"legend", atk:20, def:4, spd:7, crit:10, red:1.4, blue:1.2, green:1.0, esc:0.9, healOnHit:5, desc:"光属性・高火力・攻撃時にHP回復。", flavor:"選ばれし者が抜くはずの剣が、なぜか砂浜に刺さっていた。" },
+  { id:"w_holy", name:"聖剣", cat:"sword", rarity:"legend", atk:20, def:4, spd:7, crit:10, red:1.4, blue:1.2, green:1.0, esc:0.9, healOnHit:5, holy:true, desc:"光属性・高火力・攻撃時にHP+5回復（聖光コンボ対応）。", flavor:"選ばれし者が抜くはずの剣が、なぜか砂浜に刺さっていた。" },
   { id:"w_mura", name:"村正", cat:"sword", rarity:"rare", atk:17, def:0, spd:9, crit:18, red:1.3, blue:0.8, green:1.3, esc:0.9, bleed:true, desc:"高会心・攻撃時に【出血】付与。", flavor:"妖しく光る名刀。振り回すと少し物騒な気分になる。" },
-  { id:"w_calad", name:"カラドボルグ", cat:"myth", rarity:"epic", atk:28, def:3, spd:5, crit:10, red:1.6, blue:1.0, green:0.8, esc:0.8, desc:"超高基礎火力・衝撃波追撃。", flavor:"丘を吹き飛ばす伝説の螺旋剣。6.0幅の重みが伊達じゃない。" },
-  { id:"w_excal", name:"エクスカリバー", cat:"myth", rarity:"legend", atk:34, def:5, spd:6, crit:14, red:1.7, blue:1.2, green:0.9, esc:0.8, bossBonus:0.4, desc:"圧倒的な光属性火力・ヌシ特効。", flavor:"誰もが知る約束された勝利の剣。7.0文字使うだけの貫禄。" },
+  { id:"w_calad", name:"カラドボルグ", cat:"myth", rarity:"epic", atk:28, def:3, spd:5, crit:10, red:1.6, blue:1.0, green:0.8, esc:0.8, shockwave:true, desc:"超高基礎火力・35%で衝撃波追撃。", flavor:"丘を吹き飛ばす伝説の螺旋剣。6.0幅の重みが伊達じゃない。" },
+  { id:"w_excal", name:"エクスカリバー", cat:"myth", rarity:"legend", atk:34, def:5, spd:6, crit:14, red:1.7, blue:1.2, green:0.9, esc:0.8, bossBonus:0.4, holy:true, desc:"圧倒的な光属性火力・ヌシ特効(+40%)。", flavor:"誰もが知る約束された勝利の剣。7.0文字使うだけの貫禄。" },
+  { id:"w_trident", name:"トライデント", cat:"myth", rarity:"epic", seaOnly:true, atk:25, def:3, spd:9, crit:13, red:1.2, blue:1.4, green:1.3, esc:1.0, wet:true, desc:"【海限定】攻撃時【濡れ】付与＆青緑が得意な海神の三叉槍。", flavor:"波打ち際の奥深くに刺さっていた蒼い三叉槍。" },
   { id:"w_nunu", name:"ﾇﾇ剣", cat:"sword", rarity:"rare", patimon:true, atk:13, def:1, spd:10, crit:11, red:1.1, blue:1.1, green:1.3, esc:1.0, doubleHit:true, desc:"双剣と同じ2.0幅！2回ヒット＆パチモン補正。", flavor:"パッと見は双剣だが、よく見ると半角の『ﾇﾇ』である。" },
-  { id:"w_dog", name:"聖犬", cat:"daily", rarity:"rare", patimon:true, atk:14, def:2, spd:9, crit:14, red:1.2, blue:1.0, green:1.2, esc:1.1, bleed:true, desc:"聖剣と空目する。噛みつき【出血】＋たまに砥粉を咥えてくる。", flavor:"ワン！と鳴く聖なる犬。剣ではないが立派な武器枠。" },
-  { id:"w_mayor", name:"村長", cat:"daily", rarity:"rare", patimon:true, atk:13, def:5, spd:6, crit:8, red:1.0, blue:1.4, green:0.9, esc:1.0, healOnHit:6, desc:"村正の偽物。村の予算でHP回復＆堅実な戦い。", flavor:"名刀だと思って拾ったら、どこかの村の偉い人だった。" },
-  { id:"w_gung_h", name:"ｸﾞﾝｸﾞﾆﾙ", cat:"myth", rarity:"epic", patimon:true, atk:20, def:2, spd:11, crit:12, red:1.2, blue:1.2, green:1.3, esc:1.0, pierce:true, desc:"3.5幅の省スペース槍。必中＆防御無視。", flavor:"半角圧縮された神槍。ポケットに入るサイズ感。" },
+  { id:"w_dog", name:"聖犬", cat:"daily", rarity:"rare", patimon:true, atk:14, def:2, spd:9, crit:14, red:1.2, blue:1.0, green:1.2, esc:1.1, bleed:true, desc:"聖剣と空目する。噛みつき【出血】＋勝利時砥粉UP。", flavor:"ワン！と鳴く聖なる犬。剣ではないが立派な武器枠。" },
+  { id:"w_mayor", name:"村長", cat:"daily", rarity:"rare", patimon:true, atk:13, def:5, spd:6, crit:8, red:1.0, blue:1.4, green:0.9, esc:1.0, healOnHit:6, desc:"村正の偽物。攻撃時HP+6回復＆堅実な戦い。", flavor:"名刀だと思って拾ったら、どこかの村の偉い人だった。" },
+  { id:"w_gung_h", name:"ｸﾞﾝｸﾞﾆﾙ", cat:"myth", rarity:"epic", patimon:true, atk:20, def:2, spd:11, crit:12, red:1.2, blue:1.2, green:1.3, esc:1.0, pierce:true, desc:"3.5幅の省スペース槍。敵の防御を無視して貫く。", flavor:"半角圧縮された神槍。ポケットに入るサイズ感。" },
   { id:"w_excal_h", name:"ｴｸｽｶﾘﾊﾞｰ", cat:"myth", rarity:"legend", patimon:true, atk:24, def:4, spd:9, crit:14, red:1.4, blue:1.2, green:1.2, esc:1.0, desc:"4.0幅の半角聖剣！バイト圧縮ビルドの星。", flavor:"本家より3.0文字も軽い。なぜか少し画質が荒い。" },
-  { id:"w_gungso", name:"グングニソ", cat:"myth", rarity:"rare", patimon:true, atk:18, def:2, spd:8, crit:9, red:1.2, blue:1.3, green:1.0, esc:1.0, confuse:true, desc:"攻撃時、確率で敵を混乱（空回り）させる。", flavor:"末尾が『ル』ではなく『ソ』。気づいた敵は混乱する。" },
-  { id:"w_excal_b", name:"エクスカリハ”ー", cat:"myth", rarity:"epic", patimon:true, atk:25, def:3, spd:6, crit:11, red:1.5, blue:1.1, green:0.8, esc:0.9, stripBuff:true, desc:"濁点がちぎれて8.0幅。敵の防御の濁点を引きちぎる。", flavor:"本家より無駄に1.0文字多いが、敵のバフも一緒に引きちぎる。" },
-  { id:"w_roto", name:"□トのつるぎ", cat:"sword", rarity:"legend", patimon:true, atk:24, def:4, spd:8, crit:13, red:1.4, blue:1.2, green:1.1, esc:1.0, dropBonus:0.45, desc:"6.0幅の伝説級パチモン！頭文字が伏せられているが砥粉＆ドロップ率が跳ね上がる。", flavor:"1文字目だけ不自然に四角く削り取られた伝説の剣。大人の事情を感じる。" },
-  { id:"w_longdog", name:"ロングイヌのヤリ", cat:"myth", rarity:"epic", patimon:true, atk:22, def:2, spd:10, crit:12, red:1.2, blue:1.0, green:1.4, esc:1.1, hasteOnHit:true, desc:"ヒットするたびに【加速】スタック！", flavor:"胴が異様に長い犬。槍として構えるとよく伸びる。" },
-  { id:"w_chicken", name:"マサムネ（鶏むね肉）", cat:"daily", rarity:"rare", patimon:true, atk:18, def:4, spd:7, crit:8, red:1.3, blue:1.2, green:0.9, esc:0.9, healOnHit:8, desc:"高タンパク。殴るたびにHP回復。", flavor:"スーパーのパック入り。筋トレ勢に大人気。" },
-  { id:"w_crab", name:"カニほじるやつ", cat:"daily", rarity:"uncommon", atk:14, def:1, spd:9, crit:15, red:1.0, blue:1.3, green:1.2, esc:1.1, pierce:true, desc:"防御貫通100%＆【出血】特効。", flavor:"カニの身を無言でほじくり出す金属棒。装甲もほじる。" },
+  { id:"w_gungso", name:"グングニソ", cat:"myth", rarity:"rare", patimon:true, atk:18, def:2, spd:8, crit:9, red:1.2, blue:1.3, green:1.0, esc:1.0, confuse:true, desc:"攻撃時、確率で敵を混乱させ反撃を弱める。", flavor:"末尾が『ル』ではなく『ソ』。気づいた敵は混乱する。" },
+  { id:"w_excal_b", name:"エクスカリハ”ー", cat:"myth", rarity:"epic", patimon:true, atk:25, def:3, spd:6, crit:11, red:1.5, blue:1.1, green:0.8, esc:0.9, pierce:true, desc:"濁点がちぎれて8.0幅。防御無視の重撃。", flavor:"本家より無駄に1.0文字多いが、敵の守りごとぶち抜く。" },
+  { id:"w_roto", name:"□トのつるぎ", cat:"sword", rarity:"legend", patimon:true, atk:24, def:4, spd:8, crit:13, red:1.4, blue:1.2, green:1.1, esc:1.0, dropBonus:0.45, desc:"6.0幅の伝説級パチモン！砥粉＆ドロップ率が跳ね上がる。", flavor:"1文字目だけ不自然に四角く削り取られた伝説の剣。大人の事情を感じる。" },
+  { id:"w_longdog", name:"ロングイヌのヤリ", cat:"myth", rarity:"epic", patimon:true, atk:22, def:2, spd:10, crit:12, red:1.2, blue:1.0, green:1.4, esc:1.1, hasteOnHit:true, desc:"緑コマンド特化＆スピード重視の長い槍。", flavor:"胴が異様に長い犬。槍として構えるとよく伸びる。" },
+  { id:"w_chicken", name:"マサムネ（鶏むね肉）", cat:"daily", rarity:"rare", patimon:true, atk:18, def:4, spd:7, crit:8, red:1.3, blue:1.2, green:0.9, esc:0.9, healOnHit:8, desc:"高タンパク。攻撃するたびにHP+8回復。", flavor:"スーパーのパック入り。筋トレ勢に大人気。" },
+  /* 日用品カテゴリ拡充 */
+  { id:"w_ladle", name:"おたま", cat:"daily", rarity:"common", atk:9, def:3, spd:8, crit:8, red:1.0, blue:1.2, green:1.1, esc:1.1, desc:"3.0幅の扱いやすい日用品。青の受け流しが少し得意。", flavor:"キャンプのカレー作りにも戦闘にも使える万能調理器具。" },
+  { id:"w_rollingpin", name:"めん棒", cat:"daily", rarity:"uncommon", atk:14, def:2, spd:7, crit:11, red:1.3, blue:1.0, green:0.9, esc:1.0, desc:"3.0幅の省スペース打撃日用品。赤コマンドが得意。", flavor:"ずっしり手に馴染む木製のめん棒。生地も敵も伸ばす。" },
+  { id:"w_broom", name:"竹ぼうき", cat:"daily", rarity:"common", atk:10, def:1, spd:11, crit:9, red:0.9, blue:1.0, green:1.3, esc:1.3, desc:"軽快な日用品。緑連撃と逃走が得意。", flavor:"落ち葉を掃く勢いで敵もささっと掃き払う。" },
+  { id:"w_umbrella", name:"ビニール傘", cat:"daily", rarity:"common", atk:10, def:6, spd:7, crit:7, red:0.9, blue:1.4, green:1.0, esc:1.1, wet:true, desc:"ガード向きの日用品。雫を飛ばして【濡れ】付与。", flavor:"コンビニの傘立てからワープしてきた透明な傘。" },
+  { id:"w_pan", name:"フライパン", cat:"daily", rarity:"uncommon", atk:16, def:6, spd:6, crit:12, red:1.3, blue:1.3, green:0.9, esc:1.0, desc:"攻防に優れた王道日用品。赤も青も安定して強い。", flavor:"テフロン加工済み。弾き返すときのカーンという音が爽快。" },
+  { id:"w_mop", name:"デッキブラシ", cat:"daily", rarity:"uncommon", atk:16, def:3, spd:9, crit:10, red:1.1, blue:1.1, green:1.3, esc:1.1, wet:true, desc:"リーチの長い日用品。攻撃時【濡れ】付与。", flavor:"船の甲板を磨く用の硬派なブラシ。水しぶきが飛ぶ。" },
+  { id:"w_kettle", name:"熱々のやかん", cat:"daily", rarity:"rare", atk:19, def:3, spd:7, crit:11, red:1.4, blue:1.1, green:0.9, esc:1.0, burn:true, desc:"攻撃時【火傷】を付与するアツアツ日用品。", flavor:"なぜか常に沸騰している不思議なお湯入りやかん。" },
+  { id:"w_crab", name:"カニほじるやつ", cat:"daily", rarity:"uncommon", atk:14, def:1, spd:9, crit:15, red:1.0, blue:1.3, green:1.2, esc:1.1, pierce:true, desc:"防御貫通100%＆高会心の日用品。", flavor:"カニの身を無言でほじくり出す金属棒。装甲もほじる。" },
   { id:"w_lid", name:"鉄の鍋蓋", cat:"daily", rarity:"uncommon", atk:10, def:12, spd:4, crit:5, red:0.8, blue:1.6, green:0.7, esc:0.9, desc:"武器なのに防御大幅UP＆青コマンド特化。", flavor:"実家の台所から転移してきた重厚な鍋蓋。" },
-  { id:"w_negi", name:"特売のネギ", cat:"daily", rarity:"common", atk:11, def:1, spd:11, crit:10, red:0.9, blue:1.1, green:1.4, esc:1.2, curePoison:true, desc:"良い香り。攻撃時に低確率で毒解除＆高速。", flavor:"1束98円。振るとシャキッといい音がする。" },
-  { id:"w_slipper", name:"実家のスリッパ", cat:"daily", rarity:"uncommon", atk:15, def:2, spd:8, crit:16, red:1.3, blue:1.0, green:1.1, esc:1.1, critDmg:0.8, desc:"確実な一撃。会心ダメージ+80%。", flavor:"怒った母の軌道を描く必殺の履物。" },
+  { id:"w_negi", name:"特売のネギ", cat:"daily", rarity:"common", atk:11, def:1, spd:11, crit:10, red:0.9, blue:1.1, green:1.4, esc:1.2, curePoison:true, desc:"良い香り。攻撃時25%で自分の毒を解除＆高速。", flavor:"1束98円。振るとシャキッといい音がする。" },
+  { id:"w_slipper", name:"実家のスリッパ", cat:"daily", rarity:"uncommon", atk:15, def:2, spd:8, crit:16, red:1.3, blue:1.0, green:1.1, esc:1.1, critDmg:0.6, desc:"確実な一撃。会心ダメージ大幅UP。", flavor:"怒った母の軌道を描く必殺の履物。" },
+  { id:"w_tuna", name:"冷凍マグロ", cat:"daily", rarity:"rare", seaOnly:true, atk:22, def:3, spd:6, crit:13, red:1.5, blue:1.1, green:0.9, esc:0.9, freeze:true, desc:"【海限定】カチコチの日用品（鮮魚）。攻撃時【凍結】付与！", flavor:"港の冷凍庫からそのまま流れてきた巨大なマグロ。" },
+  { id:"w_anchor", name:"錆びた錨", cat:"daily", rarity:"epic", seaOnly:true, atk:27, def:7, spd:2, crit:11, red:1.7, blue:1.2, green:0.7, esc:0.7, desc:"【海限定】4.0幅の超重量級日用品。赤コマンド破壊力抜群。", flavor:"沈没船の鉄錨。重いが一撃の威力は折り紙付き。" },
   { id:"w_fire", name:"消防車", cat:"vehicle", rarity:"epic", atk:30, def:10, spd:4, crit:8, red:1.8, blue:0.7, green:0.6, esc:0.6, desc:"赤コマンド特化の破壊力！ただし青・緑・逃走は苦手。", flavor:"なぜか島に落ちている赤い大型車両。片手で振り回す。" },
   { id:"w_stealth", name:"ステルス戦闘機", cat:"stealth", rarity:"legend", atk:22, def:6, spd:16, crit:15, red:1.0, blue:1.1, green:1.6, esc:2.0, desc:"緑＆逃走がチート級に強い最新鋭機。", flavor:"レーダーに映らない。森の茂みにそっと落ちてた。" }
 ];
@@ -1106,64 +1276,119 @@ const WEAPON_BASES = [
 const ARMOR_BASES = [
   { id:"a_cloth", name:"布", cat:"armor", rarity:"common", atk:0, def:4, hp:10, spd:4, crit:0, red:1.0, blue:1.0, green:1.0, esc:1.1, desc:"1.0幅の極短防具。パーツ盛り放題。", flavor:"ただの白い布。巻けば防具と言い張れる。" },
   { id:"a_armor", name:"鎧", cat:"armor", rarity:"uncommon", atk:0, def:10, hp:20, spd:0, crit:0, red:1.0, blue:1.2, green:0.9, esc:0.9, desc:"1.0幅でしっかり硬い王道ベース。", flavor:"シンプルイズベストな鉄鎧。" },
-  { id:"a_holy", name:"聖衣", cat:"armor", rarity:"rare", atk:2, def:13, hp:30, spd:4, crit:3, red:1.0, blue:1.3, green:1.1, esc:1.0, desc:"バランスの良い神聖な衣。", flavor:"着ると背筋が少し伸びる。" },
+  { id:"a_holy", name:"聖衣", cat:"armor", rarity:"rare", atk:2, def:13, hp:30, spd:4, crit:3, red:1.0, blue:1.3, green:1.1, esc:1.0, holy:true, desc:"バランスの良い神聖な衣（聖光コンボ対応）。", flavor:"着ると背筋が少し伸びる。" },
   { id:"a_dragon", name:"竜鱗鎧", cat:"armor", rarity:"epic", atk:4, def:20, hp:45, spd:2, crit:2, red:1.2, blue:1.3, green:0.9, esc:0.9, desc:"圧倒的な防御とHPを誇る鎧。", flavor:"古竜の鱗で編まれた重装鎧。" },
   { id:"a_aegis", name:"イージス", cat:"armor", rarity:"legend", atk:2, def:26, hp:55, spd:3, crit:0, red:1.0, blue:1.6, green:1.0, esc:0.9, desc:"青ガードが鉄壁になる神話の盾鎧。", flavor:"あらゆる災厄を弾く伝説の防具。" },
+  /* 地形対策防具（実際に地形ペナルティを無効化） */
+  { id:"a_desertrobe", name:"砂漠の旅装束", cat:"armor", rarity:"uncommon", atk:0, def:11, hp:28, spd:8, crit:2, red:1.0, blue:1.1, green:1.2, esc:1.2, immune:["heat"], desc:"【地形無効】砂漠の暑さ（体温上昇）を完全無効化！", flavor:"風通し抜群の白い布地。炎天下でも涼しい顔で歩ける。" },
+  { id:"a_down", name:"ダウンジャケット", cat:"armor", rarity:"uncommon", atk:0, def:14, hp:42, spd:2, crit:0, red:1.0, blue:1.2, green:1.0, esc:1.0, immune:["cold"], desc:"【地形無効】雪原や水辺の寒さ（体温低下）を完全無効化！", flavor:"羽毛たっぷりの防寒着。吹雪の中でもポカポカ。" },
+  { id:"a_hazmat", name:"防護服", cat:"armor", rarity:"rare", atk:0, def:16, hp:38, spd:2, crit:0, red:1.0, blue:1.3, green:1.0, esc:1.0, immune:["pollute"], desc:"【地形無効】3.0幅！汚染秘境の毒・スリップダメージを完全無効化！", flavor:"黄色い気密スーツ。瘴気の中でも安心して探索できる。" },
+  { id:"a_wetsuit", name:"潜水服", cat:"armor", rarity:"rare", atk:1, def:15, hp:34, spd:6, crit:2, red:1.0, blue:1.2, green:1.2, esc:1.1, immune:["sea"], desc:"【地形無効】3.0幅！海のマスへ進入・探索でき、水辺の冷えも無効化！", flavor:"酸素ボンベ付きの本格ウェットスーツ。海のお宝を狙える。" },
   { id:"a_yoroi_h", name:"ﾖﾛｲ", cat:"armor", rarity:"uncommon", patimon:true, atk:0, def:9, hp:18, spd:3, crit:0, red:1.0, blue:1.1, green:1.1, esc:1.0, desc:"1.5幅の半角防具。端数調整に便利。", flavor:"少しペラペラだが軽い。" },
   { id:"a_aegis_h", name:"ｲｰｼﾞｽ", cat:"armor", rarity:"epic", patimon:true, atk:1, def:20, hp:40, spd:5, crit:2, red:1.0, blue:1.4, green:1.1, esc:1.0, desc:"2.5幅の省スペース神話防具。", flavor:"半角になっても意外と硬い。" },
   { id:"a_box_h", name:"ﾀﾞﾝﾎﾞｰﾙ", cat:"armor", rarity:"common", patimon:true, atk:0, def:7, hp:15, spd:6, crit:0, red:0.9, blue:1.0, green:1.1, esc:1.5, desc:"3.5幅。潜入と逃走に定評がある。", flavor:"被ると敵から見えなくなる気がする。" },
   { id:"a_box", name:"段ボール", cat:"armor", rarity:"common", atk:0, def:8, hp:18, spd:5, crit:0, red:0.9, blue:1.0, green:1.0, esc:1.4, desc:"逃走適性が高い生活感防具。", flavor:"みかん箱。雨に濡れるとちょっと悲しい。" },
-  { id:"a_pajama", name:"くまさんパジャマ", cat:"armor", rarity:"rare", atk:0, def:12, hp:40, spd:4, crit:4, red:1.0, blue:1.2, green:1.1, esc:1.1, regen:5, desc:"毎ターンHP自然回復＆癒やし効果。", flavor:"ふわふわで寝心地抜群。無人島でも安眠。" },
-  { id:"a_kotatsu", name:"実家のこたつ布団", cat:"armor", rarity:"epic", atk:0, def:18, hp:70, spd:-2, crit:0, red:1.1, blue:1.4, green:0.7, esc:0.7, burnCounter:true, desc:"超HP＆被弾時に【火傷】反撃＆寒さ対策。", flavor:"一度入ると二度と出られない魔性の布団。" },
-  { id:"a_tights", name:"やや厚手のタイツ", cat:"armor", rarity:"rare", atk:2, def:10, hp:25, spd:12, crit:6, red:0.9, blue:1.0, green:1.4, esc:1.6, desc:"高SPD・回避＆逃走特化防具。", flavor:"80デニールの安心感。雪原でも意外と戦える。" }
+  { id:"a_pajama", name:"くまさんパジャマ", cat:"armor", rarity:"rare", atk:0, def:12, hp:40, spd:4, crit:4, red:1.0, blue:1.2, green:1.1, esc:1.1, regen:5, desc:"戦闘中毎ターンHP+5自然回復。", flavor:"ふわふわで寝心地抜群。無人島でも安眠。" },
+  { id:"a_kotatsu", name:"実家のこたつ布団", cat:"armor", rarity:"epic", atk:0, def:18, hp:70, spd:-2, crit:0, red:1.1, blue:1.4, green:0.7, esc:0.7, burnCounter:true, desc:"超HP＆被弾時に敵へ【火傷】反撃。", flavor:"一度入ると二度と出られない魔性の布団。" },
+  { id:"a_tights", name:"やや厚手のタイツ", cat:"armor", rarity:"rare", atk:2, def:10, hp:25, spd:12, crit:6, red:0.9, blue:1.0, green:1.4, esc:1.6, desc:"高SPD＆緑・逃走特化防具。", flavor:"80デニールの安心感。軽やかに動き回れる。" }
 ];
 
+/* 全角統一OP：接頭辞（王道RPG軸メイン＋厳選トンチキ） */
 const PREFIXES = [
-  { id:"p_super", name:"超", rarity:"common", atkPct:0.15, desc:"攻撃力+15%", flavor:"頭に付けるだけで強そうになる魔法の一文字。" },
-  { id:"p_fire", name:"炎の", rarity:"uncommon", burn:true, red:0.15, desc:"攻撃時【火傷】付与＆赤+15%", flavor:"メラメラ燃えている。キャンプの火起こしにも便利。" },
-  { id:"p_ice", name:"氷の", rarity:"uncommon", freeze:true, blue:0.15, desc:"攻撃時【凍結(敵反撃軽減)】＆青+15%", flavor:"ひんやり冷たい。砂漠で持つと気持ちいい。" },
-  { id:"p_poison", name:"毒の", rarity:"uncommon", poison:true, green:0.15, desc:"攻撃時【毒(継続ダメ)】付与＆緑+15%", flavor:"紫色の怪しい液が滴っている。" },
-  { id:"p_thunder", name:"雷鳴の", rarity:"rare", lightning:true, red:0.1, desc:"攻撃時35%で【落雷】(【濡れ】敵に2.5倍＆確定会心！)", flavor:"バチバチと静電気がすごい。濡れた敵の天敵。" },
-  { id:"p_end", name:"終焉の", rarity:"epic", execute:true, atk:6, desc:"敵HP35%以下でダメージ1.8倍＆ATK+6", flavor:"厨二心がくすぐられる滅びの二つ名。" },
-  { id:"p_blood", name:"紅に染まる", rarity:"rare", bleed:true, lifesteal:0.15, desc:"【出血】付与＆出血敵を攻撃するとHP吸収", flavor:"シリアスな見た目に反して健康に良い。" },
+  /* 王道RPG系 */
+  { id:"p_super", name:"超", rarity:"common", atkPct:0.15, desc:"攻撃力+15%", flavor:"頭に付けるだけで強そうになる王道の一文字。" },
+  { id:"p_fire", name:"炎の", rarity:"uncommon", burn:true, red:0.15, desc:"攻撃時【火傷】付与＆赤+15%（紅蓮の業火の起点）", flavor:"赤く燃え上がる炎の付与。じわじわと敵を焼く。" },
+  { id:"p_ice", name:"氷の", rarity:"uncommon", freeze:true, blue:0.15, desc:"攻撃時【凍結(敵反撃軽減)】＆青+15%（雪崩落としの起点）", flavor:"透き通る冷気を纏い、敵の反撃を鈍らせる。" },
+  { id:"p_poison", name:"毒の", rarity:"uncommon", poison:true, green:0.15, desc:"攻撃時【毒(継続ダメ)】付与＆緑+15%（瘴気霧の起点）", flavor:"紫の毒を帯びた付与。長期戦で真価を発揮する。" },
+  { id:"p_wind", name:"疾風の", rarity:"uncommon", spd:8, green:0.15, windFollow:true, desc:"SPD+8＆緑+15%＆30%で風圧追撃（疾風迅雷の起点）", flavor:"風を切る鋭い一振り。手数で敵を圧倒する。" },
+  { id:"p_iron", name:"鉄壁の", rarity:"uncommon", def:8, hp:15, blue:0.20, desc:"DEF+8＆HP+15＆青+20%（鉄壁カウンターの起点）", flavor:"揺るがぬ守りを授ける堅牢な付与。" },
+  { id:"p_might", name:"剛力の", rarity:"uncommon", atkPct:0.20, red:0.20, desc:"ATK+20%＆赤+20%の王道パワー強化", flavor:"凄まじい腕力を宿す力強い付与。" },
+  { id:"p_magic", name:"魔導の", rarity:"rare", chainMult:0.20, crit:6, desc:"会心+6%＆すべての連鎖追撃ダメージ+20%", flavor:"古代の魔力を宿し、連鎖奥義の威力を底上げする。" },
+  { id:"p_holy", name:"聖なる", rarity:"rare", atk:6, healOnHit:5, holy:true, desc:"ATK+6＆攻撃時HP+5回復（聖光の裁きの起点）", flavor:"清らかな光が傷を癒やし、悪しきものを払う。" },
+  { id:"p_deadly", name:"必殺の", rarity:"rare", crit:14, critDmg:0.4, desc:"会心+14%＆会心ダメージ大幅UP（メテオの起点）", flavor:"急所を的確に射抜く鋭利な一撃。" },
+  { id:"p_thunder", name:"雷鳴の", rarity:"rare", lightning:true, red:0.1, desc:"攻撃時35%で【落雷】(【濡れ】敵に2.5倍＆確定会心！)", flavor:"激しい雷撃を呼ぶ。濡れた敵の天敵。" },
+  { id:"p_gale", name:"連撃の", rarity:"rare", green:0.20, extraStrike:true, desc:"緑+20%＆40%で追加ヒット（状態異常起爆＆疾風迅雷に最適）", flavor:"流れるような連撃を繰り出す達人の技。" },
+  { id:"p_star", name:"星屑の", rarity:"rare", crit:10, starFollow:true, desc:"会心+10%＆会心時に星屑の追撃（メテオの起点）", flavor:"振るたびに光の粒が舞い散る幻想的な付与。" },
+  { id:"p_blood", name:"紅に染まる", rarity:"rare", bleed:true, lifesteal:0.15, desc:"【出血】付与＆出血敵を攻撃するとHP吸収（円舞曲の起点）", flavor:"鋭い斬れ味で敵の活力を奪い取る。" },
+  { id:"p_end", name:"終焉の", rarity:"epic", execute:true, atk:6, desc:"敵HP35%以下でダメージ1.8倍＆ATK+6", flavor:"弱った敵にとどめを刺す滅びの二つ名。" },
   { id:"p_dragon", name:"古竜を討つ", rarity:"epic", bossBonus:0.5, atk:8, desc:"ヌシ・強敵へのダメージ+50%＆ATK+8", flavor:"伝説の竜討伐の称号。" },
+  /* 海エリア限定OP */
+  { id:"p_ocean", name:"蒼海の", rarity:"rare", seaOnly:true, atk:7, blue:0.20, wet:true, desc:"【海限定】ATK+7＆青+20%＆攻撃時【濡れ】付与（大津波・落雷の起点）", flavor:"深い海の潮流を纏った蒼い輝き。" },
+  { id:"p_abyss", name:"深淵の", rarity:"epic", seaOnly:true, atk:10, crit:10, bleed:true, poison:true, desc:"【海限定】ATK+10＆会心+10%＆【出血】＋【毒】を同時付与！", flavor:"光の届かぬ海溝から引き揚げられた底知れぬ力。" },
+  /* 厳選トンチキ系（希少だからこそ光る味枠） */
   { id:"p_half", name:"半額の", rarity:"uncommon", dropBonus:0.25, desc:"戦利品＆砥粉獲得+25%", flavor:"赤いシールが貼ってある。夕方に輝く。" },
-  { id:"p_petit_h", name:"ﾌﾟﾁ", rarity:"uncommon", spd:6, green:0.12, desc:"1.5幅の希少な半角カナ！SPD+6＆緑+12%", flavor:"ちょっとだけ可愛いサイズ感。.5幅調整の貴重な救世主。" },
-  { id:"p_heavy", name:"妙に重い", rarity:"uncommon", atkPct:0.35, spd:-4, stun:0.2, desc:"SPD-4の代わりに火力+35%＆確率スタン", flavor:"見た目に反してずっしりくる。" },
-  { id:"p_wet", name:"やや湿った", rarity:"rare", wet:true, blue:0.2, desc:"敵を【濡れ】状態にする（落雷コンボの最強起点！）", flavor:"絶妙に嫌な手触りだが、戦術的には神。" },
+  { id:"p_heavy", name:"妙に重い", rarity:"uncommon", atkPct:0.35, spd:-4, desc:"SPD-4の代わりに火力+35%", flavor:"見た目に反してずっしりくる。" },
+  { id:"p_wet", name:"やや湿った", rarity:"rare", wet:true, blue:0.2, desc:"敵を【濡れ】状態にする（落雷・大津波コンボの起点！）", flavor:"絶妙に嫌な手触りだが、戦術的には神。" },
   { id:"p_found", name:"昨日拾った", rarity:"uncommon", startBuff:true, hp:15, desc:"最大HP+15＆戦闘開始時に加速+2", flavor:"どこに落ちていたのかは誰も知らない。" },
   { id:"p_bear", name:"くまさん模様の", rarity:"rare", bearHeal:true, hp:20, desc:"HP+20＆会心時にHP回復＆【加速】スタック", flavor:"ファンシーなクマ柄。敵の戦意を微妙に削ぐ。" },
-  { id:"p_home", name:"実家から届いた", rarity:"epic", regen:8, hp:30, desc:"HP+30＆毎ターンHP回復＆状態異常耐性", flavor:"段ボールにミカンと一緒に入っていた。" },
+  { id:"p_home", name:"実家から届いた", rarity:"epic", regen:8, hp:30, desc:"HP+30＆戦闘中毎ターンHP+8回復", flavor:"段ボールにミカンと一緒に入っていた。" },
   { id:"p_isekai", name:"異世界転生した", rarity:"legend", atkPct:0.25, def:6, hp:25, spd:5, desc:"全ステ大幅底上げのチート補正！", flavor:"不思議な光に包まれてこの島に来たらしい。" },
-  { id:"p_drop", name:"うっかり落とした", rarity:"rare", dropFollow:true, atk:5, desc:"攻撃時35%で謎の落下追撃＆防御破壊！", flavor:"あっ！と叫んだ直後に敵の頭上へ降ってくる。" }
+  { id:"p_drop", name:"うっかり落とした", rarity:"rare", dropFollow:true, atk:5, desc:"攻撃時35%で謎の落下追撃！", flavor:"あっ！と叫んだ直後に敵の頭上へ降ってくる。" }
 ];
 
+/* 全角統一OP：接尾辞（王道RPGコンボ中心＋一点豪華のトンチキ） */
 const SUFFIXES = [
   { id:"s_kai", name:"改", rarity:"rare", atkPct:0.15, def:3, desc:"1.0幅・この装備の基本ステ+15%＆DEF+3", flavor:"改造済みの証。安定して強い。" },
+  { id:"s_shin", name:"真", rarity:"rare", crit:8, red:0.08, blue:0.08, green:0.08, desc:"1.0幅・会心+8%＆赤青緑の適性すべて+8%", flavor:"本物っぽい貫禄が出る一文字。" },
   { id:"s_kiwami", name:"極", rarity:"epic", chainMult:0.25, atk:5, desc:"1.0幅・連鎖ダメージ+25%＆ATK+5", flavor:"極めし者の一文字。" },
-  { id:"s_pro_h", name:"ﾌﾟﾛ", rarity:"uncommon", spd:6, blue:0.15, desc:"1.5幅の希少な半角カナ！SPD+6＆青+15%", flavor:"プロ仕様の本格モデル。.5幅調整にも光る。" },
+  { id:"s_zero", name:"零式", rarity:"epic", spd:8, firstTurnBoost:true, desc:"2.0幅・SPD+8＆戦闘1ターン目のダメージ1.45倍！", flavor:"試作機ナンバー。初動のキレが違う。" },
+  { id:"s_omega", name:"無限", rarity:"epic", chainMult:0.20, crit:6, desc:"2.0幅・会心+6%＆連鎖ダメージ+20%", flavor:"終わりなきコンボを夢見る者の二文字。" },
   { id:"s_gold", name:"ゴールド", rarity:"epic", dropBonus:0.30, crit:10, desc:"4.0幅・会心+10%＆砥粉獲得+30%", flavor:"まぶしく輝く黄金仕様。実は金メッキかもしれない。" },
   { id:"s_dx", name:"デラックス", rarity:"rare", atkPct:0.18, hp:18, desc:"5.0幅・ATK+18%＆HP+18", flavor:"末尾につけるだけで急に豪華になる魔法の言葉。" },
-  { id:"s_sneeze", name:"《雷神のくしゃみ》", rarity:"legend", comboFinisher:true, desc:"9.0幅の超レア！【濡れ】を消費して【落雷】3連発（計約2.0倍ダメ）！", flavor:"ハックショイ！と島中に響き渡る規格外の接尾辞。乾いていると不発。" },
-  { id:"s_camp", name:"《爆熱キャンプ飯》", rarity:"legend", comboFinisher:true, desc:"9.0幅の超レア！【火傷】を消費して爆炎追撃＆こんがりHP+12/MP+6回復！", flavor:"戦場の炎でそのまま肉を焼く豪快な奥義。匂いだけで元気が湧く。" },
-  { id:"s_avalanche", name:"《白銀の雪崩落とし》", rarity:"legend", comboFinisher:true, desc:"10.0幅の超レア！【凍結】を消費して氷砕き追撃＆このターンの敵反撃を半減！", flavor:"凍りついた敵めがけて雪崩を落とす。ガード軸の頼もしい相棒。" },
-  { id:"s_harvest", name:"《紫煙の大収穫祭》", rarity:"legend", comboFinisher:true, desc:"9.0幅の超レア！【毒】を消費して胞子2連追撃＆弾けた砥粉+3回収！", flavor:"毒キノコが一斉にポンポン弾ける賑やかなお祭り騒ぎ。" },
-  { id:"s_encore", name:"《真紅のアンコール》", rarity:"legend", comboFinisher:true, desc:"10.0幅の超レア！【出血】を消費して紅の2連追撃＆与ダメの35%HP吸収！", flavor:"拍手喝采とともに叩き込む華麗なフィナーレ。なぜか体力がみなぎる。" }
+  /* 王道RPG長文コンボ奥義 */
+  { id:"s_inferno", name:"《紅蓮の業火》", rarity:"legend", comboFinisher:true, desc:"7.0幅！【火傷】を消費して業火の爆炎追撃（ATK×2.15倍）！", flavor:"燃え盛る火種を一気に解き放つ王道の炎奥義。" },
+  { id:"s_avalanche", name:"《白銀の雪崩落とし》", rarity:"legend", comboFinisher:true, desc:"10.0幅！【凍結】を消費して氷砕き追撃(1.9倍)＆このターンの敵反撃を半減！", flavor:"凍りついた敵めがけて白銀の雪崩を落とす守りの奥義。" },
+  { id:"s_miasma", name:"《猛毒の瘴気霧》", rarity:"legend", comboFinisher:true, desc:"8.0幅！【毒】を消費して2連蝕み追撃(計1.9倍)＆敵反撃を25%弱体化！", flavor:"溜まった毒霧を一気に炸裂させ、敵の力を削ぐ。" },
+  { id:"s_encore", name:"《真紅の円舞曲》", rarity:"legend", comboFinisher:true, desc:"8.0幅！【出血】を消費して紅の2連斬撃(計1.75倍)＆与ダメの35%HP吸収！", flavor:"優雅な連舞とともに体力を奪い返す吸血剣技。" },
+  { id:"s_meteor", name:"《星屑のメテオ》", rarity:"legend", comboFinisher:true, desc:"8.0幅！会心時または『星屑の』『必殺の』併用で流星2連撃(計1.9倍)！", flavor:"夜空から無数の星が降り注ぐ王道フィニッシャー。" },
+  { id:"s_counter", name:"《鉄壁のカウンター》", rarity:"legend", comboFinisher:true, desc:"10.0幅！青コマンド時・『鉄壁の』併用・またはじゃんけん負け時にDEF×2.3の衝撃波反撃！", flavor:"鉄壁の構えから放つ渾身のカウンター奥義。不利な局面でも牙を剥く。" },
+  { id:"s_breeze", name:"《蒼穹の疾風迅雷》", rarity:"epic", comboFinisher:true, desc:"9.0幅！緑コマンド時または『疾風の』『連撃の』併用で2連風斬り＆回避UP！", flavor:"目にも留まらぬ速さで斬り抜ける王道スピード奥義。" },
+  { id:"s_judgment", name:"《聖光の裁き》", rarity:"legend", comboFinisher:true, desc:"7.0幅！『聖なる』または聖剣・聖衣併用で聖光の大追撃(1.85倍)＆HP+15回復！", flavor:"天より降り注ぐ眩い光が敵を討ち、味方を癒やす。" },
+  { id:"s_tsunami", name:"《大津波の激流》", rarity:"legend", seaOnly:true, comboFinisher:true, desc:"【海限定】8.0幅！【濡れ】消費で怒涛の2.2倍激流＆敵反撃30%軽減！", flavor:"海神の怒りのごとき大波がすべてを押し流す海限定奥義。" },
+  /* 一点豪華のトンチキ伝説奥義 */
+  { id:"s_sneeze", name:"《雷神のくしゃみ》", rarity:"legend", comboFinisher:true, desc:"9.0幅！【濡れ】を消費して【落雷】3連発（計約2.0倍ダメ）！", flavor:"ハックショイ！と島中に響き渡る規格外の接尾辞。乾いていると不発。" }
 ];
 
 const ACCESSORIES = [
   { id:"acc_belt", name:"拡張の帯", rarity:"epic", desc:"全装備の文字数上限 +3.0（最大20.0文字まで合成可能に）", flavor:"17文字の壁をブチ破る禁断のベルト。" },
-  { id:"acc_byte", name:"バイト圧縮機", rarity:"epic", desc:"装備名に含まれる半角文字(0.5幅)1文字につき最終ダメージ+4%", flavor:"半角カナと記号を愛する者の神器。" },
+  { id:"acc_byte", name:"バイト圧縮機", rarity:"epic", desc:"装備名に含まれる半角文字(0.5幅)1文字につき最終ダメージ+4%", flavor:"半角パチモン武器を愛する者の神器。" },
   { id:"acc_ruler", name:"完璧主義の定規", rarity:"rare", desc:"【JUST FIT!!】状態の装備1枠につき会心率+15%＆SPD+6", flavor:"1ミリのはみ出しも許さない黄金の定規。" },
   { id:"acc_ratio", name:"二刀流の黄金比", rarity:"epic", desc:"右手と左手の文字幅合計が30.0〜34.0のとき連鎖ダメージ2.0倍", flavor:"左右のバランスが奇跡を起こす。" },
   { id:"acc_mono", name:"パチモン鑑定士の単眼鏡", rarity:"rare", desc:"パチモン系本体の威力+35%＆ドロップ率UP", flavor:"偽物ほど愛おしく見える不思議なレンズ。" },
-  { id:"acc_ring", name:"バディのエンゲージリング", rarity:"rainbow", desc:"全ステータス+25%＆戦闘中バディが変な装備名にツッコミ応援！", flavor:"心に決めた人に渡そう、と書かれていた銀の指輪。" }
+  { id:"acc_cooling", name:"冷却スカーフ", rarity:"uncommon", immune:["heat"], desc:"【地形無効】砂漠の暑さ（体温上昇）を完全無効化！", flavor:"水で濡らすと驚くほどひんやりする夏の味方。" },
+  { id:"acc_warm", name:"ホカホカカイロ", rarity:"uncommon", immune:["cold"], desc:"【地形無効】雪原や水辺の寒さ（体温低下）を完全無効化！", flavor:"振るだけでずっと温かい不思議な使い捨てないカイロ。" },
+  { id:"acc_mask", name:"防毒ガスマスク", rarity:"rare", immune:["pollute"], desc:"【地形無効】汚染秘境の毒・スリップダメージを完全無効化！", flavor:"廃墟の倉庫に眠っていた頼もしいフィルター付きマスク。" },
+  { id:"acc_snorkel", name:"魔法のシュノーケル", rarity:"rare", immune:["sea"], desc:"【地形無効】海のマスへ進入・探索でき、水辺の冷えも無効化！", flavor:"くわえるだけで水中呼吸ができる不思議なシュノーケル。" },
+  { id:"acc_boots", name:"全地形トレッキングブーツ", rarity:"epic", immune:["moveMp"], desc:"【地形無効】移動時のまんぷく(MP)消費を常に0にする！", flavor:"砂浜も雪山も海辺もスイスイ歩ける究極の冒険靴。" },
+  { id:"acc_ring", name:"バディのエンゲージリング", rarity:"rainbow", desc:"全ステータス+25%＆戦闘中バディが変な装備名にツッコミ応援！", flavor:"心に決めた人に渡そう、と書かれていた銀の指輪。" },
+  /* 探索限定の超レア異能アクセ（各種アビリティの代わりになる） */
+  { id:"acc_ab_mindeye", name:"千里眼のモノクル", rarity:"rainbow", ultraRare:true, abilityGrant:"ab_mindeye", desc:"【超レア異能】『心眼』と同等：敵が出さない1色を見抜く＋会心率+8%", flavor:"レンズ越しに相手の次の一手の気配が透けて見える奇跡の片眼鏡。" },
+  { id:"acc_ab_fly", name:"天空の翼ブローチ", rarity:"rainbow", ultraRare:true, abilityGrant:"ab_fly", desc:"【超レア異能】『飛行』と同等：海の上も移動でき、全体マップから瞬間移動可能！", flavor:"胸につけると体がふわりと軽くなる蒼い羽根のブローチ。" },
+  { id:"acc_ab_dodge", name:"陽炎のアンクレット", rarity:"rainbow", ultraRare:true, abilityGrant:"ab_dodge", desc:"【超レア異能】『見切り』と同等：25%の確率で敵の攻撃を完全回避", flavor:"足元の輪郭がゆらりと揺らめき、攻撃をすり抜ける銀のアンクレット。" },
+  { id:"acc_ab_regen", name:"不死鳥の羽飾り", rarity:"rainbow", ultraRare:true, abilityGrant:"ab_regen", desc:"【超レア異能】『再生者』と同等：戦闘中毎ターンHP+8回復", flavor:"ほんのり温かい紅の羽。身に着けているだけで傷が癒えていく。" },
+  { id:"acc_ab_guts", name:"不屈のお守り", rarity:"rainbow", ultraRare:true, abilityGrant:"ab_guts", desc:"【超レア異能】『ラストスタンド』と同等：戦闘中1度だけHP1で踏みとどまる", flavor:"何度ボロボロになっても立ち上がれる、不思議な文字が縫われたお守り。" },
+  { id:"acc_ab_share", name:"双子星のペンダント", rarity:"rainbow", ultraRare:true, abilityGrant:"ab_share", desc:"【超レア異能】『アビリティシェア』と同等：バディの援護攻撃・防御+45%＆交流効果UP", flavor:"離れていても息がぴったり合う、対になった銀のペンダント。" },
+  { id:"acc_ab_back", name:"逆境のハチマキ", rarity:"rainbow", ultraRare:true, abilityGrant:"ab_back", desc:"【超レア異能】『背水』と同等：HP35%以下のとき与ダメージ1.6倍", flavor:"ギュッと締め直すと土壇場で底力が湧き上がる気合のハチマキ。" },
+  { id:"acc_ab_all", name:"万能職人のバッジ", rarity:"rainbow", ultraRare:true, abilityGrant:"ab_all", desc:"【超レア異能】『全武器装備』と同等：全ステータス+10%", flavor:"どんな珍妙な武器でも手足のように扱える達人の証。" },
+  { id:"acc_ab_mermaid", name:"人魚の涙のイヤリング", rarity:"rainbow", ultraRare:true, abilityGrant:"ab_mermaid", desc:"【超レア異能】『人魚姫』と同等：海を自由に探索＆水辺の冷え無効＆海ドロップUP", flavor:"波音を閉じ込めた真珠の耳飾り。海の中でも息ができる。" }
 ];
 
+/* 消費アイテム（食べ物16種＋薬3種：小粒おやつからしっかり飯まで多彩に） */
 const ITEMS_DB = {
+  berry: { id:"berry", name:"野イチゴ", kind:"food", mp:14, hp:6, desc:"まんぷく+14 / HP+6", flavor:"甘酸っぱい赤い実。歩きながらつまむのにちょうどいい。" },
+  seaweed: { id:"seaweed", name:"乾燥わかめ", kind:"food", mp:12, hp:4, ap:8, desc:"まんぷく+12 / HP+4 / AP+8", flavor:"噛めば噛むほど味が出る。海風でちょうどよく乾いている。" },
+  tea: { id:"tea", name:"ぬるい麦茶", kind:"food", mp:10, hp:14, cool:true, desc:"まんぷく+10 / HP+14 / 体温が少し落ち着く", flavor:"廃墟の自販機から転がり出たペットボトル。意外と助かる。" },
+  choco: { id:"choco", name:"溶けかけチョコ", kind:"food", mp:15, hp:8, ap:10, desc:"まんぷく+15 / HP+8 / AP+10", flavor:"銀紙にちょっとくっついているが糖分は正義。" },
+  nut: { id:"nut", name:"どんぐりクッキー", kind:"food", mp:18, hp:6, desc:"まんぷく+18 / HP+6", flavor:"素朴で硬い焼き菓子。島のリスと取り合いになった形跡がある。" },
+  jelly: { id:"jelly", name:"エナジーゼリー", kind:"food", mp:16, hp:10, ap:14, desc:"まんぷく+16 / HP+10 / AP+14", flavor:"マスカット味。飲むと探索の足取りが軽くなる。" },
+  coconut: { id:"coconut", name:"ヤシの実ジュース", kind:"food", mp:18, hp:14, cool:true, desc:"まんぷく+18 / HP+14 / 暑さを和らげる", flavor:"なぜかストローが刺さった状態で砂浜に落ちていた。" },
+  cracker: { id:"cracker", name:"乾パン", kind:"food", mp:22, hp:6, desc:"まんぷく+22 / HP+6", flavor:"廃墟スーパーの非常食。たまに金平糖が1粒入っている。" },
+  banana: { id:"banana", name:"島バナナ", kind:"food", mp:24, hp:8, desc:"まんぷく+24 / HP+8", flavor:"小ぶりだが濃厚な甘さ。皮は滑るのでちゃんと片付けよう。" },
+  cupmen: { id:"cupmen", name:"謎味カップ麺", kind:"food", mp:28, hp:10, warm:true, desc:"まんぷく+28 / HP+10 / 寒さを和らげる", flavor:"お湯がないのでパリポリそのままかじる。スナック感覚で旨い。" },
+  sweetpotato: { id:"sweetpotato", name:"ほくほく焼き芋", kind:"food", mp:30, hp:16, warm:true, desc:"まんぷく+30 / HP+16 / 寒さを和らげる", flavor:"落ち葉の下からなぜか焼きたてが出てきた奇跡の芋。" },
   onigiri: { id:"onigiri", name:"おにぎり", kind:"food", mp:32, hp:10, desc:"まんぷく+32 / HP+10", flavor:"なぜか海苔がパリパリのまま落ちている安心の塩むすび。" },
-  fish: { id:"fish", name:"焼き魚", kind:"food", mp:45, hp:15, desc:"まんぷく+45 / HP+15", flavor:"香ばしい匂いが漂う島の名産品。" },
   can: { id:"can", name:"謎の缶詰", kind:"food", mp:40, hp:12, desc:"まんぷく+40 / HP+12", flavor:"ラベルが剥がれているが開けると普通に美味しい角煮。" },
+  fish: { id:"fish", name:"焼き魚", kind:"food", mp:45, hp:15, desc:"まんぷく+45 / HP+15", flavor:"香ばしい匂いが漂う島の名産品。" },
   shroom: { id:"shroom", name:"怪しい紫キノコ", kind:"food", risky:true, mp:35, hp:0, desc:"まんぷく+35だが高確率で【毒】か【腹痛】！", flavor:"夜光虫のように怪しく光る。空腹時の悪魔の誘惑。" },
   pill: { id:"pill", name:"ラベルの剥がれた謎グミ", kind:"food", risky:true, mp:15, hp:30, desc:"HP+30/MP+15だが確率で【スタン】か【魅了】！", flavor:"廃墟の棚の奥に転がっていたカラフルな粒。" },
   antidote: { id:"antidote", name:"解毒薬", kind:"med", cure:"poison", hp:10, desc:"【毒】を完全解除＆HP+10", flavor:"ものすごく苦いが確実に効く薬草エキス。" },
@@ -1171,24 +1396,38 @@ const ITEMS_DB = {
   medkit: { id:"medkit", name:"救急キット", kind:"med", hp:65, cure:"all", desc:"HP+65＆全状態異常を解除", flavor:"廃墟で拾った貴重な医療ポーチ。" }
 };
 
+const BIOME_FOODS = {
+  sea: ["seaweed", "fish", "coconut", "onigiri"],
+  grass: ["berry", "nut", "banana", "onigiri", "sweetpotato"],
+  shallow: ["seaweed", "coconut", "fish", "berry"],
+  forest: ["berry", "nut", "banana", "shroom", "sweetpotato", "onigiri"],
+  ruin: ["cracker", "cupmen", "choco", "tea", "jelly", "can", "pill"],
+  desert: ["coconut", "tea", "jelly", "cracker", "can"],
+  snow: ["sweetpotato", "cupmen", "choco", "onigiri", "fish"],
+  pollute: ["shroom", "jelly", "pill", "can"],
+  flower: ["berry", "banana", "choco", "tea"],
+  rest: ["berry", "nut", "tea", "onigiri"]
+};
+
 const ABILITIES = [
-  { id:"ab_all", slot1:true, name:"全武器装備", desc:"あらゆる武器をペナルティなしで使いこなす（全ステ+10%）", flavor:"剣も消防車もステルス機も、持てば全部マイウェポン。" },
-  { id:"ab_share", slot1:true, name:"アビリティシェア", desc:"バディの援護攻撃力+45%＆バディコマンド効果UP", flavor:"二人の呼吸が完璧に噛み合う絆の異能。" },
+  { id:"ab_all", slot1:true, rec:true, name:"全武器装備", desc:"あらゆる武器をペナルティなしで使いこなす（全ステ+10%）", flavor:"剣も消防車もステルス機も、持てば全部マイウェポン。" },
+  { id:"ab_share", slot1:true, rec:true, name:"アビリティシェア", desc:"バディの援護攻撃・防御力+45%＆バディコマンド効果UP", flavor:"二人の呼吸が完璧に噛み合う絆の異能。" },
   { id:"ab_slayer", slot1:true, name:"バーサーカー", desc:"ATK+35%だが『隠れる』が使えない", flavor:"隠れるくらいなら正面から押し切る。" },
-  { id:"ab_mindeye", name:"心眼", desc:"戦闘中、敵の次の行動属性(🔴/🔵/🟢)が完全に見える＋会心率+8%", flavor:"相手の呼吸と重心のわずかなズレから次の一手を読み切る。" },
-  { id:"ab_daily", name:"なんでも撃退マスター", desc:"日用品カテゴリ武器の威力1.25倍", flavor:"スリッパとネギで世界を救える。" },
+  { id:"ab_mindeye", rec:true, name:"心眼", desc:"戦闘中、敵が出さない1色を見抜く＋会心率+8%", flavor:"相手の呼吸と重心のわずかなズレから、あり得ない一手を消去する。" },
+  { id:"ab_daily", rec:true, name:"なんでも撃退マスター", desc:"日用品カテゴリ武器の威力1.25倍", flavor:"スリッパとネギで世界を救える。" },
   { id:"ab_vehicle", name:"フルビット免許証", desc:"乗り物カテゴリ武器の威力1.3倍", flavor:"消防車も片手で乗りこなす謎の免許。" },
   { id:"ab_ace", name:"エースコンバット", desc:"ステルス機カテゴリ武器の威力1.3倍＆逃走率UP", flavor:"大空の覇者。島でも低空飛行。" },
   { id:"ab_sword", name:"剣術", desc:"刀剣カテゴリ武器の威力1.25倍", flavor:"王道の剣さばき。ﾇﾇ剣にも適用される。" },
   { id:"ab_armor", name:"着こなし術", desc:"防具のDEF＆HP効果1.25倍", flavor:"段ボールもパリコレ風にスタイリッシュに着こなす。" },
   { id:"ab_float", name:"浮遊", desc:"移動時のMP消費を軽減＆汚染区域の毒を無効化", flavor:"地面から5センチ浮いている。" },
-  { id:"ab_fly", name:"飛行", desc:"全体マップから踏破済みマスへ瞬間移動可能！", flavor:"空を飛べるので島のお散歩が爆速。" },
+  { id:"ab_fly", rec:true, name:"飛行", desc:"海の上も飛べる＆全体マップから踏破済みマスへ瞬間移動可能！", flavor:"空を飛べるので島のお散歩が爆速。" },
+  { id:"ab_mermaid", name:"人魚姫", desc:"海のマスを自由に探索でき、水辺の冷え無効＆海でドロップ率UP！", flavor:"水中でもすいすい呼吸できる。深海の秘宝を探しに行こう。" },
   { id:"ab_notemp", name:"無体温", desc:"砂漠の暑さ・雪原の寒さによる体温変化を完全無効化", flavor:"常にポカポカでもヒンヤリでもない絶妙な平熱。" },
   { id:"ab_antipollute", name:"汚染適応", desc:"汚染区域での毒・HP減少を無効化しドロップ率UP", flavor:"むしろ瘴気が落ち着く体質。" },
   { id:"ab_small", name:"小食", desc:"時間経過や移動でのまんぷく減少を大幅軽減", flavor:"1日おにぎり1個で元気に走れる。" },
-  { id:"ab_bed", name:"お世話（意味深）上手", desc:"バディコマンド（甘噛み・ふれあう等）の回復量1.6倍", flavor:"システム的にバディとの回復効率が跳ね上がる。" },
+  { id:"ab_bed", rec:true, name:"お世話（意味深）上手", desc:"バディコマンド（甘噛み・ふれあう等）の回復量1.6倍", flavor:"システム的にバディとの回復効率が跳ね上がる。" },
   { id:"ab_regen", name:"再生者", desc:"戦闘中毎ターンHP+8回復", flavor:"かすり傷なら瞬きする間に塞がる。" },
-  { id:"ab_dodge", name:"見切り", desc:"25%の確率で敵の攻撃を完全回避", flavor:"紙一重でヒラリと避ける。" },
+  { id:"ab_dodge", rec:true, name:"見切り", desc:"25%の確率で敵の攻撃を完全回避", flavor:"紙一重でヒラリと避ける。" },
   { id:"ab_guts", name:"ラストスタンド", desc:"戦闘中1度だけ戦闘不能になるダメージをHP1で耐える", flavor:"まだ倒れるわけにはいかない。" },
   { id:"ab_back", name:"背水", desc:"HP35%以下のとき与ダメージ1.6倍", flavor:"追い詰められるほど目が冴える。" },
   { id:"ab_smallfry", name:"小物", desc:"HP満タン時ATK+25%、HPが減るとATK-10%", flavor:"調子がいい時だけやたら威勢がいい。" },
@@ -1198,7 +1437,7 @@ const ABILITIES = [
 ];
 
 const BIOMES = {
-  sea: { name:"海", icon:"🌊", cls:"tile-sea", passable:false, temp:0, mp:2 },
+  sea: { name:"海", icon:"🌊", cls:"tile-sea", passable:false, temp:-1, mp:1 },
   shallow: { name:"浅瀬", icon:"💧", cls:"tile-shallow", passable:true, temp:-1, mp:1 },
   grass: { name:"草原", icon:"🌱", cls:"tile-grass", passable:true, temp:0, mp:1 },
   forest: { name:"森林・湿地", icon:"🌲", cls:"tile-forest", passable:true, temp:0, mp:1 },
@@ -1219,7 +1458,8 @@ const RADIO_QUIPS = [
   "『お腹減りすぎて紫キノコ食べたらバディに思いっきり喝を入れられた』",
   "『17.0文字ぴったりの武器できた瞬間、なんか金色に光ってビビった』",
   "『同じパーツ3個盛ったら戦闘中に舌噛んで横転したわ……』",
-  "『汚染区域の奥にすごい砥石が落ちてるらしいぞ』"
+  "『海の中で冷凍マグロとトライデント拾ったんだけど、この島どうなってるの？』",
+  "『島のヌシを倒すとすごい砥石を落とすらしいぞ』"
 ];
 
 /* =========================================================
@@ -1314,7 +1554,21 @@ function generateIslandMap() {
     }
   }
 
-  return { tiles, landmarks, treasures, flowers, bosses, visited: { "17,12": true } };
+  // 海エリアにも沈没船のお宝を配置（海限定装備・OPが狙える！）
+  let seaPlaced = 0;
+  let seaGuard = 0;
+  while (seaPlaced < 7 && seaGuard < 400) {
+    seaGuard++;
+    const tx = randInt(1, MAP_W - 2);
+    const ty = randInt(1, MAP_H - 2);
+    const k = `${tx},${ty}`;
+    if (tiles[ty][tx] === "sea" && !treasures[k]) {
+      treasures[k] = true;
+      seaPlaced++;
+    }
+  }
+
+  return { tiles, landmarks, treasures, flowers, bosses, visited: { "17,12": true }, exploredTiles: {} };
 }
 
 function createEquip(kind, baseId, prefixes = [], suffixes = []) {
@@ -1333,7 +1587,7 @@ function createInitialState(keepProfile = false) {
   const buddyW = createEquip("weapon", "w_stick", [], []);
 
   const st = {
-    version: "0.3g",
+    version: "0.3l",
     day: 1,
     timeIdx: 0,
     stepsInTurn: 0,
@@ -1342,6 +1596,10 @@ function createInitialState(keepProfile = false) {
     whetstones: 0,
     flowers: [],
     bossesDefeated: 0,
+    gameOver: false,
+    clearedModes: { survive: false, bouquet: false, bosses: false },
+    trialRank: 1,
+    records: { maxChain: 0, maxDmg: 0, justFitMade: false, trialWins: 0, totalWins: 0 },
     showMapAvatar: prevShowAv,
     bonfireClaimedDay: 0,
     todayEvents: ["無印の棒と布だけを手に、不思議な無人島に漂着した。"],
@@ -1374,14 +1632,40 @@ function createInitialState(keepProfile = false) {
       acc2: null
     },
     bagEquip: [],
-    bagItems: { onigiri: 2, antidote: 1 },
-    dex: { ...prevDex },
+    bagItems: { onigiri: 2, berry: 2, antidote: 1 },
+    dex: { ...prevDex, item_onigiri: true, item_berry: true, item_antidote: true },
     logs: []
   };
 
   registerDexEquip(st, starterW);
   registerDexEquip(st, starterA);
   return st;
+}
+
+/* 旧セーブデータ読み込み時のフィールド補完 */
+function ensureStateDefaults(st) {
+  if (!st) return;
+  st.version = "0.3l";
+  if (typeof st.gameOver !== "boolean") st.gameOver = false;
+  if (st.map && !st.map.exploredTiles) st.map.exploredTiles = {};
+  if (!st.clearedModes) st.clearedModes = { survive: false, bouquet: false, bosses: false };
+  if (typeof st.trialRank !== "number" || st.trialRank < 1) st.trialRank = 1;
+  if (!st.records) st.records = { maxChain: 0, maxDmg: 0, justFitMade: false, trialWins: 0, totalWins: 0 };
+  if (typeof st.records.maxChain !== "number") st.records.maxChain = 0;
+  if (typeof st.records.maxDmg !== "number") st.records.maxDmg = 0;
+  if (typeof st.records.trialWins !== "number") st.records.trialWins = 0;
+  if (typeof st.records.totalWins !== "number") st.records.totalWins = 0;
+  if (!st.records.justFitMade) {
+    const allEqs = [st.equip?.right, st.equip?.left, st.equip?.armor, st.equip?.buddy, ...(st.bagEquip || [])].filter(Boolean);
+    if (allEqs.some(eq => { const ev = evalEquip(eq); return ev && ev.justFit; })) st.records.justFitMade = true;
+  }
+  if (st.day > 7) st.clearedModes.survive = true;
+  if ((st.bossesDefeated || 0) >= 3) st.clearedModes.bosses = true;
+}
+
+function isAnyCleared() {
+  if (!state || !state.clearedModes) return false;
+  return !!(state.clearedModes.survive || state.clearedModes.bouquet || state.clearedModes.bosses);
 }
 
 /* =========================================================
@@ -1406,7 +1690,42 @@ function hasAcc(accId) {
   return state && (state.equip.acc1?.baseId === accId || state.equip.acc2?.baseId === accId);
 }
 function hasAb(abId) {
-  return state && state.player.abilities.includes(abId);
+  if (!state) return false;
+  if (state.player.abilities.includes(abId)) return true;
+  const accs = [state.equip.acc1, state.equip.acc2].filter(Boolean);
+  return accs.some(eq => getBaseObj(eq)?.abilityGrant === abId);
+}
+
+/* 地形効果の無効化チェック（防具・アクセ・アビリティを一元判定） */
+function hasTerrainImmunity(type) {
+  if (!state) return false;
+  const eqs = [state.equip.armor, state.equip.acc1, state.equip.acc2].filter(Boolean);
+  const fromEquip = eqs.some(eq => {
+    const b = getBaseObj(eq);
+    return b && Array.isArray(b.immune) && b.immune.includes(type);
+  });
+  if (type === "sea") return fromEquip || hasAb("ab_mermaid") || hasAb("ab_fly");
+  if (type === "heat") return fromEquip || hasAb("ab_notemp");
+  if (type === "cold") return fromEquip || hasAb("ab_notemp");
+  if (type === "pollute") return fromEquip || hasAb("ab_float") || hasAb("ab_antipollute");
+  if (type === "moveMp") return fromEquip;
+  return fromEquip;
+}
+
+function getTimeSlot() {
+  return state ? ((state.day - 1) * 4 + state.timeIdx) : 0;
+}
+
+function getTileExploreCooldown(x, y) {
+  if (!state || !state.map || !state.map.exploredTiles) return 0;
+  const rec = state.map.exploredTiles[`${x},${y}`];
+  if (typeof rec !== "number") return 0;
+  const diff = getTimeSlot() - rec;
+  return diff < 2 ? (2 - diff) : 0;
+}
+
+function isTileExplored(x, y) {
+  return getTileExploreCooldown(x, y) > 0;
 }
 
 function evalEquip(eq) {
@@ -1516,6 +1835,15 @@ function recordEvent(txt) {
   if (state.todayEvents.length > 15) state.todayEvents.shift();
 }
 
+function giveRandomFood(biome, prefixMsg = "🍎") {
+  const pool = BIOME_FOODS[biome] || BIOME_FOODS.grass;
+  const iid = pick(pool);
+  state.bagItems[iid] = (state.bagItems[iid] || 0) + 1;
+  state.dex["item_" + iid] = true;
+  addLog(`${prefixMsg} 『${ITEMS_DB[iid].name}』を手に入れた！`, "good");
+  return iid;
+}
+
 function advanceStep(cost = 1) {
   state.stepsInTurn += cost;
   if (state.player.ailments.poison) {
@@ -1547,8 +1875,13 @@ function advanceTimeOfDay() {
     const weathers = ["☀️ 晴れ", "🌧️ 雨", "🌫️ 霧", "☀️ 晴れ", "🔥 灼熱", "🌨️ 吹雪"];
     state.weather = pick(weathers);
     if (state.day > 7) {
-      openConfirmModal("🎉 7日間生き残った！", "水平線から救助船の汽笛が聞こえる！\nあなたと" + state.buddy.name + "は変な17文字武器を手に、無事に元の世界へ帰還しました！\n（このまま島に居残って遊び続けることもできます）", () => {});
-      playSFX("lvlup");
+      if (!state.clearedModes.survive) {
+        state.clearedModes.survive = true;
+        openConfirmModal("🎉 7日間生き残った！", "水平線から救助船の汽笛が聞こえる！\nあなたと" + state.buddy.name + "は変な17文字武器を手に、無事に元の世界へ帰還しました！\n（このまま島に居残って『🌌 試練のヌシ』などのやりこみ要素で遊び続けることもできます！）", () => {});
+        playSFX("lvlup");
+      } else {
+        openBonfireModal();
+      }
     } else {
       openBonfireModal();
     }
@@ -1562,8 +1895,8 @@ function movePlayer(dx, dy) {
   if (nx < 0 || nx >= MAP_W || ny < 0 || ny >= MAP_H) return;
   const bKey = state.map.tiles[ny][nx];
   const bio = BIOMES[bKey];
-  if (!bio.passable && !hasAb("ab_fly")) {
-    showToast("🌊 海はそのままでは進めません");
+  if (!bio.passable && !hasTerrainImmunity("sea")) {
+    showToast("🌊 海に入るには『人魚姫』『飛行』または『潜水服』『魔法のシュノーケル』が必要です");
     return;
   }
   state.x = nx; state.y = ny;
@@ -1571,23 +1904,30 @@ function movePlayer(dx, dy) {
   state.map.visited[`${nx},${ny}`] = true;
   playSFX("tap");
 
-  const mpCost = hasAb("ab_float") ? 1 : bio.mp;
+  const mpCost = hasTerrainImmunity("moveMp") ? 0 : (hasAb("ab_float") ? Math.min(1, bio.mp) : bio.mp);
   state.player.mp = Math.max(0, state.player.mp - mpCost);
 
   if (bKey === "rest") {
     state.player.temp = 0;
     addLog(`🏕️ 休憩ポイント『${state.map.landmarks[`${nx},${ny}`] || "安全地帯"}』に到着！体温が平熱に戻った。`, "good");
   } else {
-    if (!hasAb("ab_notemp")) {
-      if (bio.temp !== 0) state.player.temp = clamp(state.player.temp + bio.temp, -4, 4);
+    const isWaterTile = (bKey === "sea" || bKey === "shallow");
+    if (bio.temp > 0) {
+      if (!hasTerrainImmunity("heat")) state.player.temp = clamp(state.player.temp + bio.temp, -4, 4);
       else if (state.player.temp > 0) state.player.temp--;
+    } else if (bio.temp < 0) {
+      const coldSafe = hasTerrainImmunity("cold") || (isWaterTile && hasTerrainImmunity("sea"));
+      if (!coldSafe) state.player.temp = clamp(state.player.temp + bio.temp, -4, 4);
+      else if (state.player.temp < 0) state.player.temp++;
+    } else {
+      if (state.player.temp > 0) state.player.temp--;
       else if (state.player.temp < 0) state.player.temp++;
     }
     if (Math.abs(state.player.temp) >= 3) {
       state.player.hp = Math.max(1, state.player.hp - 6);
       addLog(state.player.temp > 0 ? "🥵 暑すぎて体力が奪われた！(-6HP)" : "🥶 寒すぎて体力が奪われた！(-6HP)", "warn");
     }
-    if (bKey === "pollute" && !hasAb("ab_float") && !hasAb("ab_antipollute")) {
+    if (bKey === "pollute" && !hasTerrainImmunity("pollute")) {
       state.player.ailments.poison = true;
       state.player.hp = Math.max(1, state.player.hp - 5);
       addLog("☣️ 汚染区域の瘴気で【毒】を受けた！", "warn");
@@ -1626,6 +1966,9 @@ function movePlayer(dx, dy) {
     }
   } else if (bKey !== "rest" && Math.random() < 0.22) {
     startRandomBattle(bKey);
+  } else if (Math.random() < 0.08) {
+    // 移動中のおまけで道端（海なら漂流物）の食べ物をひょっこり拾う
+    giveRandomFood(bKey, bKey === "sea" ? "🌊 波間で" : "🍓 道端で");
   }
 
   // マップ移動は時間経過の行動カウントを消費しない
@@ -1633,34 +1976,77 @@ function movePlayer(dx, dy) {
   saveGame();
 }
 
+const EXPLORE_MISS_LOGS = [
+  "🍃 茂みをかき分けてみたが、風に揺れる草だけだった……",
+  "🪨 ちょっと面白い形の小石を見つけたが、そっと元の場所に戻した。",
+  "👀 キラッと光った気がしたが、ただの朝露だった……",
+  "🐦 島の小鳥と3秒ほど見つめ合っただけで探索が終わった。",
+  "🌊 遠くから波の音が聞こえる。特にめぼしいものはなさそうだ。"
+];
+
 function doExplore() {
   if (battle) return;
+  const cd = getTileExploreCooldown(state.x, state.y);
+  if (cd > 0) {
+    showToast(`このマスは探索済みです（あと${cd}時間帯経過で復活）`);
+    return;
+  }
   if (state.player.ap < 3) { showToast("APが足りません（ひと休みしよう）"); return; }
   state.player.ap -= 3;
+  state.map.exploredTiles[`${state.x},${state.y}`] = getTimeSlot();
   const bKey = state.map.tiles[state.y][state.x];
-  playSFX("drop");
+  const seaBonus = (bKey === "sea" && hasAb("ab_mermaid")) ? 0.08 : 0;
+
+  // 極稀ドロップ：アビリティの代わりになる超レア異能アクセ（約2.5%）
+  const ultraChance = 0.025 + (bKey === "sea" && hasAb("ab_mermaid") ? 0.008 : 0);
+  if (Math.random() < ultraChance) {
+    const ultraPool = ACCESSORIES.filter(a => a.ultraRare);
+    const unowned = ultraPool.filter(a => !state.dex["acc_" + a.id]);
+    const acc = pick(unowned.length ? unowned : ultraPool);
+    const eq = createEquip("acc", acc.id);
+    state.bagEquip.unshift(eq);
+    registerDexEquip(state, eq);
+    playSFX("justfit");
+    addLog(`🌈 奇跡の発見！！超レア異能アクセ『${acc.name}』を掘り当てた！！`, "chain");
+    recordEvent(`探索中に超レア異能アクセ『${acc.name}』を発見した！`);
+    showToast(`🌈 超レア異能アクセ『${acc.name}』発見！`);
+    advanceStep(1);
+    updateAllUI();
+    saveGame();
+    return;
+  }
+
   const r = Math.random();
-  if (r < 0.09) {
+  if (r < Math.max(0.14, 0.24 - seaBonus)) {
+    // 空振り（何も見つからない）
+    playSFX("tap");
+    addLog(bKey === "sea" ? "🌊 海底をのぞいてみたが、魚が横切っただけだった……" : pick(EXPLORE_MISS_LOGS), "");
+  } else if (r < 0.34 + seaBonus) {
+    playSFX("drop");
     grantLoot(bKey, false);
-  } else if (r < 0.80) {
-    const foodPool = bKey === "ruin" ? ["can", "antidote", "sedative", "medkit", "pill"]
-      : bKey === "forest" ? ["shroom", "onigiri", "antidote"] : ["onigiri", "fish", "shroom"];
-    if (Math.random() < 0.35) {
-      const pGain = randInt(5, 10);
-      state.powder += pGain;
-      addLog(`✨ 周辺探索で綺麗な砥粉を集めた (+${pGain})`, "good");
-    } else {
-      const iid = pick(foodPool);
+  } else if (r < 0.78) {
+    playSFX("drop");
+    const sub = Math.random();
+    if (sub < 0.68) {
+      giveRandomFood(bKey, bKey === "sea" ? "🌊 海中探索で" : "🍎 周辺探索で");
+    } else if (sub < 0.84) {
+      const medPool = bKey === "ruin" ? ["antidote", "sedative", "medkit"] : ["antidote", "sedative"];
+      const iid = pick(medPool);
       state.bagItems[iid] = (state.bagItems[iid] || 0) + 1;
       state.dex["item_" + iid] = true;
-      addLog(`🎒 周辺探索で『${ITEMS_DB[iid].name}』を拾った！`, "good");
+      addLog(`💊 周辺探索で『${ITEMS_DB[iid].name}』を拾った！`, "good");
+    } else {
+      const pGain = randInt(5, 11);
+      state.powder += pGain;
+      addLog(`✨ 周辺探索で綺麗な砥粉を集めた (+${pGain})`, "good");
     }
   } else if (bKey !== "rest") {
-    addLog("👀 茂みから気配が……戦闘開始！", "warn");
+    playSFX("hit");
+    addLog(bKey === "sea" ? "🌊 水中に大きな影が……戦闘開始！" : "👀 茂みから気配が……戦闘開始！", "warn");
     startRandomBattle(bKey);
   } else {
-    state.powder += 6;
-    addLog("✨ 休憩ポイントの隅で綺麗な砥粉を見つけた (+6)", "good");
+    playSFX("tap");
+    addLog("🏕️ 休憩ポイントの周りをぐるっと見回った。平和だ。", "");
   }
   advanceStep(1);
   updateAllUI();
@@ -1727,6 +2113,11 @@ function shakeAvatar(which) {
 }
 
 function buddyAction(act) {
+  if (state.gameOver) return;
+  if (battle && battle.bossKey) {
+    showToast("👑 ヌシ戦の戦闘中はバディアクションを使えません！");
+    return;
+  }
   const mult = (hasAb("ab_bed") ? 1.6 : 1.0) * (hasAb("ab_share") ? 1.2 : 1.0);
   const st = getPlayerStats();
   if (act === "bite") {
@@ -1799,33 +2190,53 @@ function registerDexEquip(st, eq) {
 }
 
 function generateRandomEquip(biome) {
-  if (Math.random() < 0.12) {
-    const acc = pick(ACCESSORIES);
+  const isWater = (biome === "sea" || biome === "shallow");
+  const normalAccs = ACCESSORIES.filter(a => !a.ultraRare);
+  if (Math.random() < 0.14) {
+    let accPool = normalAccs;
+    if (biome === "desert") accPool = normalAccs.filter(a => ["acc_cooling","acc_boots","acc_belt","acc_mono"].includes(a.id));
+    else if (biome === "snow") accPool = normalAccs.filter(a => ["acc_warm","acc_boots","acc_ruler","acc_ratio"].includes(a.id));
+    else if (biome === "pollute") accPool = normalAccs.filter(a => ["acc_mask","acc_byte","acc_belt","acc_ring"].includes(a.id));
+    else if (isWater) accPool = normalAccs.filter(a => ["acc_snorkel","acc_byte","acc_ratio","acc_ring"].includes(a.id));
+    const acc = pick(accPool.length && Math.random() < 0.65 ? accPool : normalAccs);
     return createEquip("acc", acc.id);
   }
   const isArmor = Math.random() < 0.30;
   let base;
   if (isArmor) {
-    const pool = biome === "snow" ? ARMOR_BASES.filter(a => ["a_pajama","a_kotatsu","a_tights","a_dragon"].includes(a.id)) : ARMOR_BASES;
+    let pool = ARMOR_BASES;
+    if (biome === "snow") pool = ARMOR_BASES.filter(a => ["a_down","a_pajama","a_kotatsu","a_tights","a_dragon"].includes(a.id));
+    else if (biome === "desert") pool = ARMOR_BASES.filter(a => ["a_desertrobe","a_holy","a_aegis","a_aegis_h"].includes(a.id));
+    else if (biome === "pollute") pool = ARMOR_BASES.filter(a => ["a_hazmat","a_dragon","a_aegis"].includes(a.id));
+    else if (isWater) pool = ARMOR_BASES.filter(a => ["a_wetsuit","a_holy","a_tights"].includes(a.id));
     base = pick(pool.length && Math.random() < 0.65 ? pool : ARMOR_BASES);
   } else {
-    let pool = WEAPON_BASES;
-    if (biome === "ruin") pool = WEAPON_BASES.filter(w => ["w_fire","w_stealth","w_negi","w_slipper","w_lid","w_crab","w_chicken"].includes(w.id));
-    else if (biome === "desert") pool = WEAPON_BASES.filter(w => ["w_excal","w_calad","w_excal_h","w_gung_h","w_excal_b","w_roto","w_nunu"].includes(w.id));
-    else if (biome === "snow") pool = WEAPON_BASES.filter(w => ["w_mura","w_mayor","w_holy","w_dog","w_twins","w_longdog"].includes(w.id));
-    base = pick(pool.length && Math.random() < 0.65 ? pool : WEAPON_BASES);
+    const allowedW = isWater ? WEAPON_BASES : WEAPON_BASES.filter(w => !w.seaOnly);
+    let pool = allowedW;
+    if (biome === "sea") pool = WEAPON_BASES.filter(w => w.seaOnly || ["w_mop","w_umbrella","w_crab"].includes(w.id));
+    else if (biome === "ruin") pool = allowedW.filter(w => ["w_fire","w_stealth","w_pan","w_kettle","w_negi","w_slipper","w_lid","w_crab","w_chicken","w_broom","w_umbrella","w_ladle","w_rollingpin","w_mop"].includes(w.id));
+    else if (biome === "desert") pool = allowedW.filter(w => ["w_excal","w_calad","w_excal_h","w_gung_h","w_excal_b","w_roto","w_nunu"].includes(w.id));
+    else if (biome === "snow") pool = allowedW.filter(w => ["w_mura","w_mayor","w_holy","w_dog","w_twins","w_longdog","w_kettle"].includes(w.id));
+    base = pick(pool.length && Math.random() < 0.70 ? pool : allowedW);
   }
   const r = Math.random();
   const opCount = r < 0.25 ? 0 : r < 0.72 ? 1 : 2;
   const prefixes = [];
   const suffixes = [];
-  const normalSufs = SUFFIXES.filter(s => !s.comboFinisher);
-  const comboSufs = SUFFIXES.filter(s => s.comboFinisher);
+  const allowedPres = isWater ? PREFIXES : PREFIXES.filter(p => !p.seaOnly);
+  const seaPres = PREFIXES.filter(p => p.seaOnly);
+  const allowedSufs = isWater ? SUFFIXES : SUFFIXES.filter(s => !s.seaOnly);
+  const normalSufs = allowedSufs.filter(s => !s.comboFinisher);
+  const comboSufs = allowedSufs.filter(s => s.comboFinisher);
+  const seaSufs = SUFFIXES.filter(s => s.seaOnly);
   for (let i = 0; i < opCount; i++) {
     if (Math.random() < 0.58) {
-      prefixes.push(pick(PREFIXES).id);
+      const p = (biome === "sea" && Math.random() < 0.45 && seaPres.length) ? pick(seaPres) : pick(allowedPres);
+      prefixes.push(p.id);
     } else {
-      const s = (Math.random() < 0.30 && comboSufs.length) ? pick(comboSufs) : pick(normalSufs);
+      let s;
+      if (biome === "sea" && Math.random() < 0.35 && seaSufs.length) s = pick(seaSufs);
+      else s = (Math.random() < 0.35 && comboSufs.length) ? pick(comboSufs) : pick(normalSufs);
       suffixes.push(s.id);
     }
   }
@@ -1838,11 +2249,8 @@ function grantLoot(biome, isTreasure) {
   registerDexEquip(state, eq);
   const ev = evalEquip(eq);
   playSFX("drop");
-  addLog(`✨ ${isTreasure ? "お宝発見！" : "拾い物！"}『${ev.name}』(${ev.width.toFixed(1)}幅) を手に入れた！`, "good");
-  if ((biome === "pollute" || isTreasure) && Math.random() < 0.14) {
-    state.whetstones++;
-    addLog("🪨 超レア『真っ白な砥石』も一緒に入っていた！！", "chain");
-  }
+  const label = biome === "sea" && isTreasure ? "沈没船のお宝発見！" : isTreasure ? "お宝発見！" : "拾い物！";
+  addLog(`✨ ${label}『${ev.name}』(${ev.width.toFixed(1)}幅) を手に入れた！`, "good");
 }
 
 /* =========================================================
@@ -1853,8 +2261,17 @@ function pickEnemyIntent(tendency) {
   return pick(["red", "blue", "green"]);
 }
 
+function pickNotIntent(intent) {
+  return pick(["red", "blue", "green"].filter(c => c !== intent));
+}
+
 function startRandomBattle(biome) {
   const pool = {
+    sea: [
+      { name:"大暴れクラーケン", tendency:"blue", hint:"触手で受け流しつつ構えている（青が多め？）", strong:true },
+      { name:"荒波のサメ", tendency:"red", hint:"勢いよく噛みついてきそうだ（赤が多め？）" },
+      { name:"深海ダイバー漂流者", tendency:"green", hint:"水中で素早く翻弄してくる（緑が多め？）", strong:true }
+    ],
     grass: [
       { name:"野生の荒ぶるウサギ", tendency:"green", hint:"素早く跳ね回る気配（緑が多め？）" },
       { name:"迷子の漂流者", tendency:"blue", hint:"慎重に距離を測っている（青が多め？）", strong:true },
@@ -1886,13 +2303,15 @@ function startRandomBattle(biome) {
       { name:"17文字の亡霊", tendency:"green", hint:"捉えどころのない素早い動き（緑が多め？）", strong:true }
     ]
   };
-  const BIOME_DIFF = { grass:1.15, shallow:1.2, flower:1.15, forest:1.38, ruin:1.52, desert:1.78, snow:1.95, pollute:2.3 };
+  const BIOME_DIFF = { sea:2.05, grass:1.15, shallow:1.25, flower:1.2, forest:1.48, ruin:1.72, desert:2.10, snow:2.35, pollute:2.75 };
   const def = pick(pool[biome] || pool.grass);
   const diff = BIOME_DIFF[biome] || 1.2;
-  const scale = diff * (1 + (state.day - 1) * 0.14 + (state.player.lv - 1) * 0.10);
+  const lvFactor = state.player.lv >= 4 ? (state.player.lv - 1) * 0.17 : (state.player.lv - 1) * 0.11;
+  const dayFactor = (state.day - 1) * 0.16;
+  const scale = diff * (1 + dayFactor + lvFactor);
   const enemyEq = generateRandomEquip(biome);
   const eEv = evalEquip(enemyEq);
-  const hpVal = Math.round(randInt(44, 62) * scale);
+  const hpVal = Math.round(randInt(48, 68) * scale);
   const enemy = {
     name: def.name,
     tendency: def.tendency,
@@ -1901,23 +2320,64 @@ function startRandomBattle(biome) {
     weaponName: enemyEq.kind === "weapon" ? eEv.name : "",
     hp: hpVal,
     maxHp: hpVal,
-    atk: Math.round(randInt(12, 17) * scale),
-    def: Math.round(randInt(3, 7) * scale),
-    exp: Math.round(randInt(14, 22) * scale),
+    atk: Math.round(randInt(13, 19) * scale),
+    def: Math.round(randInt(4, 8) * scale),
+    exp: Math.round(randInt(15, 24) * scale),
     biome
   };
   startBattle(enemy, null);
 }
 
+/* エンドコンテンツ：無限『試練のヌシ』生成＆挑戦 */
+function buildTrialBoss(rank) {
+  const presets = [
+    { name:"幻のヌシ『17.5文字の深淵龍』", tendency:"red", hint:"規格外の文字幅で叩き潰す気配（赤が多め？）", specialName:"文字数オーバーブレス", enrageMsg:"『17.5文字の深淵龍』が限界を突破し、空間ごと歪み始めた！（ATK大幅上昇！）" },
+    { name:"幻のヌシ『半角圧縮キメラ』", tendency:"green", hint:"目にも留まらぬ半角連撃の気配（緑が多め？）", specialName:"無限バイト圧縮ラッシュ", enrageMsg:"『半角圧縮キメラ』の輪郭が高速で明滅し、凄まじい覇気を放った！（ATK大幅上昇！）" },
+    { name:"幻のヌシ『伝説のパチモン王』", tendency:"blue", hint:"怪しい偽装の構えで反撃を狙う（青が多め？）", specialName:"真・□トのどんでん返し", enrageMsg:"『伝説のパチモン王』が本物の王冠を取り出し、本気モードに突入した！（ATK大幅上昇！）" }
+  ];
+  const p = presets[(rank - 1) % presets.length];
+  const r = rank - 1;
+  const hp = Math.round(1700 + r * 780 + Math.pow(r, 1.55) * 180);
+  const atk = Math.round(104 + r * 22);
+  const def = Math.round(48 + r * 10);
+  return {
+    name: `${p.name} [Rank.${rank}]`,
+    tendency: p.tendency,
+    hint: p.hint,
+    specialName: p.specialName,
+    enrageMsg: p.enrageMsg,
+    hp, maxHp: hp, atk, def,
+    exp: Math.round(520 + r * 160),
+    biome: "pollute",
+    isTrial: true,
+    trialRank: rank,
+    bossKey: "trial_" + rank
+  };
+}
+
+function confirmChallengeTrialBoss() {
+  if (battle) { showToast("すでに戦闘中です！"); return; }
+  const rank = state.trialRank || 1;
+  const tb = buildTrialBoss(rank);
+  openConfirmModal(
+    `🌌 試練のヌシへ挑む (Rank.${rank})`,
+    `${tb.name}\n推定HP: ${tb.hp} ／ ATK: ${tb.atk} ／ DEF: ${tb.def}\n\n17文字のJUST FIT装備とコンボを駆使して挑むクリア後チャレンジ！\n勝利すると必ず「2OP装備 or レアアクセ」＋大量の砥粉を獲得します。挑みますか？`,
+    () => { startBattle(tb, tb.bossKey); updateAllUI(); }
+  );
+}
+
 function startBattle(enemyObj, bossKey) {
+  const firstIntent = pickEnemyIntent(enemyObj.tendency);
   battle = {
     ...enemyObj,
     maxHp: enemyObj.maxHp || enemyObj.hp,
     bossKey,
     turn: 0,
     enraged: false,
-    intent: pickEnemyIntent(enemyObj.tendency),
-    wet: false, bleed: false, burn: false, freeze: false, poison: false, chillBreak: false, haste: 0,
+    intent: firstIntent,
+    notIntent: pickNotIntent(firstIntent),
+    wet: false, bleed: false, burn: false, freeze: false, poison: false,
+    chillBreak: false, enemyMissBonus: 0, enemyAtkDebuff: 1.0, haste: 0,
     logs: []
   };
   const rPres = state.equip.right ? state.equip.right.prefixes : [];
@@ -1940,10 +2400,13 @@ function renderBattle() {
   }
   document.getElementById("btEnemyName").textContent = battle.name + (battle.enraged ? " 🔥本気" : "");
   document.getElementById("btEnemyWeapon").textContent = battle.weaponName ? `装備:『${battle.weaponName}』` : "";
-  const intentMap = { red:"🔴 赤(力任せ)", blue:"🔵 青(身構え)", green:"🟢 緑(素早い)" };
+  const intentMap = { red:"🔴赤", blue:"🔵青", green:"🟢緑" };
+  const safeMap = { red:"🟢緑", green:"🔵青", blue:"🔴赤" };
   if (hasAb("ab_mindeye")) {
-    document.getElementById("btEnemyIntent").textContent = "👁️心眼：" + intentMap[battle.intent];
-    document.getElementById("btEnemyHint").textContent = "心眼により敵の次の行動を完全に見抜いている！";
+    const ni = battle.notIntent || pickNotIntent(battle.intent);
+    battle.notIntent = ni;
+    document.getElementById("btEnemyIntent").textContent = `👁️心眼：${intentMap[ni]} ではない！`;
+    document.getElementById("btEnemyHint").textContent = `心眼：${safeMap[ni]}なら負けなし確定！ ／ 癖：${battle.hint || "動きが読めない…"}`;
   } else {
     document.getElementById("btEnemyIntent").textContent = "次の気配：？？？";
     document.getElementById("btEnemyHint").textContent = "癖の気配：" + (battle.hint || "動きが読めない…");
@@ -1972,15 +2435,113 @@ function showChainPop(n) {
   el._t = setTimeout(() => el.classList.remove("show"), 900);
 }
 
+/* 戦闘勝利の共通処理（通常攻撃・反撃OPどちらで倒しても統一） */
+function finishBattleVictory() {
+  if (!battle) return;
+  playSFX("drop");
+  let dropBonusMult = 1.0;
+  ["right", "left", "armor"].forEach(k => {
+    const eq = state.equip[k];
+    if (!eq) return;
+    const b = getBaseObj(eq);
+    if (b && b.dropBonus) dropBonusMult += b.dropBonus;
+    eq.prefixes.forEach(id => { const p = getPreObj(id); if (p && p.dropBonus) dropBonusMult += p.dropBonus; });
+    eq.suffixes.forEach(id => { const s = getSufObj(id); if (s && s.dropBonus) dropBonusMult += s.dropBonus; });
+  });
+  const powderGain = Math.round((battle.isTrial ? randInt(100, 140) : battle.bossKey ? randInt(60, 90) : randInt(5, 11)) * dropBonusMult);
+  state.powder += powderGain;
+  state.records.totalWins = (state.records.totalWins || 0) + 1;
+  addLog(`🏆 ${battle.name}を撃破！ EXP+${battle.exp} / 砥粉+${powderGain}`, "good");
+  if (battle.isTrial) {
+    state.records.trialWins = (state.records.trialWins || 0) + 1;
+    state.trialRank = Math.max(state.trialRank || 1, (battle.trialRank || 1) + 1);
+    addLog(`🌌 試練のヌシ [Rank.${battle.trialRank}] を制覇!! 次回 Rank.${state.trialRank} 解放！`, "chain");
+    recordEvent(`試練のヌシ『${battle.name}』を撃破した！`);
+    if (Math.random() < 0.50) {
+      state.whetstones++;
+      addLog("🪨 試練報酬：超レア『真っ白な砥石』を獲得！", "chain");
+    }
+    if (Math.random() < 0.30) {
+      const normalAccs = ACCESSORIES.filter(a => !a.ultraRare);
+      const unowned = normalAccs.filter(a => !state.dex["acc_" + a.id]);
+      const acc = pick(unowned.length ? unowned : normalAccs);
+      const accEq = createEquip("acc", acc.id);
+      state.bagEquip.unshift(accEq);
+      registerDexEquip(state, accEq);
+      addLog(`💍 試練の秘宝！アクセサリ『${acc.name}』を手に入れた！！`, "chain");
+    } else {
+      const isArm = Math.random() < 0.25;
+      const base = isArm ? pick(ARMOR_BASES) : pick(WEAPON_BASES);
+      const comboSufs = SUFFIXES.filter(s => s.comboFinisher);
+      const eq = createEquip(isArm ? "armor" : "weapon", base.id, [pick(PREFIXES).id], [pick(Math.random() < 0.5 ? comboSufs : SUFFIXES).id]);
+      state.bagEquip.unshift(eq);
+      registerDexEquip(state, eq);
+      const ev = evalEquip(eq);
+      addLog(`✨ 試練の戦利品！2OP装備『${ev.name}』(${ev.width.toFixed(1)}幅) を手に入れた！`, "chain");
+    }
+    playSFX("lvlup");
+  } else if (battle.bossKey) {
+    state.map.bosses[battle.bossKey].defeated = true;
+    state.bossesDefeated++;
+    state.whetstones++;
+    addLog(`👑 強大なヌシを撃破！(${state.bossesDefeated}/3) 砥粉+${powderGain}＆『真っ白な砥石』を獲得！`, "chain");
+    recordEvent(`強大なヌシ『${battle.name}』を撃破した！`);
+    if (Math.random() < 0.40) {
+      const rotoEq = createEquip("weapon", "w_roto", [pick(PREFIXES).id], []);
+      state.bagEquip.unshift(rotoEq);
+      registerDexEquip(state, rotoEq);
+      addLog(`✨ ヌシの秘宝！『${evalEquip(rotoEq).name}』を手に入れた！！`, "chain");
+    } else {
+      grantLoot(battle.biome || "desert", true);
+    }
+    giveRandomFood(battle.biome || "grass", "🍖 ヌシ撃破のお祝いに");
+    if (state.bossesDefeated >= 3 && !state.clearedModes.bosses) {
+      state.clearedModes.bosses = true;
+      openConfirmModal("👑 島のヌシをすべて撃破！", `3体のヌシを制覇したあなたと${state.buddy.name}の前に、島から帰還する光の道が開かれた！\n（このまま島に居残って『🌌 試練のヌシ』へ挑み続けることもできます！）`, () => {});
+      playSFX("lvlup");
+    }
+  } else {
+    const dropChance = battle.strong ? 0.30 : 0.14;
+    if (Math.random() < dropChance) grantLoot(battle.biome || "grass", !!battle.strong);
+    if (Math.random() < 0.35) giveRandomFood(battle.biome || "grass", "🍎 戦利品として");
+  }
+  if (state.player.petalBoost > 0) state.player.petalBoost--;
+  const expGain = battle.exp;
+  battle = null;
+  gainExp(expGain);
+  advanceStep(1);
+  renderBattle(); updateAllUI(); saveGame();
+}
+
 function battleTurn(cmd) {
   if (!battle) return;
   battle.turn = (battle.turn || 0) + 1;
+  battle.chillBreak = false;
+  battle.enemyMissBonus = 0;
+  battle.enemyAtkDebuff = 1.0;
+  battle.lastWin = false;
+  battle.lastLose = false;
+
   const pSt = getPlayerStats();
   const rEv = state.equip.right ? evalEquip(state.equip.right) : null;
   const lEv = state.equip.left ? evalEquip(state.equip.left) : null;
   const aEv = state.equip.armor ? evalEquip(state.equip.armor) : null;
   const escApt = ((rEv ? rEv.esc : 1) + (aEv ? aEv.esc : 1)) / 2;
   const colorLabel = { red:"🔴赤（強撃）", blue:"🔵青（技巧）", green:"🟢緑（連撃）", esc:"💨逃走" };
+
+  const allParts = [
+    ...(state.equip.right ? [...state.equip.right.prefixes, ...state.equip.right.suffixes] : []),
+    ...(state.equip.left ? [...state.equip.left.prefixes, ...state.equip.left.suffixes] : [])
+  ];
+  let ratioMult = 1.0;
+  if (hasAcc("acc_ratio") && rEv && lEv) {
+    const sumW = rEv.width + lEv.width;
+    if (sumW >= 30.0 && sumW <= 34.0) ratioMult = 2.0;
+  }
+  const kiwamiMult = (allParts.includes("s_kiwami") ? 1.25 : 1.0)
+    * (allParts.includes("s_omega") ? 1.20 : 1.0)
+    * (allParts.includes("p_magic") ? 1.20 : 1.0);
+  const chainMult = ratioMult * kiwamiMult;
 
   addBattleLog(`━━ TURN ${battle.turn} ━━`, "bt-turn-hdr");
 
@@ -2001,165 +2562,252 @@ function battleTurn(cmd) {
     const lose = (cmd === "green" && battle.intent === "red") || (cmd === "red" && battle.intent === "blue") || (cmd === "blue" && battle.intent === "green");
     battle.lastWin = win;
     battle.lastLose = lose;
-    const colorMult = win ? 1.45 : lose ? 0.75 : 1.0;
+    const colorMult = win ? 1.45 : 1.0;
     const apt = rEv ? rEv[cmd] : 1.0;
 
     addBattleLog(`${state.player.name}：${colorLabel[cmd]} vs ${battle.name}：${colorLabel[battle.intent]}`, "bt-match-line");
-    if (win) addBattleLog("▶ 相性有利!! 与ダメ 1.45倍 ／ 被ダメ 0.75倍", "log-good");
-    else if (lose) addBattleLog("▶ 相性不利… 与ダメ 0.75倍 ／ 被ダメ 1.35倍", "log-warn");
-    else addBattleLog("▶ あいこ（互角）", "");
+    if (win) addBattleLog("▶ 相性有利!! 与ダメ 1.45倍 ＆ 敵の反撃を完全封殺！", "log-good");
+    else if (lose) addBattleLog("▶ 相性不利… 攻撃を弾かれた！（バディ防御軽減＆反撃OPのみ発動）", "log-warn");
+    else addBattleLog("▶ あいこ（互角・正面から殴り合い！）", "");
 
-    const missRate = rEv ? rEv.missRate : 0;
-    if (missRate > 0 && Math.random() < missRate) {
-      playSFX("hit");
-      if (rEv.dupLevel >= 3) {
-        const selfDmg = Math.max(5, Math.round(pSt.maxHp * 0.08));
-        state.player.hp = Math.max(1, state.player.hp - selfDmg);
-        const msg = `👅 『${rEv.name}』を叫ぼうとして舌を噛んだ！痛恨の${selfDmg}ダメージ＆空振り！`;
-        addBattleLog(msg, "log-warn"); addLog(msg, "warn");
+    if (!lose) {
+      const missRate = rEv ? rEv.missRate : 0;
+      if (missRate > 0 && Math.random() < missRate) {
+        playSFX("hit");
+        if (rEv.dupLevel >= 3) {
+          const selfDmg = Math.max(5, Math.round(pSt.maxHp * 0.08));
+          state.player.hp = Math.max(1, state.player.hp - selfDmg);
+          const msg = `👅 『${rEv.name}』を叫ぼうとして舌を噛んだ！痛恨の${selfDmg}ダメージ＆空振り！`;
+          addBattleLog(msg, "log-warn"); addLog(msg, "warn");
+        } else {
+          const msg = `💦 『${rEv.name}』……名前を噛んで空振りした！`;
+          addBattleLog(msg, "log-warn"); addLog(msg, "warn");
+        }
       } else {
-        const msg = `💦 『${rEv.name}』……名前を噛んで空振りした！`;
-        addBattleLog(msg, "log-warn"); addLog(msg, "warn");
-      }
-    } else {
-      let chain = 0;
-      let totalDmg = 0;
-      const allParts = [
-        ...(state.equip.right ? [...state.equip.right.prefixes, ...state.equip.right.suffixes] : []),
-        ...(state.equip.left ? [...state.equip.left.prefixes, ...state.equip.left.suffixes] : [])
-      ];
-      const baseR = state.equip.right ? getBaseObj(state.equip.right) : null;
-      let byteMult = 1.0;
-      if (hasAcc("acc_byte")) {
-        const hc = (rEv ? rEv.halfChars : 0) + (lEv ? lEv.halfChars : 0) + (aEv ? aEv.halfChars : 0);
-        byteMult += hc * 0.04;
-      }
-      let ratioMult = 1.0;
-      if (hasAcc("acc_ratio") && rEv && lEv) {
-        const sumW = rEv.width + lEv.width;
-        if (sumW >= 30.0 && sumW <= 34.0) ratioMult = 2.0;
-      }
+        let chain = 0;
+        let totalDmg = 0;
+        const baseR = state.equip.right ? getBaseObj(state.equip.right) : null;
+        const baseL = state.equip.left ? getBaseObj(state.equip.left) : null;
+        const baseA = state.equip.armor ? getBaseObj(state.equip.armor) : null;
+        const isHolyBuild = allParts.includes("p_holy") || (baseR && baseR.holy) || (baseL && baseL.holy) || (baseA && baseA.holy);
 
-      const kiwamiMult = allParts.includes("s_kiwami") ? 1.25 : 1.0;
-      const chainMult = ratioMult * kiwamiMult;
-      battle.chillBreak = false;
-
-      const hits = (baseR && baseR.doubleHit) ? 2 : 1;
-      for (let h = 0; h < hits; h++) {
-        const isCrit = Math.random() * 100 < pSt.crit;
-        let dmg = Math.max(3, Math.round((pSt.atk * apt * colorMult * byteMult - battle.def * 0.5) * (isCrit ? 1.65 : 1.0)));
-        if (hasAb("ab_back") && state.player.hp <= pSt.maxHp * 0.35) dmg = Math.round(dmg * 1.6);
-        if (allParts.includes("p_end") && battle.hp <= battle.maxHp * 0.35) dmg = Math.round(dmg * 1.8);
-        if (battle.bossKey && allParts.includes("p_dragon")) dmg = Math.round(dmg * 1.5);
-        battle.hp = Math.max(0, battle.hp - dmg);
-        totalDmg += dmg;
-        addBattleLog(`⚔️ 『${rEv ? rEv.name : "素手"}』の一撃！ ${dmg}ダメージ${isCrit ? " 💥会心!!" : ""}`, isCrit ? "log-chain" : "");
-
-        if (battle.bleed && allParts.includes("p_blood")) {
-          const drain = Math.max(2, Math.round(dmg * 0.15));
-          state.player.hp = Math.min(pSt.maxHp, state.player.hp + drain);
-          addBattleLog(`🩸 紅に染まる吸収！ HP+${drain}`, "log-good");
+        let byteMult = 1.0;
+        if (hasAcc("acc_byte")) {
+          const hc = (rEv ? rEv.halfChars : 0) + (lEv ? lEv.halfChars : 0) + (aEv ? aEv.halfChars : 0);
+          byteMult += hc * 0.04;
         }
 
-        // ① 長文接尾辞コンボ起爆（すでに付与されている状態異常を消費して大技発動！）
-        if (chain < 8 && allParts.includes("s_sneeze") && battle.wet) {
-          battle.wet = false;
-          let snTot = 0;
-          for (let k = 0; k < 3 && chain < 8; k++) {
-            chain++;
-            const sDmg = Math.round(pSt.atk * 0.68 * chainMult);
-            battle.hp = Math.max(0, battle.hp - sDmg); totalDmg += sDmg; snTot += sDmg;
+        const hits = ((baseR && baseR.doubleHit) ? 2 : 1) + (allParts.includes("p_gale") && Math.random() < 0.40 ? 1 : 0);
+        for (let h = 0; h < hits; h++) {
+          const isCrit = Math.random() * 100 < pSt.crit;
+          let critMult = 1.65;
+          if (baseR && baseR.critDmg) critMult += baseR.critDmg;
+          if (allParts.includes("p_deadly")) critMult += 0.4;
+          const enemyDefEff = (baseR && baseR.pierce) ? 0 : battle.def * 0.5;
+          let dmg = Math.max(3, Math.round((pSt.atk * apt * colorMult * byteMult - enemyDefEff) * (isCrit ? critMult : 1.0)));
+
+          // 王道の与ダメ補正
+          if (hasAb("ab_back") && state.player.hp <= pSt.maxHp * 0.35) dmg = Math.round(dmg * 1.6);
+          if (allParts.includes("p_end") && battle.hp <= battle.maxHp * 0.35) dmg = Math.round(dmg * 1.8);
+          if (battle.bossKey && allParts.includes("p_dragon")) dmg = Math.round(dmg * 1.5);
+          if (battle.bossKey && baseR && baseR.bossBonus) dmg = Math.round(dmg * (1 + baseR.bossBonus));
+          if (battle.turn === 1 && allParts.includes("s_zero")) {
+            dmg = Math.round(dmg * 1.45);
+            if (h === 0) addBattleLog("⚡ 『零式』初動ブースト！1ターン目の威力1.45倍！", "log-chain");
           }
-          const m = `🤧 [${chain}連鎖] 《雷神のくしゃみ》【濡れ消費】3連落雷！計 ${snTot}ダメージ！`;
-          addBattleLog(m, "log-chain"); addLog(m, "chain");
-        }
-        if (chain < 8 && allParts.includes("s_camp") && battle.burn) {
-          battle.burn = false;
-          chain++;
-          const cDmg = Math.round(pSt.atk * 1.85 * chainMult);
-          battle.hp = Math.max(0, battle.hp - cDmg); totalDmg += cDmg;
-          state.player.hp = Math.min(pSt.maxHp, state.player.hp + 12);
-          state.player.mp = Math.min(state.player.baseMaxMp, state.player.mp + 6);
-          const m = `🍖 [${chain}連鎖] 《爆熱キャンプ飯》【火傷消費】爆炎 ${cDmg}ダメ＆こんがりHP+12/MP+6！`;
-          addBattleLog(m, "log-chain"); addLog(m, "chain");
-        }
-        if (chain < 8 && allParts.includes("s_avalanche") && battle.freeze) {
-          battle.freeze = false;
-          battle.chillBreak = true;
-          chain++;
-          const aDmg = Math.round(pSt.atk * 1.90 * chainMult);
-          battle.hp = Math.max(0, battle.hp - aDmg); totalDmg += aDmg;
-          const m = `🏔️ [${chain}連鎖] 《白銀の雪崩落とし》【凍結消費】氷砕き ${aDmg}ダメ＆敵反撃半減！`;
-          addBattleLog(m, "log-chain"); addLog(m, "chain");
-        }
-        if (chain < 8 && allParts.includes("s_harvest") && battle.poison) {
-          battle.poison = false;
-          let pTot = 0;
-          for (let k = 0; k < 2 && chain < 8; k++) {
-            chain++;
-            const pDmg = Math.round(pSt.atk * 0.90 * chainMult);
-            battle.hp = Math.max(0, battle.hp - pDmg); totalDmg += pDmg; pTot += pDmg;
+
+          battle.hp = Math.max(0, battle.hp - dmg);
+          totalDmg += dmg;
+          addBattleLog(`⚔️ 『${rEv ? rEv.name : "素手"}』の${h > 0 ? "連撃" : "一撃"}！ ${dmg}ダメージ${isCrit ? " 💥会心!!" : ""}`, isCrit ? "log-chain" : "");
+
+          // 武器＆OPのヒット時回復・デバフ解除
+          let hitHeal = (baseR && baseR.healOnHit ? baseR.healOnHit : 0) + (allParts.includes("p_holy") ? 5 : 0);
+          if (hitHeal > 0) {
+            state.player.hp = Math.min(pSt.maxHp, state.player.hp + hitHeal);
+            addBattleLog(`✨ 光と活力の回復！ HP+${hitHeal}`, "log-good");
           }
-          state.powder += 3;
-          const m = `🍄 [${chain}連鎖] 《紫煙の大収穫祭》【毒消費】胞子2連 ${pTot}ダメ＆砥粉+3回収！`;
-          addBattleLog(m, "log-chain"); addLog(m, "chain");
-        }
-        if (chain < 8 && allParts.includes("s_encore") && battle.bleed) {
-          battle.bleed = false;
-          let eTot = 0;
-          for (let k = 0; k < 2 && chain < 8; k++) {
-            chain++;
-            const eDmg2 = Math.round(pSt.atk * 0.85 * chainMult);
-            battle.hp = Math.max(0, battle.hp - eDmg2); totalDmg += eDmg2; eTot += eDmg2;
+          if (battle.bleed && allParts.includes("p_blood")) {
+            const drain = Math.max(2, Math.round(dmg * 0.15));
+            state.player.hp = Math.min(pSt.maxHp, state.player.hp + drain);
+            addBattleLog(`🩸 紅に染まる吸収！ HP+${drain}`, "log-good");
           }
-          const healAmt = Math.max(4, Math.round(eTot * 0.35));
-          state.player.hp = Math.min(pSt.maxHp, state.player.hp + healAmt);
-          const m = `🌹 [${chain}連鎖] 《真紅のアンコール》【出血消費】2連斬撃 ${eTot}ダメ＆HP+${healAmt}吸収！`;
-          addBattleLog(m, "log-chain"); addLog(m, "chain");
+          if (baseR && baseR.curePoison && state.player.ailments.poison && Math.random() < 0.25) {
+            state.player.ailments.poison = false;
+            addBattleLog("🌿 『特売のネギ』の香りで自分の【毒】が抜けた！", "log-good");
+          }
+          if (h === 0 && baseR && baseR.confuse && Math.random() < 0.30) {
+            battle.enemyAtkDebuff *= 0.78;
+            addBattleLog("😵 『グングニソ』の違和感で敵が混乱！反撃弱体化！", "log-good");
+          }
+
+          // ① 状態異常消費起爆コンボ（すでに付いている状態異常を消費して奥義発動）
+          if (chain < 8 && allParts.includes("s_sneeze") && battle.wet) {
+            battle.wet = false;
+            let snTot = 0;
+            for (let k = 0; k < 3 && chain < 8; k++) {
+              chain++;
+              const sDmg = Math.round(pSt.atk * 0.68 * chainMult);
+              battle.hp = Math.max(0, battle.hp - sDmg); totalDmg += sDmg; snTot += sDmg;
+            }
+            const m = `🤧 [${chain}連鎖] 《雷神のくしゃみ》【濡れ消費】3連落雷！計 ${snTot}ダメージ！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && allParts.includes("s_tsunami") && battle.wet) {
+            battle.wet = false;
+            chain++;
+            const tsDmg = Math.round(pSt.atk * 2.20 * chainMult);
+            battle.hp = Math.max(0, battle.hp - tsDmg); totalDmg += tsDmg;
+            battle.enemyAtkDebuff *= 0.70;
+            const m = `🌊 [${chain}連鎖] 《大津波の激流》【濡れ消費】怒涛の激流 ${tsDmg}ダメ＆敵反撃30%軽減！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && allParts.includes("s_inferno") && battle.burn) {
+            battle.burn = false;
+            chain++;
+            const cDmg = Math.round(pSt.atk * 2.15 * chainMult);
+            battle.hp = Math.max(0, battle.hp - cDmg); totalDmg += cDmg;
+            const m = `🔥 [${chain}連鎖] 《紅蓮の業火》【火傷消費】爆炎の大炸裂 ${cDmg}ダメージ！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && allParts.includes("s_avalanche") && battle.freeze) {
+            battle.freeze = false;
+            battle.chillBreak = true;
+            chain++;
+            const aDmg = Math.round(pSt.atk * 1.90 * chainMult);
+            battle.hp = Math.max(0, battle.hp - aDmg); totalDmg += aDmg;
+            const m = `🏔️ [${chain}連鎖] 《白銀の雪崩落とし》【凍結消費】氷砕き ${aDmg}ダメ＆敵反撃半減！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && allParts.includes("s_miasma") && battle.poison) {
+            battle.poison = false;
+            let pTot = 0;
+            for (let k = 0; k < 2 && chain < 8; k++) {
+              chain++;
+              const pDmg = Math.round(pSt.atk * 0.95 * chainMult);
+              battle.hp = Math.max(0, battle.hp - pDmg); totalDmg += pDmg; pTot += pDmg;
+            }
+            battle.enemyAtkDebuff *= 0.75;
+            const m = `☠️ [${chain}連鎖] 《猛毒の瘴気霧》【毒消費】2連蝕み ${pTot}ダメ＆敵反撃25%弱体化！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && allParts.includes("s_encore") && battle.bleed) {
+            battle.bleed = false;
+            let eTot = 0;
+            for (let k = 0; k < 2 && chain < 8; k++) {
+              chain++;
+              const eDmg2 = Math.round(pSt.atk * 0.88 * chainMult);
+              battle.hp = Math.max(0, battle.hp - eDmg2); totalDmg += eDmg2; eTot += eDmg2;
+            }
+            const healAmt = Math.max(4, Math.round(eTot * 0.35));
+            state.player.hp = Math.min(pSt.maxHp, state.player.hp + healAmt);
+            const m = `🌹 [${chain}連鎖] 《真紅の円舞曲》【出血消費】2連斬撃 ${eTot}ダメ＆HP+${healAmt}吸収！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+
+          // ② 王道フィニッシャーコンボ
+          if (chain < 8 && allParts.includes("s_meteor") && (isCrit || allParts.includes("p_star") || allParts.includes("p_deadly"))) {
+            let mTot = 0;
+            for (let k = 0; k < 2 && chain < 8; k++) {
+              chain++;
+              const mDmg = Math.round(pSt.atk * 0.95 * chainMult);
+              battle.hp = Math.max(0, battle.hp - mDmg); totalDmg += mDmg; mTot += mDmg;
+            }
+            const m = `🌠 [${chain}連鎖] 《星屑のメテオ》流星2連撃！計 ${mTot}ダメージ！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && h === 0 && allParts.includes("s_counter") && (cmd === "blue" || allParts.includes("p_iron"))) {
+            chain++;
+            const cDmg = Math.round((pSt.def * 2.3 + pSt.atk * 0.5) * chainMult);
+            battle.hp = Math.max(0, battle.hp - cDmg); totalDmg += cDmg;
+            const m = `🛡️ [${chain}連鎖] 《鉄壁のカウンター》DEF衝撃波反撃！ ${cDmg}ダメージ！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && h === 0 && allParts.includes("s_breeze") && (cmd === "green" || allParts.includes("p_wind") || allParts.includes("p_gale"))) {
+            let wTot = 0;
+            for (let k = 0; k < 2 && chain < 8; k++) {
+              chain++;
+              const wDmg = Math.round(pSt.atk * 0.68 * chainMult);
+              battle.hp = Math.max(0, battle.hp - wDmg); totalDmg += wDmg; wTot += wDmg;
+            }
+            battle.enemyMissBonus += 0.25;
+            const m = `🍃 [${chain}連鎖] 《蒼穹の疾風迅雷》2連風斬り ${wTot}ダメ＆回避率UP！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && h === 0 && allParts.includes("s_judgment") && isHolyBuild) {
+            chain++;
+            const jDmg = Math.round(pSt.atk * 1.85 * chainMult);
+            battle.hp = Math.max(0, battle.hp - jDmg); totalDmg += jDmg;
+            state.player.hp = Math.min(pSt.maxHp, state.player.hp + 15);
+            const m = `🌟 [${chain}連鎖] 《聖光の裁き》天よりの光柱 ${jDmg}ダメ＆HP+15回復！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+
+          // ③ 状態異常の付与（次のヒットや次ターンの起爆起点になる）
+          if (allParts.includes("p_wet") || allParts.includes("p_ocean") || (baseR && baseR.wet)) battle.wet = true;
+          if (allParts.includes("p_blood") || allParts.includes("p_abyss") || (baseR && baseR.bleed)) battle.bleed = true;
+          if (allParts.includes("p_fire") || (baseR && baseR.burn)) battle.burn = true;
+          if (allParts.includes("p_ice") || (baseR && baseR.freeze)) battle.freeze = true;
+          if (allParts.includes("p_poison") || allParts.includes("p_abyss")) battle.poison = true;
+
+          // ④ その他の追撃・連鎖
+          if (chain < 8 && allParts.includes("p_thunder") && Math.random() < 0.38) {
+            chain++;
+            const zDmg = Math.round(pSt.atk * (battle.wet ? 2.5 : 1.1) * chainMult);
+            battle.hp = Math.max(0, battle.hp - zDmg); totalDmg += zDmg;
+            const m = `⚡ [${chain}連鎖] 落雷！${battle.wet ? "【濡れ特効2.5倍！】" : ""} ${zDmg}ダメージ！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && baseR && baseR.shockwave && Math.random() < 0.35) {
+            chain++;
+            const swDmg = Math.round(pSt.atk * 0.85 * chainMult);
+            battle.hp = Math.max(0, battle.hp - swDmg); totalDmg += swDmg;
+            addBattleLog(`🌀 [${chain}連鎖] カラドボルグの衝撃波追撃！ ${swDmg}ダメージ！`, "log-chain");
+          }
+          if (chain < 8 && allParts.includes("p_wind") && Math.random() < 0.30) {
+            chain++;
+            const wdDmg = Math.round(pSt.atk * 0.65 * chainMult);
+            battle.hp = Math.max(0, battle.hp - wdDmg); totalDmg += wdDmg;
+            addBattleLog(`💨 [${chain}連鎖] 『疾風の』かまいたち追撃！ ${wdDmg}ダメージ！`, "log-chain");
+          }
+          if (chain < 8 && allParts.includes("p_star") && isCrit) {
+            chain++;
+            const stDmg = Math.round(pSt.atk * 0.85 * chainMult);
+            battle.hp = Math.max(0, battle.hp - stDmg); totalDmg += stDmg;
+            addBattleLog(`✨ [${chain}連鎖] 『星屑の』きらめき追撃！ ${stDmg}ダメージ！`, "log-chain");
+          }
+          if (chain < 8 && allParts.includes("p_drop") && Math.random() < 0.35) {
+            chain++;
+            const dDmg = Math.round(pSt.atk * 0.9 * chainMult);
+            battle.hp = Math.max(0, battle.hp - dDmg); totalDmg += dDmg;
+            const m = `📦 [${chain}連鎖] 謎の落下追撃！ ${dDmg}ダメージ！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && allParts.includes("p_bear") && isCrit) {
+            chain++; battle.haste++;
+            state.player.hp = Math.min(pSt.maxHp, state.player.hp + 8);
+            const m = `🐻 [${chain}連鎖] くまさん模様が輝いた！HP+8＆加速！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
         }
 
-        // ② 状態異常の付与（次のヒットや次ターンの起爆起点になる）
-        if (allParts.includes("p_wet")) battle.wet = true;
-        if (allParts.includes("p_blood") || (baseR && baseR.bleed)) battle.bleed = true;
-        if (allParts.includes("p_fire")) battle.burn = true;
-        if (allParts.includes("p_ice")) battle.freeze = true;
-        if (allParts.includes("p_poison")) battle.poison = true;
+        if (chain > 0) {
+          playSFX("chain");
+          showChainPop(chain);
+          if (chain > state.records.maxChain) state.records.maxChain = chain;
+        } else playSFX("hit");
+        if (totalDmg > state.records.maxDmg) state.records.maxDmg = totalDmg;
+        addLog(`⚔️ [${colorLabel[cmd]} vs ${colorLabel[battle.intent]}] 計 ${totalDmg} ダメージ！${win ? "（有利・反撃封殺！）" : ""}`, win ? "good" : "");
 
-        // ③ その他の追撃・連鎖
-        if (chain < 8 && allParts.includes("p_thunder") && Math.random() < 0.38) {
-          chain++;
-          const zDmg = Math.round(pSt.atk * (battle.wet ? 2.5 : 1.1) * chainMult);
-          battle.hp = Math.max(0, battle.hp - zDmg); totalDmg += zDmg;
-          const m = `⚡ [${chain}連鎖] 落雷！${battle.wet ? "【濡れ特効2.5倍！】" : ""} ${zDmg}ダメージ！`;
-          addBattleLog(m, "log-chain"); addLog(m, "chain");
-        }
-        if (chain < 8 && allParts.includes("p_drop") && Math.random() < 0.35) {
-          chain++;
-          const dDmg = Math.round(pSt.atk * 0.9 * chainMult);
-          battle.hp = Math.max(0, battle.hp - dDmg); totalDmg += dDmg;
-          const m = `📦 [${chain}連鎖] 謎の落下追撃！ ${dDmg}ダメージ！`;
-          addBattleLog(m, "log-chain"); addLog(m, "chain");
-        }
-        if (chain < 8 && allParts.includes("p_bear") && isCrit) {
-          chain++; battle.haste++;
-          state.player.hp = Math.min(pSt.maxHp, state.player.hp + 8);
-          const m = `🐻 [${chain}連鎖] くまさん模様が輝いた！HP+8＆加速！`;
-          addBattleLog(m, "log-chain"); addLog(m, "chain");
-        }
-      }
-
-      if (chain > 0) { playSFX("chain"); showChainPop(chain); } else playSFX("hit");
-      addLog(`⚔️ [${colorLabel[cmd]} vs ${colorLabel[battle.intent]}] 計 ${totalDmg} ダメージ！${win ? "（有利！）" : lose ? "（不利）" : ""}`, win ? "good" : "");
-
-      if (!state.buddy.downed && battle.hp > 0) {
-        const bEv = state.equip.buddy ? evalEquip(state.equip.buddy) : null;
-        const bDmg = Math.max(4, Math.round(((bEv ? bEv.atk : 8) + 6) * (hasAb("ab_share") ? 1.45 : 1.0)));
-        battle.hp = Math.max(0, battle.hp - bDmg);
-        const bm = `🤝 ${state.buddy.name}の援護『${bEv ? bEv.name : "素手"}』！ ${bDmg}ダメージ！`;
-        addBattleLog(bm, "log-buddy"); addLog(bm, "buddy");
-        if (hasAcc("acc_ring") && rEv && Math.random() < 0.35) {
-          const rm = `💍 ${state.buddy.name}「その『${rEv.name}』、すごく似合ってるよ……（遠い目）」`;
-          addBattleLog(rm, "log-buddy"); addLog(rm, "buddy");
+        if (!state.buddy.downed && battle.hp > 0) {
+          const bEv = state.equip.buddy ? evalEquip(state.equip.buddy) : null;
+          const bDmg = Math.max(4, Math.round(((bEv ? bEv.atk : 8) + 6) * (hasAb("ab_share") ? 1.45 : 1.0)));
+          battle.hp = Math.max(0, battle.hp - bDmg);
+          const bm = `🤝 ${state.buddy.name}の援護『${bEv ? bEv.name : "素手"}』！ ${bDmg}ダメージ！`;
+          addBattleLog(bm, "log-buddy"); addLog(bm, "buddy");
+          if (hasAcc("acc_ring") && rEv && Math.random() < 0.35) {
+            const rm = `💍 ${state.buddy.name}「その『${rEv.name}』、すごく似合ってるよ……（遠い目）」`;
+            addBattleLog(rm, "log-buddy"); addLog(rm, "buddy");
+          }
         }
       }
     }
@@ -2175,75 +2823,96 @@ function battleTurn(cmd) {
   }
 
   if (battle && battle.hp <= 0) {
-    playSFX("drop");
-    const powderGain = battle.bossKey ? randInt(60, 90) : randInt(5, 11);
-    state.powder += powderGain;
-    addLog(`🏆 ${battle.name}を撃破！ EXP+${battle.exp} / 砥粉+${powderGain}`, "good");
-    if (battle.bossKey) {
-      state.map.bosses[battle.bossKey].defeated = true;
-      state.bossesDefeated++;
-      state.whetstones++;
-      addLog(`👑 強大なヌシを撃破！(${state.bossesDefeated}/3) 砥粉+${powderGain}＆『真っ白な砥石』を獲得！`, "chain");
-      recordEvent(`強大なヌシ『${battle.name}』を撃破した！`);
-      if (Math.random() < 0.40) {
-        const rotoEq = createEquip("weapon", "w_roto", [pick(PREFIXES).id], []);
-        state.bagEquip.unshift(rotoEq);
-        registerDexEquip(state, rotoEq);
-        addLog(`✨ ヌシの秘宝！『${evalEquip(rotoEq).name}』を手に入れた！！`, "chain");
-      } else {
-        grantLoot(battle.biome || "desert", true);
-      }
-      if (state.bossesDefeated >= 3) {
-        openConfirmModal("👑 島のヌシをすべて撃破！", `3体のヌシを制覇したあなたと${state.buddy.name}の前に、島から帰還する光の道が開かれた！\n（このまま島に居残って遊び続けることもできます）`, () => {});
-        playSFX("lvlup");
-      }
-    } else {
-      const dropChance = battle.strong ? 0.30 : 0.14;
-      if (Math.random() < dropChance) grantLoot(battle.biome || "grass", !!battle.strong);
-    }
-    if (state.player.petalBoost > 0) state.player.petalBoost--;
-    gainExp(battle.exp);
-    battle = null;
-    advanceStep(1);
-    renderBattle(); updateAllUI(); saveGame(); return;
+    finishBattleVictory();
+    return;
   }
 
   if (battle) {
-    if (hasAb("ab_dodge") && Math.random() < 0.25) {
-      const dm = `💨 『見切り』で${battle.name}の攻撃を華麗に回避！`;
-      addBattleLog(dm, "log-good"); addLog(dm, "good");
+    if (battle.lastWin) {
+      addBattleLog(`🛡️ 相性勝ちの勢いで${battle.name}の反撃を完全に封じた！`, "log-good");
     } else {
-      const loudMult = (rEv && rEv.dupLevel >= 2) ? 1.3 : 1.0;
-      const phaseMult = battle.lastLose ? 1.35 : battle.lastWin ? 0.75 : 1.0;
-      const useSpecial = battle.bossKey && battle.enraged && Math.random() < 0.42;
-      const spMult = useSpecial ? 1.35 : 1.0;
-      const chillMult = battle.chillBreak ? 0.50 : (battle.freeze ? 0.85 : 1.0);
-      const eDmg = Math.max(2, Math.round(((battle.atk * loudMult * phaseMult * spMult) - pSt.def * 0.45) * chillMult));
-      state.player.hp = Math.max(0, state.player.hp - eDmg);
-      const em = useSpecial
-        ? `🔥 ${battle.name}の必殺『${battle.specialName || "大技"}』!! ${eDmg}ダメージを受けた！`
-        : `💥 ${battle.name}の反撃！ ${eDmg}ダメージを受けた！${battle.lastLose ? "（相性不利で痛い！）" : ""}`;
-      addBattleLog(em, "log-warn"); addLog(em, "warn");
-      if (state.player.hp <= 0) {
-        if (hasAb("ab_guts") && !battle.gutsUsed) {
-          battle.gutsUsed = true;
-          state.player.hp = 1;
-          addBattleLog("🔥 『ラストスタンド』でHP1で踏みとどまった！", "log-chain");
-          addLog("🔥 『ラストスタンド』でHP1で踏みとどまった！", "chain");
-        } else if (!state.buddy.downed && state.player.petals >= 2) {
-          state.player.petals -= 2;
-          state.player.hp = Math.round(pSt.maxHp * 0.5);
-          addBattleLog(`💋 倒れたあなたを${state.buddy.name}が花びら2枚でキス蘇生してくれた！`, "log-buddy");
-          addLog(`💋 倒れたあなたを${state.buddy.name}が花びら2枚でキス蘇生してくれた！`, "buddy");
+      const dodgeChance = (hasAb("ab_dodge") ? 0.25 : 0) + (battle.enemyMissBonus || 0);
+      if (dodgeChance > 0 && Math.random() < Math.min(0.85, dodgeChance)) {
+        const dm = `💨 ${battle.name}の攻撃を華麗にかわした！`;
+        addBattleLog(dm, "log-good"); addLog(dm, "good");
+      } else {
+        const loudMult = (rEv && rEv.dupLevel >= 2) ? 1.3 : 1.0;
+        const phaseMult = battle.lastLose ? 1.15 : 1.0;
+        const useSpecial = battle.bossKey && battle.enraged && Math.random() < 0.42;
+        const spMult = useSpecial ? 1.35 : 1.0;
+        const chillMult = (battle.chillBreak ? 0.50 : (battle.freeze ? 0.85 : 1.0)) * (battle.enemyAtkDebuff || 1.0);
+        let rawDmg = Math.max(2, Math.round(((battle.atk * loudMult * phaseMult * spMult) - pSt.def * 0.45) * chillMult));
+
+        // じゃんけん負け時：バディの攻撃力分だけ被ダメ軽減！
+        let buddyGuard = 0;
+        if (battle.lastLose && !state.buddy.downed) {
+          const bEv = state.equip.buddy ? evalEquip(state.equip.buddy) : null;
+          buddyGuard = Math.max(4, Math.round(((bEv ? bEv.atk : 8) + 6) * (hasAb("ab_share") ? 1.45 : 1.0)));
+          const bm = `🛡️ ${state.buddy.name}が『${bEv ? bEv.name : "素手"}』で割り込みガード！(被ダメ -${buddyGuard})`;
+          addBattleLog(bm, "log-buddy");
+        }
+
+        const eDmg = battle.lastLose ? Math.max(0, rawDmg - buddyGuard) : rawDmg;
+        state.player.hp = Math.max(0, state.player.hp - eDmg);
+        if (eDmg === 0) {
+          playSFX("tap");
+          const gm = `✨ ${state.buddy.name}が${battle.name}の攻撃を完全に受け止めた！(0ダメージ！)`;
+          addBattleLog(gm, "log-good"); addLog(gm, "buddy");
         } else {
-          state.player.hp = Math.round(pSt.maxHp * 0.4);
-          state.x = 17;
-          state.y = 12;
-          battle = null;
-          addLog("🚑 意識が遠のいたが、気づいたらスタート地点の休憩ポイントへ運ばれていた…", "warn");
+          playSFX("hit");
+          const em = useSpecial
+            ? `🔥 ${battle.name}の必殺『${battle.specialName || "大技"}』!! ${eDmg}ダメージを受けた！`
+            : `💥 ${battle.name}の反撃！ ${eDmg}ダメージを受けた！${battle.lastLose && buddyGuard > 0 ? `（バディが${buddyGuard}軽減！）` : ""}`;
+          addBattleLog(em, "log-warn"); addLog(em, "warn");
+        }
+
+        // 反撃系OPの発動（こたつ布団は被弾時、鉄壁のカウンターは負け時にも反撃発動！）
+        if (battle.hp > 0 && state.player.hp > 0) {
+          if (state.equip.armor && getBaseObj(state.equip.armor)?.burnCounter) {
+            battle.burn = true;
+            addBattleLog("🔥 『実家のこたつ布団』がホカホカ反撃！敵に【火傷】を付与した！", "log-good");
+          }
+          if (battle.lastLose && allParts.includes("s_counter")) {
+            const cDmg = Math.round((pSt.def * 2.3 + pSt.atk * 0.5) * chainMult);
+            battle.hp = Math.max(0, battle.hp - cDmg);
+            if (cDmg > state.records.maxDmg) state.records.maxDmg = cDmg;
+            playSFX("chain");
+            const cm = `🛡️ 《鉄壁のカウンター》不利な一撃を受け流して反撃！ ${cDmg}ダメージ！`;
+            addBattleLog(cm, "log-chain"); addLog(cm, "chain");
+          }
+        }
+
+        if (state.player.hp <= 0) {
+          if (hasAb("ab_guts") && !battle.gutsUsed) {
+            battle.gutsUsed = true;
+            state.player.hp = 1;
+            addBattleLog("🔥 『ラストスタンド』でHP1で踏みとどまった！", "log-chain");
+            addLog("🔥 『ラストスタンド』でHP1で踏みとどまった！", "chain");
+          } else if (!state.buddy.downed && state.player.petals >= 2) {
+            state.player.petals -= 2;
+            state.player.hp = Math.round(pSt.maxHp * 0.5);
+            addBattleLog(`💋 倒れたあなたを${state.buddy.name}が花びら2枚でキス蘇生してくれた！`, "log-buddy");
+            addLog(`💋 倒れたあなたを${state.buddy.name}が花びら2枚でキス蘇生してくれた！`, "buddy");
+          } else if (!state.buddy.downed && state.player.petals === 1) {
+            state.player.petals = 0;
+            state.player.hp = Math.max(1, Math.round(pSt.maxHp * 0.25));
+            addBattleLog(`🌸 最後の花びら1枚が砕け散り、辛うじて踏みとどまった！(残り花びら: 0)`, "log-warn");
+            addLog(`🌸 最後の花びらが散って踏みとどまった！次はもう耐えられない…`, "warn");
+          } else {
+            const defeatedBy = battle.name;
+            triggerGameOver(`『${defeatedBy}』との戦いで力尽きてしまった……\n花びらはもう1枚も残っていない。`);
+            return;
+          }
         }
       }
     }
+
+    // 反撃系OPで敵を倒した場合の勝利判定
+    if (battle && battle.hp <= 0) {
+      finishBattleVictory();
+      return;
+    }
+
     if (battle && battle.hp > 0) {
       if (battle.poison) {
         const psn = Math.min(45, Math.max(4, Math.round(battle.maxHp * 0.04)));
@@ -2256,13 +2925,24 @@ function battleTurn(cmd) {
         addBattleLog(`🔥 敵は【火傷】で ${brn}ダメージを受けた`, "log-good");
       }
     }
-    if (hasAb("ab_regen") && battle) {
-      state.player.hp = Math.min(pSt.maxHp, state.player.hp + 8);
-      addBattleLog("💚 『再生者』でHP+8回復", "log-good");
+    if (battle) {
+      let regenAmt = hasAb("ab_regen") ? 8 : 0;
+      ["right", "left", "armor"].forEach(k => {
+        const eq = state.equip[k];
+        if (!eq) return;
+        const b = getBaseObj(eq);
+        if (b && b.regen) regenAmt += b.regen;
+        eq.prefixes.forEach(id => { const p = getPreObj(id); if (p && p.regen) regenAmt += p.regen; });
+      });
+      if (regenAmt > 0) {
+        state.player.hp = Math.min(pSt.maxHp, state.player.hp + regenAmt);
+        addBattleLog(`💚 自然回復でHP+${regenAmt}`, "log-good");
+      }
     }
     if (battle) {
       addBattleLog(`📊 残りHP：あなた ${state.player.hp}/${pSt.maxHp} ／ 敵 ${battle.hp}/${battle.maxHp}`, "");
       battle.intent = pickEnemyIntent(battle.tendency);
+      battle.notIntent = pickNotIntent(battle.intent);
     }
   }
 
@@ -2288,6 +2968,28 @@ function pickLevelUp(type) {
   closeModal("modalLevelUp");
   addLog(`🎉 LV.${state.player.lv} 成長完了！`, "chain");
   updateAllUI(); saveGame();
+}
+
+function triggerGameOver(reasonText) {
+  state.gameOver = true;
+  state.player.hp = 0;
+  battle = null;
+  playSFX("hit");
+  addLog("🥀 花びらが尽き、島での冒険は幕を閉じた……（GAME OVER）", "warn");
+  renderBattle();
+  updateAllUI();
+  saveGame();
+  showGameOverModal(reasonText);
+}
+
+function showGameOverModal(reasonText) {
+  document.getElementById("gameOverMsg").textContent =
+    reasonText || "花びらが0の状態で力尽きてしまい、冒険はここで終わった……";
+  const rec = state.records || {};
+  document.getElementById("gameOverStats").innerHTML =
+    `到達：<b>${state.day}日目</b> ／ LV.<b>${state.player.lv}</b> ／ 花：<b>${state.flowers.length}/7</b> ／ ヌシ撃破：<b>${state.bossesDefeated}/3</b><br>` +
+    `最高連鎖：<b>${rec.maxChain || 0} CHAIN</b> ／ 1T最高ダメ：<b>${rec.maxDmg || 0}</b>`;
+  openModal("modalGameOver");
 }
 
 /* =========================================================
@@ -2475,7 +3177,7 @@ function renderForge() {
     const locBadge = loc !== "bag" ? `<span class="badge badge-eq">${SLOT_LABELS[loc]}</span>` : "";
     div.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-        <span class="c-${ev.rarity}" style="font-weight:700; font-size:12px;">${ev.name}</span>
+        <span class="c-${ev.rarity}" style="font-weight:700; font-size:12px;">${renderCatBadge(eq)}${ev.name}</span>
         <span style="font-size:10.5px; color:var(--text-muted);">${ev.width.toFixed(1)}幅 / OP:${opCnt}</span>
       </div>
       <div style="margin:3px 0;">${locBadge}</div>
@@ -2527,6 +3229,7 @@ function executeForge() {
       addLog(`💨 合成失敗…ベース『${ev.name}』は無傷、飛び散った砥粉+3回収。`, "warn");
     } else if (ng.length > 0) {
       playSFX(ev.justFit ? "justfit" : "chain");
+      if (ev.justFit) state.records.justFitMade = true;
       const okN = ok.map(x => `『${x.obj.name}』`).join("・");
       const ngN = ng.map(x => `『${x.obj.name}』`).join("・");
       banner.className = "forge-result-banner partial";
@@ -2536,6 +3239,7 @@ function executeForge() {
       recordEvent(`ハプニング合成で『${ev.name}』が誕生した！`);
     } else {
       playSFX(ev.justFit ? "justfit" : "drop");
+      if (ev.justFit) state.records.justFitMade = true;
       banner.className = "forge-result-banner";
       banner.innerHTML = `<strong>🔥 大成功！『${ev.name}』(${ev.width.toFixed(1)}幅)${ev.justFit ? "【JUST FIT!!】" : ""}</strong>`;
       addLog(`🔥 合成成功！『${ev.name}』(${ev.width.toFixed(1)}幅) が完成！`, ev.justFit ? "chain" : "good");
@@ -2571,7 +3275,7 @@ function openEquipDetail(uid) {
   const eq = found.eq;
   const ev = evalEquip(eq);
   const base = getBaseObj(eq);
-  document.getElementById("eqDetTitle").innerHTML = `<span class="c-${ev.rarity}">${ev.name}</span>`;
+  document.getElementById("eqDetTitle").innerHTML = `${renderCatBadge(eq)}<span class="c-${ev.rarity}">${ev.name}</span>`;
 
   let body = `<div style="color:var(--text-muted); font-style:italic; margin-bottom:6px;">${base.flavor}</div>`;
   if (eq.kind === "acc") {
@@ -2681,22 +3385,43 @@ function salvageDupCommons() {
 
 function openItemDetail(iid) {
   const it = ITEMS_DB[iid];
-  if (!it || !state.bagItems[iid]) return;
-  document.getElementById("itemDetTitle").textContent = `${it.name} (所持: ${state.bagItems[iid]})`;
+  const cnt = state.bagItems[iid] || 0;
+  if (!it || cnt <= 0) return;
+  document.getElementById("itemDetTitle").textContent = `${it.name} (所持: ${cnt})`;
   document.getElementById("itemDetBody").innerHTML = `
     <div style="color:#93c5fd; margin-bottom:4px;">効果：${it.desc}</div>
     <div style="color:var(--text-muted); font-style:italic;">${it.flavor}</div>`;
   let act = `<button class="btn-green" onclick="useItem('${iid}','self')">自分に使う</button>`;
   act += `<button class="btn-primary" onclick="useItem('${iid}','buddy')">${state.buddy.name}にあげる</button>`;
   if (it.kind === "food") act += `<button class="btn-gold" onclick="useItem('${iid}','share')">🤝 分け合う(半分こ)</button>`;
-  act += `<button class="btn-sm btn-danger" onclick="useItem('${iid}','drop')">捨てる</button>`;
+  act += `<button class="btn-sm btn-danger" onclick="useItem('${iid}','drop')">1個捨てる</button>`;
+  if (cnt >= 2) act += `<button class="btn-sm btn-danger" onclick="useItem('${iid}','dropAll')">🗑️ 全部捨てる(${cnt}個)</button>`;
   document.getElementById("itemDetActions").innerHTML = act;
   openModal("modalItemDetail");
+}
+
+function applyFoodExtraEffects(it, isHalf = false) {
+  if (it.ap) {
+    const apGain = isHalf ? Math.ceil(it.ap / 2) : it.ap;
+    state.player.ap = Math.min(state.player.maxAp, state.player.ap + apGain);
+  }
+  if (it.cool && state.player.temp > 0) state.player.temp = Math.max(0, state.player.temp - (isHalf ? 1 : 2));
+  if (it.warm && state.player.temp < 0) state.player.temp = Math.min(0, state.player.temp + (isHalf ? 1 : 2));
 }
 
 function useItem(iid, mode) {
   const it = ITEMS_DB[iid];
   if (!it || !state.bagItems[iid]) return;
+  if (mode === "dropAll") {
+    const cnt = state.bagItems[iid];
+    delete state.bagItems[iid];
+    playSFX("tap");
+    showToast(`🗑️ ${it.name}を ${cnt}個まとめて捨てた`);
+    addLog(`🗑️ 『${it.name}』を ${cnt}個まとめて手放した。`, "");
+    closeModal("modalItemDetail");
+    updateAllUI(); saveGame();
+    return;
+  }
   state.bagItems[iid]--;
   if (state.bagItems[iid] <= 0) delete state.bagItems[iid];
   const st = getPlayerStats();
@@ -2710,6 +3435,7 @@ function useItem(iid, mode) {
     state.buddy.mp = Math.min(state.buddy.maxMp, state.buddy.mp + mpHalf);
     state.player.hp = Math.min(st.maxHp, state.player.hp + hpHalf);
     state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + hpHalf);
+    applyFoodExtraEffects(it, true);
     addLog(`🤝 ${state.buddy.name}と『${it.name}』を半分こして食べた！(互いMP+${mpHalf}/HP+${hpHalf})`, "buddy");
     recordEvent(`${state.buddy.name}と『${it.name}』を半分こして食べた。`);
     if (it.risky) {
@@ -2726,6 +3452,7 @@ function useItem(iid, mode) {
     if (isP) {
       if (it.mp) state.player.mp = Math.min(state.player.baseMaxMp, state.player.mp + it.mp);
       if (it.hp) state.player.hp = Math.min(st.maxHp, state.player.hp + it.hp);
+      applyFoodExtraEffects(it, false);
       if (it.cure === "poison" || it.cure === "all") state.player.ailments.poison = false;
       if (it.cure === "mental" || it.cure === "all") { state.player.ailments.charm = false; state.player.ailments.stun = false; }
       if (it.risky && Math.random() < 0.6) {
@@ -2787,8 +3514,10 @@ function applyCampfireBonus(choice, fromModal = false) {
     state.player.hp = st.maxHp; state.buddy.hp = state.buddy.maxHp; state.player.temp = 0;
     addLog("🔥 焚き火ボーナス[A]：絆が深まりHP＆体温が全快した！", "good");
   } else if (choice === "B") {
-    state.bagItems.fish = (state.bagItems.fish || 0) + 1;
-    addLog("🔥 焚き火ボーナス[B]：謎の差し入れ『焼き魚』をゲット！", "good");
+    const gift = pick(["fish", "sweetpotato", "onigiri", "can"]);
+    state.bagItems[gift] = (state.bagItems[gift] || 0) + 1;
+    state.dex["item_" + gift] = true;
+    addLog(`🔥 焚き火ボーナス[B]：謎の差し入れ『${ITEMS_DB[gift].name}』をゲット！`, "good");
   } else if (choice === "C") {
     state.powder += 15;
     addLog("🔥 焚き火ボーナス[C]：ツッコミが冴えて砥粉+15！", "chain");
@@ -2801,7 +3530,9 @@ function applyCampfireBonus(choice, fromModal = false) {
 
 function winByBouquet() {
   playSFX("lvlup");
-  openConfirmModal("💐 七色のブーケで脱出！", `7色の花を束ねた瞬間、まばゆい光があなたと${state.buddy.name}を包み込んだ！\n無事に元の世界へ帰還成功！（クリアおめでとうございます！）`, () => {});
+  state.clearedModes.bouquet = true;
+  openConfirmModal("💐 七色のブーケで脱出！", `7色の花を束ねた瞬間、まばゆい光があなたと${state.buddy.name}を包み込んだ！\n無事に元の世界へ帰還成功！（クリアおめでとうございます！）\n\n※このまま島に留まって『🌌 試練のヌシ』や実績コンプを目指すこともできます！`, () => {});
+  updateAllUI(); saveGame();
 }
 
 function openFullMapModal() {
@@ -2964,6 +3695,7 @@ function resetGame(keepProfile) {
   state = createInitialState(keepProfile);
   battle = null; forgeBaseId = null; forgeMatId = null;
   closeModal("modalReset");
+  closeModal("modalGameOver");
   if (!keepProfile) openSetupModal();
   addLog("🏝️ 新しい7日間の無人島生活が始まった！", "good");
   updateAllUI(); saveGame();
@@ -2978,12 +3710,13 @@ function openSetupModal() {
   const s1 = document.getElementById("selAb1");
   const s2 = document.getElementById("selAb2");
   const s3 = document.getElementById("selAb3");
-  s1.innerHTML = ABILITIES.map(a => `<option value="${a.id}">${a.slot1 ? "★" : ""}${a.name}</option>`).join("");
+  const fmtOpt = a => `<option value="${a.id}">${a.rec ? "🌟おすすめ：" : ""}${a.slot1 ? "★" : ""}${a.name}</option>`;
+  s1.innerHTML = ABILITIES.map(fmtOpt).join("");
   const normalAbs = ABILITIES.filter(a => !a.slot1);
-  s2.innerHTML = normalAbs.map(a => `<option value="${a.id}">${a.name}</option>`).join("");
-  s3.innerHTML = normalAbs.map(a => `<option value="${a.id}">${a.name}</option>`).join("");
+  s2.innerHTML = normalAbs.map(fmtOpt).join("");
+  s3.innerHTML = normalAbs.map(fmtOpt).join("");
   s1.value = state.player.abilities[0] || "ab_all";
-  s2.value = state.player.abilities[1] || "ab_daily";
+  s2.value = state.player.abilities[1] || "ab_mindeye";
   s3.value = state.player.abilities[2] || "ab_bed";
   updateSetupAbDesc();
   openModal("modalSetup");
@@ -2993,7 +3726,9 @@ function updateSetupAbDesc() {
   const ids = [document.getElementById("selAb1").value, document.getElementById("selAb2").value, document.getElementById("selAb3").value];
   document.getElementById("setupAbDesc").innerHTML = ids.map((id, i) => {
     const a = ABILITIES.find(x => x.id === id);
-    return a ? `<b>[${i+1}] ${a.name}</b>：${a.desc}` : "";
+    if (!a) return "";
+    const recBadge = a.rec ? `<span class="badge badge-justfit" style="margin-right:3px;">🌟おすすめ</span>` : "";
+    return `<b>[${i+1}] ${recBadge}${a.name}</b>：${a.desc}`;
   }).join("<br>");
 }
 
@@ -3037,8 +3772,8 @@ function renderMap() {
       const k = `${x},${y}`;
       const isPlayer = dx === 0 && dy === 0;
       const isAdj = Math.abs(dx) + Math.abs(dy) === 1;
-      cell.className = `tile ${bio.cls}` + (isPlayer ? " player-tile" : "") + (isAdj ? " adj" : "");
-
+      const exploredCls = isTileExplored(x, y) ? " explored" : "";
+      cell.className = `tile ${bio.cls}` + exploredCls + (isPlayer ? " player-tile" : "") + (isAdj ? " adj" : "");
       if (isPlayer) {
         if (state.showMapAvatar) cell.innerHTML = `<img src="${state.player.avatar}" class="tile-avatar">`;
         else cell.textContent = "🧑";
@@ -3065,6 +3800,12 @@ function renderMap() {
   const visitedCnt = Object.keys(state.map.visited).length;
   document.getElementById("uiExplorePct").textContent = `踏破 ${Math.min(100, Math.round((visitedCnt / 520) * 100))}%`;
   document.getElementById("restBanner").style.display = state.map.tiles[state.y][state.x] === "rest" ? "flex" : "none";
+  const btnExp = document.getElementById("btnExplore");
+  if (btnExp) {
+    const cd = getTileExploreCooldown(state.x, state.y);
+    btnExp.textContent = cd > 0 ? `🔍 探索済(あと${cd})` : "🔍 周辺探索";
+    btnExp.style.opacity = cd > 0 ? "0.62" : "1";
+  }
 }
 
 function renderLogs() {
@@ -3099,7 +3840,7 @@ function renderEquipSlots() {
       if (eq.kind === "acc") {
         div.innerHTML = `
           <div class="slot-top"><span>${d.label}</span><span class="badge">固有</span></div>
-          <div class="slot-name c-${ev.rarity}">${ev.name}</div>
+          <div class="slot-name c-${ev.rarity}">${renderCatBadge(eq)}${ev.name}</div>
           <div class="slot-acc-desc">✨ ${base.desc}</div>`;
       } else {
         let badges = "";
@@ -3108,7 +3849,7 @@ function renderEquipSlots() {
         if (ev.dupLevel > 0) badges += `<span class="badge badge-warn">${ev.dupName}</span>`;
         div.innerHTML = `
           <div class="slot-top"><span>${d.label}</span><span>${ev.width.toFixed(1)}/${ev.limit.toFixed(1)} ${badges}</span></div>
-          <div class="slot-name c-${ev.rarity}">${ev.name}</div>
+          <div class="slot-name c-${ev.rarity}">${renderCatBadge(eq)}${ev.name}</div>
           <div class="slot-stat-line">ATK: <b>${ev.atk}</b> ／ DEF: <b>${ev.def}</b> ／ HP: <b>${ev.hp}</b> ／ SPD: <b>${ev.spd}</b> ／ 会心: <b>${ev.crit}%</b></div>
           <div class="slot-apt-line">3色適性：🔴${Math.round(ev.red*100)}% ／ 🔵${Math.round(ev.blue*100)}% ／ 🟢${Math.round(ev.green*100)}% ／ 💨逃走${Math.round(ev.esc*100)}%</div>`;
       }
@@ -3154,7 +3895,7 @@ function renderWarehouse() {
     div.onclick = () => openEquipDetail(eq.uid);
 
     if (eq.kind === "acc") {
-      div.innerHTML = `<div style="display:flex; justify-content:space-between;"><strong class="c-${ev.rarity}">${ev.name}</strong><span class="badge">アクセ</span></div>
+      div.innerHTML = `<div style="display:flex; justify-content:space-between;"><strong class="c-${ev.rarity}">${renderCatBadge(eq)}${ev.name}</strong><span class="badge">アクセ</span></div>
         <div class="slot-acc-desc">✨ ${base.desc}</div>`;
     } else {
       const cmp = eq.kind === "armor" ? aEv : rEv;
@@ -3165,7 +3906,7 @@ function renderWarehouse() {
       const opCnt = eq.prefixes.length + eq.suffixes.length;
       div.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:4px;">
-          <strong class="c-${ev.rarity}" style="font-size:12px;">${eq.locked ? "🔒" : ""}${ev.name}</strong>
+          <strong class="c-${ev.rarity}" style="font-size:12px;">${eq.locked ? "🔒" : ""}${renderCatBadge(eq)}${ev.name}</strong>
           <span style="font-size:10.5px; color:var(--text-muted); white-space:nowrap;">${ev.width.toFixed(1)}幅 / OP:${opCnt}</span>
         </div>
         <div class="slot-stat-line">ATK <b>${ev.atk}</b>${diffSpan(dAtk)} DEF <b>${ev.def}</b>${diffSpan(dDef)} HP <b>${ev.hp}</b>${diffSpan(dHp)} SPD <b>${ev.spd}</b>${diffSpan(dSpd)}</div>
@@ -3173,6 +3914,22 @@ function renderWarehouse() {
     }
     eqWrap.appendChild(div);
   });
+}
+
+function getAchievementsList(dexCount) {
+  const visitedPct = Math.min(100, Math.round((Object.keys(state.map.visited).length / 520) * 100));
+  return [
+    { id:"bouquet", icon:"💐", name:"七色の花束", desc:"七色の花を7種すべて集める", ok: state.flowers.length >= 7 || state.clearedModes.bouquet },
+    { id:"boss3", icon:"👑", name:"島の覇者", desc:"島のヌシ3体をすべて撃破", ok: state.bossesDefeated >= 3 || state.clearedModes.bosses },
+    { id:"survive7", icon:"🏝️", name:"7日間サバイバー", desc:"7日目の夜を越えて生き残る", ok: state.day > 7 || state.clearedModes.survive },
+    { id:"justfit", icon:"✨", name:"17文字の職人", desc:"合成で【JUST FIT!!】装備を完成させる", ok: !!state.records.justFitMade },
+    { id:"chain5", icon:"⚡", name:"連鎖マスター", desc:"1ターンに5連鎖以上を叩き出す", ok: (state.records.maxChain || 0) >= 5 },
+    { id:"dmg500", icon:"💥", name:"一撃ロマン砲", desc:"1ターン合計500ダメージ以上を達成", ok: (state.records.maxDmg || 0) >= 500 },
+    { id:"map80", icon:"🗺️", name:"島の開拓者", desc:"全体マップの踏破率80%以上", ok: visitedPct >= 80 },
+    { id:"dex45", icon:"📚", name:"漂流物コレクター", desc:"図鑑を45種以上発見する", ok: dexCount >= 45 },
+    { id:"trial1", icon:"🌌", name:"深淵への挑戦者", desc:"クリア後『試練のヌシ』Rank.1を撃破", ok: (state.records.trialWins || 0) >= 1 },
+    { id:"trial3", icon:"🌠", name:"17文字の伝説", desc:"『試練のヌシ』Rank.3以上を撃破", ok: (state.trialRank || 1) >= 4 }
+  ];
 }
 
 function renderDiaryAndDex() {
@@ -3183,17 +3940,38 @@ function renderDiaryAndDex() {
   const list = document.getElementById("uiDexList");
   list.innerHTML = "";
   const entries = [];
-  WEAPON_BASES.forEach(w => { if (state.dex["weapon_" + w.id]) entries.push({ name: w.name, r: w.rarity, desc: w.desc, flavor: w.flavor }); });
-  ARMOR_BASES.forEach(a => { if (state.dex["armor_" + a.id]) entries.push({ name: a.name, r: a.rarity, desc: a.desc, flavor: a.flavor }); });
+  WEAPON_BASES.forEach(w => { if (state.dex["weapon_" + w.id]) entries.push({ name: w.name, cat: w.cat, r: w.rarity, desc: w.desc, flavor: w.flavor }); });
+  ARMOR_BASES.forEach(a => { if (state.dex["armor_" + a.id]) entries.push({ name: a.name, cat: a.cat, r: a.rarity, desc: a.desc, flavor: a.flavor }); });
   PREFIXES.forEach(p => { if (state.dex["pre_" + p.id]) entries.push({ name: "[接頭]" + p.name, r: p.rarity, desc: p.desc, flavor: p.flavor }); });
   SUFFIXES.forEach(s => { if (state.dex["suf_" + s.id]) entries.push({ name: "[接尾]" + s.name, r: s.rarity, desc: s.desc, flavor: s.flavor }); });
-  ACCESSORIES.forEach(a => { if (state.dex["acc_" + a.id]) entries.push({ name: "[アクセ]" + a.name, r: a.rarity, desc: a.desc, flavor: a.flavor }); });
+  ACCESSORIES.forEach(a => { if (state.dex["acc_" + a.id]) entries.push({ name: "[アクセ]" + a.name, cat: "acc", r: a.rarity, desc: a.desc, flavor: a.flavor }); });
+  Object.values(ITEMS_DB).forEach(it => {
+    if (state.dex["item_" + it.id]) {
+      const tag = it.kind === "med" ? "[薬]" : "[食料]";
+      const r = it.kind === "med" ? "rare" : it.risky ? "epic" : "uncommon";
+      entries.push({ name: tag + it.name, r, desc: it.desc, flavor: it.flavor });
+    }
+  });
+
+  // やりこみ実績＆戦績の描画
+  const achs = getAchievementsList(entries.length);
+  const doneCnt = achs.filter(a => a.ok).length;
+  document.getElementById("uiAchCount").textContent = `${doneCnt}/${achs.length} 達成`;
+  const rec = state.records || {};
+  document.getElementById("uiRecordSummary").textContent =
+    `最高連鎖: ${rec.maxChain || 0} CHAIN ／ 1T最高ダメ: ${rec.maxDmg || 0} ／ 総勝利: ${rec.totalWins || 0}回 ／ 試練到達: Rank.${state.trialRank || 1}`;
+  document.getElementById("uiAchList").innerHTML = achs.map(a => `
+    <div class="ach-card ${a.ok ? "unlocked" : ""}">
+      <div style="font-weight:800; color:${a.ok ? "#fde047" : "#94a3b8"};">${a.ok ? "✅" : "🔒"} ${a.icon} ${a.name}</div>
+      <div style="color:#cbd5e1; font-size:10.5px; margin-top:2px;">${a.desc}</div>
+    </div>`).join("");
 
   document.getElementById("uiDexCount").textContent = `${entries.length}種 発見`;
   entries.forEach(e => {
     const div = document.createElement("div");
     div.className = "inv-card";
-    div.innerHTML = `<strong class="c-${e.r}">${e.name}</strong><div style="font-size:10.8px;color:#cbd5e1;">${e.desc}</div><div style="font-size:10.2px;color:var(--text-muted);font-style:italic;">${e.flavor}</div>`;
+    const catHtml = e.cat ? renderCatBadge(e.cat) : "";
+    div.innerHTML = `${catHtml}<strong class="c-${e.r}">${e.name}</strong><div style="font-size:10.8px;color:#cbd5e1;">${e.desc}</div><div style="font-size:10.2px;color:var(--text-muted);font-style:italic;">${e.flavor}</div>`;
     list.appendChild(div);
   });
 }
@@ -3211,7 +3989,12 @@ function updateAllUI() {
   document.getElementById("uiBosses").textContent = `👑 ヌシ: ${state.bossesDefeated}/3`;
   document.getElementById("uiPowder").textContent = `✨ 砥粉: ${state.powder}`;
   document.getElementById("uiWhetstone").textContent = `🪨 砥石: ${state.whetstones}`;
-  document.getElementById("btnBouquet").style.display = state.flowers.length >= 7 ? "inline-block" : "none";
+  const btnBouq = document.getElementById("btnBouquet");
+  btnBouq.style.display = state.flowers.length >= 7 ? "inline-block" : "none";
+  btnBouq.textContent = state.clearedModes.bouquet ? "💐 ブーケ脱出(達成済)" : "💐 七色のブーケで脱出！";
+  const btnTrial = document.getElementById("btnTrialBoss");
+  btnTrial.style.display = isAnyCleared() ? "inline-block" : "none";
+  btnTrial.textContent = `🌌 試練のヌシ (Rank.${state.trialRank || 1})`;
 
   const pSt = getPlayerStats();
   state.player.hp = Math.min(pSt.maxHp, state.player.hp);
@@ -3221,6 +4004,38 @@ function updateAllUI() {
   document.getElementById("uiBuddyName").textContent = state.buddy.name;
   document.getElementById("uiPlayerLv").textContent = `LV.${state.player.lv}`;
   document.getElementById("uiPetals").textContent = state.player.petals;
+
+  // 現在有効なアビリティを常時バッジ表示（固有アビリティ＋異能アクセ付与分）
+  const abWrap = document.getElementById("uiPlayerAbilities");
+  if (abWrap) {
+    const badges = [];
+    const seenAb = new Set();
+    (state.player.abilities || []).forEach(id => {
+      const a = ABILITIES.find(x => x.id === id);
+      if (a && !seenAb.has(id)) {
+        seenAb.add(id);
+        badges.push({ ab: a, fromAcc: false });
+      }
+    });
+    [state.equip.acc1, state.equip.acc2].filter(Boolean).forEach(eq => {
+      const gId = getBaseObj(eq)?.abilityGrant;
+      if (gId && !seenAb.has(gId)) {
+        const a = ABILITIES.find(x => x.id === gId);
+        if (a) { seenAb.add(gId); badges.push({ ab: a, fromAcc: true }); }
+      }
+    });
+    abWrap.innerHTML = badges.map(({ ab, fromAcc }) =>
+      `<span class="ab-badge ${fromAcc ? "from-acc" : ""}" onclick="showAbilityToast('${ab.id}')" title="${ab.desc}">${fromAcc ? "💍" : "✨"}${ab.name}</span>`
+    ).join("");
+  }
+
+  // ヌシ戦中のバディアクションボタン制御
+  const isBossBattle = !!(battle && battle.bossKey);
+  const lockNote = document.getElementById("uiBuddyLockNote");
+  if (lockNote) lockNote.style.display = isBossBattle ? "block" : "none";
+  document.querySelectorAll(".buddy-act-btn").forEach(btn => {
+    btn.disabled = isBossBattle || !!state.gameOver;
+  });
 
   const ails = [];
   if (state.player.ailments.poison) ails.push("☠️毒");
@@ -3250,9 +4065,15 @@ function updateAllUI() {
   renderWarehouse();
 }
 
+function showAbilityToast(abId) {
+  const a = ABILITIES.find(x => x.id === abId);
+  if (a) showToast(`✨ ${a.name}：${a.desc}`);
+}
+
 function saveGame() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
 }
+
 function exportSaveJson() {
   const box = document.getElementById("jsonSaveBox");
   box.value = JSON.stringify(state);
@@ -3265,6 +4086,7 @@ function importSaveJson() {
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.player || !parsed.map) throw new Error("形式が不正です");
     state = parsed;
+    ensureStateDefaults(state);
     saveGame(); updateAllUI(); closeModal("modalSettings");
     showToast("📥 セーブデータを読み込みました！");
   } catch (e) { showToast("読み込み失敗：" + e.message); }
@@ -3289,6 +4111,7 @@ window.onload = function () {
       const parsed = JSON.parse(saved);
       if (parsed && parsed.player && parsed.map && parsed.map.tiles && parsed.map.tiles.length === MAP_H) {
         state = parsed;
+        ensureStateDefaults(state);
       } else {
         state = createInitialState(false);
         openSetupModal();
@@ -3298,6 +4121,7 @@ window.onload = function () {
       openSetupModal();
     }
     updateAllUI();
+    if (state.gameOver) showGameOverModal();
     setInterval(saveGame, 30000);
   } catch (err) {
     document.getElementById("recoveryMsg").textContent = String(err);
