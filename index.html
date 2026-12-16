@@ -1,6 +1,6 @@
 <!-- =========================================================================
   『七花 〜17文字の不思議な無人島〜』開発引き継ぎメモ（HTML内蔵版）
-  Current Version: v0.3l
+  Current Version: v0.3o
   ---------------------------------------------------------------------------
   【1. プロジェクト概要・絶対ルール】
   - ジャンル: バディと2人旅の無人島7日間サバイバル ＆ 17文字不可逆合成RPG
@@ -56,13 +56,20 @@
            『心眼』を「敵が出さない1色を見抜く」仕様へ調整、探索限定の超レア異能アクセ9種追加
   - v0.3l: ヌシ戦中のバディアクション禁止、花びら0死亡でゲームオーバー画面実装、
            有効アビリティの常時バッジ表示（異能アクセ含む）、初期設定のおすすめアビリティマーク追加
+  - v0.3m: 序盤の立ち上がり救済として初期アクセ『おそろいのミサンガ』（右手・左手・防具の合計文字幅9.0以下で
+           バディが庇って被ダメ半減）を追加（発動中/卒業済ステータス表示付き）
+  - v0.3n: 合成メインで遊びやすいよう移動・探索のエンカウント率を引き下げ、アビリティ名を『なかよし』へ変更、
+           条件発動アクセ（ミサンガ・黄金比・バイト圧縮機・完璧主義の定規・単眼鏡）の発動/未発動バッジを追加
+  - v0.3o: 『二刀流の黄金比』を両手合計30.0文字以上で発動へ緩和（拡張の帯と両立）、合成釜にJUST FIT候補の
+           金色ハイライト＆フィルタ／並び替え追加、『隠れる』に3歩エンカウント無効を実装、
+           『パチモン鑑定士の単眼鏡』のドロップ率UP＆砥粉ボーナスを実動作化
 ========================================================================= -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>七花 〜17文字の不思議な無人島〜 v0.3l</title>
+<title>七花 〜17文字の不思議な無人島〜 v0.3o</title>
 <style>
   :root {
     --bg: #0b101d;
@@ -312,6 +319,7 @@
   .badge-forcedfit { background: rgba(148,163,184,0.2); border-color: #94a3b8; color: #cbd5e1; }
   .badge-warn { background: rgba(248,113,113,0.2); border-color: #f87171; color: #fecaca; }
   .badge-eq { background: rgba(96,165,250,0.2); border-color: #60a5fa; color: #bfdbfe; }
+  .badge-off { background: rgba(100,116,139,0.16); border: 1px dashed #64748b; color: #94a3b8; }
   .cat-badge {
     display: inline-block; padding: 1px 5px; border-radius: 5px; font-size: 9.8px; font-weight: 700;
     border: 1px solid #334155; background: #0f172a; color: #cbd5e1; margin-right: 3px; vertical-align: middle;
@@ -360,10 +368,21 @@
   }
   .inv-card:hover { border-color: var(--accent); }
   .inv-card.justfit { border-color: var(--gold); }
-
-  /* やりこみ実績カード */
-  .ach-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; margin-top: 6px;
+  .inv-card.fit-match {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(251,191,36,0.16), rgba(26,36,61,0.95));
+    box-shadow: 0 0 12px rgba(251,191,36,0.28);
+  }
+  .inv-card.fit-over { opacity: 0.68; }
+  .forge-tools-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 6px; margin-top: 10px; padding: 6px 8px;
+    background: #0f1629; border: 1px solid var(--border); border-radius: 9px;
+  }
+  .forge-assist-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: rgba(251,191,36,0.15); border: 1px solid var(--gold); color: #fde68a;
   }
   .ach-card {
     background: #0d1426; border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px;
@@ -554,7 +573,7 @@
     <div class="header-bar">
       <div class="title-group">
         <span class="app-title">🏝️ 七花</span>
-        <span class="ver-badge">v0.3l</span>
+        <span class="ver-badge">v0.3o</span>
         <span id="uiDayTime" class="pill pill-gold">1日目 朝</span>
         <span id="uiStepPill" class="pill pill-step" onclick="openStepModal()" title="タップでターン経過のしくみを見る">
           あと<b id="uiStepsLeft">6</b>行動<span style="font-size:10px;opacity:0.85;">(移動0)</span>
@@ -637,7 +656,7 @@
           <button class="btn-primary" id="btnExplore" onclick="doExplore()">🔍 周辺探索</button>
           <button class="btn-danger" onclick="doSeekBattle()">⚔️ 気配を探して戦う</button>
           <button class="btn-green" onclick="doRest()">⛺ ひと休み</button>
-          <button onclick="doHide()">🌿 隠れる</button>
+          <button id="btnHide" onclick="doHide()">🌿 隠れる</button>
         </div>
       </div>
     </div>
@@ -792,10 +811,31 @@
         </div>
       </div>
 
-      <div style="margin-top:10px;">
-        <strong style="font-size:12px;">📦 合成候補（装備中＋倉庫）</strong>
-        <div id="forgePickerList" class="inv-grid"></div>
+      <div class="forge-tools-bar">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong style="font-size:12px;">📦 合成候補（装備中＋倉庫）</strong>
+          <span id="forgeRemainAssist" class="forge-assist-pill" style="display:none;"></span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+          <select id="selForgeFilter" onchange="setForgeFilter(this.value)" style="font-size:11px; padding:4px 6px;">
+            <option value="all">絞り込み: すべて</option>
+            <option value="fit">✨ JUST FIT候補のみ</option>
+            <option value="mat">OP付き素材のみ</option>
+            <option value="weapon">武器のみ</option>
+            <option value="armor">防具のみ</option>
+          </select>
+          <select id="selForgeSort" onchange="setForgeSort(this.value)" style="font-size:11px; padding:4px 6px;">
+            <option value="default">並び替え: 入手順</option>
+            <option value="fitFirst">✨ JUST FIT候補優先</option>
+            <option value="widthAsc">文字幅が狭い順</option>
+            <option value="widthDesc">文字幅が広い順</option>
+            <option value="opWidthAsc">移植OP幅が狭い順</option>
+            <option value="opCountDesc">OP数が多い順</option>
+          </select>
+        </div>
       </div>
+      <div id="forgePickerList" class="inv-grid"></div>
+    </div>
     </div>
 
     <!-- タブ3：日誌・図鑑 -->
@@ -836,7 +876,7 @@
 <div class="modal-backdrop" id="modalSetup">
   <div class="modal-box">
     <h2 class="modal-title">
-      <span>🏝️ 七花 〜17文字の不思議な無人島〜 <span class="ver-badge">v0.3l</span></span>
+      <span>🏝️ 七花 〜17文字の不思議な無人島〜 <span class="ver-badge">v0.3o</span></span>
       <button class="btn-sm btn-primary" onclick="openHelpModal()">？遊び方</button>
     </h2>
     <p style="font-size:11.5px; color:var(--text-muted); margin:0 0 10px 0;">
@@ -924,11 +964,13 @@
       <strong>🏝️ 帰り方（3つのクリア条件）</strong><br>
       ① <b>7日間生き残る</b>（7日目の夜を越えると救助が来ます）<br>
       ② <b>七色の花を7種集めてブーケ脱出</b><br>
-      ③ <b>島のヌシを3体撃破</b><br>
-      ※いずれかを達成しても島に留まって遊べます！さらにクリア後は、倒すごとに強くなる無限チャレンジ<b>『🌌 試練のヌシ』</b>が解放されます。<br><br>
-      <strong>⏳ 行動カウント（v0.3l）</strong><br>
+      ③ <b>島のヌシを3体撃破</b><br><br>
+      <strong>⏳ 行動カウント（v0.3o）</strong><br>
       <b>マップ移動・飛行は行動カウントを消費しません！</b><br>
-      探索・戦闘・休憩などで1行動進み、<b>6行動ごとに時間帯（朝→昼→夕→夜）が進みます</b>。周辺探索は1マスにつき1回まで（グレー表示になり、2時間帯経過で復活）。極稀にアビリティの代わりになる<b>超レア異能アクセ</b>が掘り出せることも！<br><br>
+      探索・戦闘・休憩などで1行動進み、<b>6行動ごとに時間帯（朝→昼→夕→夜）が進みます</b>。周辺探索は1マスにつき1回まで（グレー表示になり、2時間帯経過で復活）。極稀にアビリティの代わりになる<b>超レア異能アクセ</b>が掘り出せることも！<br>
+      <b>🌿 隠れる</b>を使うとAP+8に加え、<b>3歩のあいだ移動エンカウントを無効化</b>できます（ピンチ時の帰還や花集めに便利！）。<br><br>
+      <strong>🧵 序盤のお守り『おそろいのミサンガ』</strong><br>
+      初期装備のアクセサリ。<b>右手・左手・防具の合計文字幅が9.0以下</b>の間はバディが庇って<b>被ダメージ半減</b>！装備が育って10文字以上になったら卒業して別アクセに付け替えよう。<br><br>
       <strong>🌸 花びらとゲームオーバー</strong><br>
       HPが0になると花びらを消費して蘇生・踏みとどまりができますが、<b>花びらが0の状態で倒れるとゲームオーバー</b>になります！
     </div>
@@ -1350,11 +1392,12 @@ const SUFFIXES = [
 ];
 
 const ACCESSORIES = [
+  { id:"acc_misanga", name:"おそろいのミサンガ", rarity:"common", starterOnly:true, desc:"右手・左手・防具の文字幅合計が9.0以下の間、バディが庇って被ダメージ半減！（装備が育ったら卒業）", flavor:"島に流れ着いたとき、2人の手首に結ばれていた色違いの組紐。" },
   { id:"acc_belt", name:"拡張の帯", rarity:"epic", desc:"全装備の文字数上限 +3.0（最大20.0文字まで合成可能に）", flavor:"17文字の壁をブチ破る禁断のベルト。" },
   { id:"acc_byte", name:"バイト圧縮機", rarity:"epic", desc:"装備名に含まれる半角文字(0.5幅)1文字につき最終ダメージ+4%", flavor:"半角パチモン武器を愛する者の神器。" },
   { id:"acc_ruler", name:"完璧主義の定規", rarity:"rare", desc:"【JUST FIT!!】状態の装備1枠につき会心率+15%＆SPD+6", flavor:"1ミリのはみ出しも許さない黄金の定規。" },
-  { id:"acc_ratio", name:"二刀流の黄金比", rarity:"epic", desc:"右手と左手の文字幅合計が30.0〜34.0のとき連鎖ダメージ2.0倍", flavor:"左右のバランスが奇跡を起こす。" },
-  { id:"acc_mono", name:"パチモン鑑定士の単眼鏡", rarity:"rare", desc:"パチモン系本体の威力+35%＆ドロップ率UP", flavor:"偽物ほど愛おしく見える不思議なレンズ。" },
+  { id:"acc_ratio", name:"二刀流の黄金比", rarity:"epic", desc:"右手と左手の文字幅合計が30.0以上のとき連鎖ダメージ2.0倍", flavor:"左右の重厚なバランスが奇跡を起こす。" },
+  { id:"acc_mono", name:"パチモン鑑定士の単眼鏡", rarity:"rare", desc:"パチモン系本体の威力+35%＆装備・パチモン・砥粉ドロップ率UP", flavor:"偽物ほど愛おしく見える不思議なレンズ。" },
   { id:"acc_cooling", name:"冷却スカーフ", rarity:"uncommon", immune:["heat"], desc:"【地形無効】砂漠の暑さ（体温上昇）を完全無効化！", flavor:"水で濡らすと驚くほどひんやりする夏の味方。" },
   { id:"acc_warm", name:"ホカホカカイロ", rarity:"uncommon", immune:["cold"], desc:"【地形無効】雪原や水辺の寒さ（体温低下）を完全無効化！", flavor:"振るだけでずっと温かい不思議な使い捨てないカイロ。" },
   { id:"acc_mask", name:"防毒ガスマスク", rarity:"rare", immune:["pollute"], desc:"【地形無効】汚染秘境の毒・スリップダメージを完全無効化！", flavor:"廃墟の倉庫に眠っていた頼もしいフィルター付きマスク。" },
@@ -1425,7 +1468,7 @@ const ABILITIES = [
   { id:"ab_notemp", name:"無体温", desc:"砂漠の暑さ・雪原の寒さによる体温変化を完全無効化", flavor:"常にポカポカでもヒンヤリでもない絶妙な平熱。" },
   { id:"ab_antipollute", name:"汚染適応", desc:"汚染区域での毒・HP減少を無効化しドロップ率UP", flavor:"むしろ瘴気が落ち着く体質。" },
   { id:"ab_small", name:"小食", desc:"時間経過や移動でのまんぷく減少を大幅軽減", flavor:"1日おにぎり1個で元気に走れる。" },
-  { id:"ab_bed", rec:true, name:"お世話（意味深）上手", desc:"バディコマンド（甘噛み・ふれあう等）の回復量1.6倍", flavor:"システム的にバディとの回復効率が跳ね上がる。" },
+  { id:"ab_bed", rec:true, name:"なかよし", desc:"バディコマンド（甘噛み・ふれあう等）の回復量1.6倍", flavor:"息ぴったりの掛け合いで、バディとの回復効率が跳ね上がる。" },
   { id:"ab_regen", name:"再生者", desc:"戦闘中毎ターンHP+8回復", flavor:"かすり傷なら瞬きする間に塞がる。" },
   { id:"ab_dodge", rec:true, name:"見切り", desc:"25%の確率で敵の攻撃を完全回避", flavor:"紙一重でヒラリと避ける。" },
   { id:"ab_guts", name:"ラストスタンド", desc:"戦闘中1度だけ戦闘不能になるダメージをHP1で耐える", flavor:"まだ倒れるわけにはいかない。" },
@@ -1470,6 +1513,8 @@ let battle = null;
 let forgeBaseId = null;
 let forgeMatId = null;
 let forgeBoost = false;
+let forgeFilter = "all";
+let forgeSort = "default";
 let uidSeq = 100;
 
 function genUid() { return "u_" + (++uidSeq) + "_" + Math.floor(Math.random() * 999); }
@@ -1585,9 +1630,10 @@ function createInitialState(keepProfile = false) {
   const starterW = createEquip("weapon", "w_stick", [], []);
   const starterA = createEquip("armor", "a_cloth", [], []);
   const buddyW = createEquip("weapon", "w_stick", [], []);
+  const starterAcc = createEquip("acc", "acc_misanga");
 
   const st = {
-    version: "0.3l",
+    version: "0.3o",
     day: 1,
     timeIdx: 0,
     stepsInTurn: 0,
@@ -1616,6 +1662,7 @@ function createInitialState(keepProfile = false) {
       petalBoost: 0,
       ailments: { poison: false, charm: false, stun: false },
       hidden: false,
+      hideSteps: 0,
       abilities: prevP ? [...prevP.abilities] : ["ab_all", "ab_mindeye", "ab_bed"]
     },
     buddy: {
@@ -1628,7 +1675,7 @@ function createInitialState(keepProfile = false) {
       left: null,
       armor: starterA,
       buddy: buddyW,
-      acc1: null,
+      acc1: starterAcc,
       acc2: null
     },
     bagEquip: [],
@@ -1639,14 +1686,16 @@ function createInitialState(keepProfile = false) {
 
   registerDexEquip(st, starterW);
   registerDexEquip(st, starterA);
+  registerDexEquip(st, starterAcc);
   return st;
 }
 
 /* 旧セーブデータ読み込み時のフィールド補完 */
 function ensureStateDefaults(st) {
   if (!st) return;
-  st.version = "0.3l";
+  st.version = "0.3o";
   if (typeof st.gameOver !== "boolean") st.gameOver = false;
+  if (st.player && typeof st.player.hideSteps !== "number") st.player.hideSteps = 0;
   if (st.map && !st.map.exploredTiles) st.map.exploredTiles = {};
   if (!st.clearedModes) st.clearedModes = { survive: false, bouquet: false, bosses: false };
   if (typeof st.trialRank !== "number" || st.trialRank < 1) st.trialRank = 1;
@@ -1689,6 +1738,90 @@ function getCharLimit() {
 function hasAcc(accId) {
   return state && (state.equip.acc1?.baseId === accId || state.equip.acc2?.baseId === accId);
 }
+function getMainEquipWidthSum() {
+  if (!state) return 0;
+  let sum = 0;
+  ["right", "left", "armor"].forEach(k => {
+    const eq = state.equip[k];
+    if (eq) {
+      const ev = evalEquip(eq);
+      if (ev) sum += ev.width;
+    }
+  });
+  return Math.round(sum * 10) / 10;
+}
+
+/* 条件発動アクセサリの発動状態・バッジ文言を返す */
+function getAccStatusInfo(accId) {
+  if (!state) return null;
+  const rEv = state.equip.right ? evalEquip(state.equip.right) : null;
+  const lEv = state.equip.left ? evalEquip(state.equip.left) : null;
+  const aEv = state.equip.armor ? evalEquip(state.equip.armor) : null;
+
+  if (accId === "acc_misanga") {
+    const wSum = getMainEquipWidthSum();
+    const active = wSum <= 9.001;
+    return {
+      active,
+      badgeText: active ? `✨発動中 ${wSum.toFixed(1)}/9.0` : `🎓卒業済 ${wSum.toFixed(1)}/9.0`,
+      detailText: active
+        ? `🧵 現在発動中！（右手＋左手＋防具：${wSum.toFixed(1)} / 9.0文字 → 被ダメ半減）`
+        : `🎓 卒業済み（現在 ${wSum.toFixed(1)} / 9.0文字：別のアクセに付け替えよう！）`
+    };
+  }
+  if (accId === "acc_ratio") {
+    if (!rEv || !lEv) {
+      return {
+        active: false,
+        badgeText: "未発動(両手必須)",
+        detailText: "⚠️ 未発動：右手と左手の両方に武器を装備し、文字幅合計を30.0以上にすると発動します。"
+      };
+    }
+    const sumW = Math.round((rEv.width + lEv.width) * 10) / 10;
+    const active = sumW >= 30.0 - 0.001;
+    return {
+      active,
+      badgeText: active ? `✨発動中 ${sumW.toFixed(1)}幅` : `未発動 ${sumW.toFixed(1)}/30.0+`,
+      detailText: active
+        ? `✨ 現在発動中！（右手＋左手：${sumW.toFixed(1)}幅 → 連鎖ダメージ2.0倍！）`
+        : `⚠️ 未発動（右手＋左手：${sumW.toFixed(1)}幅 ／ 30.0幅以上で発動）`
+    };
+  }
+  if (accId === "acc_byte") {
+    const hc = (rEv ? rEv.halfChars : 0) + (lEv ? lEv.halfChars : 0) + (aEv ? aEv.halfChars : 0);
+    const active = hc > 0;
+    return {
+      active,
+      badgeText: active ? `✨発動中 +${hc * 4}%` : "未発動(半角0文字)",
+      detailText: active
+        ? `✨ 現在発動中！（装備中の半角文字 ${hc}文字 → 最終ダメージ +${hc * 4}%！）`
+        : "⚠️ 未発動：半角文字を含む装備（ﾇﾇ剣・ｸﾞﾝｸﾞﾆﾙ・ﾖﾛｲ等）を装備すると発動します。"
+    };
+  }
+  if (accId === "acc_ruler") {
+    const jfCount = [rEv, lEv, aEv].filter(e => e && e.justFit).length;
+    const active = jfCount > 0;
+    return {
+      active,
+      badgeText: active ? `✨発動中 ${jfCount}枠` : "未発動(JUST FIT 0)",
+      detailText: active
+        ? `✨ 現在発動中！（JUST FIT ${jfCount}枠 → 会心率+${jfCount * 15}% ＆ SPD+${jfCount * 6}！）`
+        : "⚠️ 未発動：上限ぴったり【JUST FIT!!】の装備を着けると発動します。"
+    };
+  }
+  if (accId === "acc_mono") {
+    const hasPati = [state.equip.right, state.equip.left].some(eq => eq && getBaseObj(eq)?.patimon);
+    return {
+      active: hasPati,
+      badgeText: hasPati ? "✨威力+35%＆ドロUP" : "ドロUP中(パチモンなし)",
+      detailText: hasPati
+        ? "✨ フル発動中！（パチモン武器威力+35% ＆ 装備・パチモン・砥粉ドロップ率UP！）"
+        : "🔍 ドロップ率UP発動中！（パチモン系武器を装備するとさらに威力+35%が発動します）"
+    };
+  }
+  return null;
+}
+
 function hasAb(abId) {
   if (!state) return false;
   if (state.player.abilities.includes(abId)) return true;
@@ -1900,7 +2033,13 @@ function movePlayer(dx, dy) {
     return;
   }
   state.x = nx; state.y = ny;
-  state.player.hidden = false;
+  const wasStealth = (state.player.hideSteps || 0) > 0;
+  if (wasStealth) {
+    state.player.hideSteps = Math.max(0, state.player.hideSteps - 1);
+    state.player.hidden = state.player.hideSteps > 0;
+  } else {
+    state.player.hidden = false;
+  }
   state.map.visited[`${nx},${ny}`] = true;
   playSFX("tap");
 
@@ -1964,8 +2103,10 @@ function movePlayer(dx, dy) {
     } else {
       startBattle(boss, key);
     }
-  } else if (bKey !== "rest" && Math.random() < 0.22) {
+  } else if (bKey !== "rest" && !wasStealth && Math.random() < 0.13) {
     startRandomBattle(bKey);
+  } else if (wasStealth && bKey !== "rest" && Math.random() < 0.13) {
+    addLog(`🌿 気配を消して敵をやり過ごした！（潜伏残り ${state.player.hideSteps}歩）`, "good");
   } else if (Math.random() < 0.08) {
     // 移動中のおまけで道端（海なら漂流物）の食べ物をひょっこり拾う
     giveRandomFood(bKey, bKey === "sea" ? "🌊 波間で" : "🍓 道端で");
@@ -1996,9 +2137,10 @@ function doExplore() {
   state.map.exploredTiles[`${state.x},${state.y}`] = getTimeSlot();
   const bKey = state.map.tiles[state.y][state.x];
   const seaBonus = (bKey === "sea" && hasAb("ab_mermaid")) ? 0.08 : 0;
+  const monoBonus = hasAcc("acc_mono") ? 0.08 : 0;
 
   // 極稀ドロップ：アビリティの代わりになる超レア異能アクセ（約2.5%）
-  const ultraChance = 0.025 + (bKey === "sea" && hasAb("ab_mermaid") ? 0.008 : 0);
+  const ultraChance = 0.025 + (bKey === "sea" && hasAb("ab_mermaid") ? 0.008 : 0) + (hasAcc("acc_mono") ? 0.006 : 0);
   if (Math.random() < ultraChance) {
     const ultraPool = ACCESSORIES.filter(a => a.ultraRare);
     const unowned = ultraPool.filter(a => !state.dex["acc_" + a.id]);
@@ -2017,14 +2159,16 @@ function doExplore() {
   }
 
   const r = Math.random();
-  if (r < Math.max(0.14, 0.24 - seaBonus)) {
+  const missThreshold = Math.max(0.08, 0.24 - seaBonus - monoBonus * 0.5);
+  const lootThreshold = missThreshold + 0.10 + seaBonus + monoBonus;
+  if (r < missThreshold) {
     // 空振り（何も見つからない）
     playSFX("tap");
     addLog(bKey === "sea" ? "🌊 海底をのぞいてみたが、魚が横切っただけだった……" : pick(EXPLORE_MISS_LOGS), "");
-  } else if (r < 0.34 + seaBonus) {
+  } else if (r < lootThreshold) {
     playSFX("drop");
     grantLoot(bKey, false);
-  } else if (r < 0.78) {
+  } else if (r < 0.86) {
     playSFX("drop");
     const sub = Math.random();
     if (sub < 0.68) {
@@ -2099,82 +2243,11 @@ function doHide() {
   if (battle) return;
   if (hasAb("ab_slayer")) { showToast("アビリティ『バーサーカー』のため隠れられません！"); return; }
   state.player.hidden = true;
+  state.player.hideSteps = 3;
   state.player.ap = Math.min(state.player.maxAp, state.player.ap + 8);
-  addLog("🌿 気配を消して身を潜めた (AP+8)", "good");
+  playSFX("tap");
+  addLog("🌿 気配を消して身を潜めた！(AP+8 ／ 次の3歩は移動エンカウント無効)", "good");
   advanceStep(1);
-  updateAllUI();
-}
-
-function shakeAvatar(which) {
-  const el = document.getElementById(which === "player" ? "uiPlayerAvatar" : "uiBuddyAvatar");
-  el.classList.remove("shake");
-  void el.offsetWidth;
-  el.classList.add("shake");
-}
-
-function buddyAction(act) {
-  if (state.gameOver) return;
-  if (battle && battle.bossKey) {
-    showToast("👑 ヌシ戦の戦闘中はバディアクションを使えません！");
-    return;
-  }
-  const mult = (hasAb("ab_bed") ? 1.6 : 1.0) * (hasAb("ab_share") ? 1.2 : 1.0);
-  const st = getPlayerStats();
-  if (act === "bite") {
-    if (state.buddy.downed) { showToast("バディが倒れています！キスで蘇生しよう"); return; }
-    playSFX("bite"); shakeAvatar("buddy"); shakeAvatar("player");
-    const hpLoss = 8;
-    const mpGain = Math.round(16 * mult);
-    const wasFull = state.player.hp >= st.maxHp * 0.9;
-    state.player.hp = Math.max(1, state.player.hp - hpLoss);
-    state.buddy.hp = Math.max(1, state.buddy.hp - hpLoss);
-    state.player.mp = Math.min(state.player.baseMaxMp, state.player.mp + mpGain);
-    state.buddy.mp = Math.min(state.buddy.maxMp, state.buddy.mp + mpGain);
-    addLog(`🦷 ${state.buddy.name}の腕を甘噛みした！(互いHP-${hpLoss} / MP+${mpGain})`, "buddy");
-    if (wasFull) addLog(`💬 ${state.buddy.name}「今、愛とかじゃなくてシステム的にHP余ってるから甘噛みしたよね……？」`, "buddy");
-    recordEvent(`お腹が空いて${state.buddy.name}の腕を甘噛みした。`);
-  } else if (act === "touch") {
-    if (state.buddy.downed) { showToast("バディが倒れています！"); return; }
-    const mpLoss = 8;
-    if (state.player.mp < mpLoss) { showToast("お腹が空きすぎてふれあう元気がない……"); return; }
-    playSFX("drop"); shakeAvatar("buddy");
-    const heal = Math.round(22 * mult);
-    state.player.mp = Math.max(0, state.player.mp - mpLoss);
-    state.buddy.mp = Math.max(0, state.buddy.mp - mpLoss);
-    state.player.hp = Math.min(st.maxHp, state.player.hp + heal);
-    state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + heal);
-    state.player.temp = 0;
-    addLog(`🤝 ${state.buddy.name}と触れ合って落ち着いた (互いMP-${mpLoss} / HP+${heal} / 体温安定)`, "buddy");
-  } else if (act === "slap") {
-    if (state.buddy.downed) { showToast("バディが倒れています！"); return; }
-    playSFX("slap"); shakeAvatar("player");
-    const hasAil = state.player.ailments.poison || state.player.ailments.charm || state.player.ailments.stun;
-    if (!hasAil) {
-      addLog(`✋ ${state.buddy.name}「えっ、今べつに状態異常じゃないよね！？ 気合いを入れてほしいだけ！？」`, "buddy");
-      showToast("状態異常はありません（バディが戸惑っている）");
-      return;
-    }
-    const cost = Math.max(5, Math.round(st.maxHp * 0.1));
-    state.player.hp = Math.max(1, state.player.hp - cost);
-    state.player.ailments = { poison: false, charm: false, stun: false };
-    addLog(`✋ バシッ！${state.buddy.name}に喝を入れられて正気に戻った！(HP-${cost} / 状態異常全解除)`, "buddy");
-    recordEvent(`${state.buddy.name}に思いっきり喝を入れられて正気に戻った。`);
-  } else if (act === "kiss") {
-    if (!state.buddy.downed) { showToast("バディは元気です！（倒れた時に使用）"); return; }
-    if (state.player.petals < 2) { showToast("花びらが足りません（2枚必要）"); return; }
-    state.player.petals -= 2;
-    state.buddy.downed = false;
-    state.buddy.hp = Math.round(state.buddy.maxHp * 0.6);
-    playSFX("justfit");
-    addLog(`💋 花びらを2枚散らして${state.buddy.name}にキスで蘇生した！`, "buddy");
-    recordEvent(`花びらを散らして${state.buddy.name}をキスで蘇生した。`);
-  } else if (act === "petal") {
-    if (state.player.petals < 1) { showToast("花びらが残っていません！"); return; }
-    state.player.petals -= 1;
-    state.player.petalBoost = 3;
-    playSFX("chain");
-    addLog("🌸 花びらを1枚解放！3戦闘のあいだ攻撃力1.45倍！", "chain");
-  }
   updateAllUI();
   saveGame();
 }
@@ -2191,7 +2264,7 @@ function registerDexEquip(st, eq) {
 
 function generateRandomEquip(biome) {
   const isWater = (biome === "sea" || biome === "shallow");
-  const normalAccs = ACCESSORIES.filter(a => !a.ultraRare);
+  const normalAccs = ACCESSORIES.filter(a => !a.ultraRare && !a.starterOnly);
   if (Math.random() < 0.14) {
     let accPool = normalAccs;
     if (biome === "desert") accPool = normalAccs.filter(a => ["acc_cooling","acc_boots","acc_belt","acc_mono"].includes(a.id));
@@ -2217,27 +2290,11 @@ function generateRandomEquip(biome) {
     else if (biome === "ruin") pool = allowedW.filter(w => ["w_fire","w_stealth","w_pan","w_kettle","w_negi","w_slipper","w_lid","w_crab","w_chicken","w_broom","w_umbrella","w_ladle","w_rollingpin","w_mop"].includes(w.id));
     else if (biome === "desert") pool = allowedW.filter(w => ["w_excal","w_calad","w_excal_h","w_gung_h","w_excal_b","w_roto","w_nunu"].includes(w.id));
     else if (biome === "snow") pool = allowedW.filter(w => ["w_mura","w_mayor","w_holy","w_dog","w_twins","w_longdog","w_kettle"].includes(w.id));
-    base = pick(pool.length && Math.random() < 0.70 ? pool : allowedW);
-  }
-  const r = Math.random();
-  const opCount = r < 0.25 ? 0 : r < 0.72 ? 1 : 2;
-  const prefixes = [];
-  const suffixes = [];
-  const allowedPres = isWater ? PREFIXES : PREFIXES.filter(p => !p.seaOnly);
-  const seaPres = PREFIXES.filter(p => p.seaOnly);
-  const allowedSufs = isWater ? SUFFIXES : SUFFIXES.filter(s => !s.seaOnly);
-  const normalSufs = allowedSufs.filter(s => !s.comboFinisher);
-  const comboSufs = allowedSufs.filter(s => s.comboFinisher);
-  const seaSufs = SUFFIXES.filter(s => s.seaOnly);
-  for (let i = 0; i < opCount; i++) {
-    if (Math.random() < 0.58) {
-      const p = (biome === "sea" && Math.random() < 0.45 && seaPres.length) ? pick(seaPres) : pick(allowedPres);
-      prefixes.push(p.id);
+    const patiPool = allowedW.filter(w => w.patimon);
+    if (hasAcc("acc_mono") && patiPool.length && Math.random() < 0.35) {
+      base = pick(patiPool);
     } else {
-      let s;
-      if (biome === "sea" && Math.random() < 0.35 && seaSufs.length) s = pick(seaSufs);
-      else s = (Math.random() < 0.35 && comboSufs.length) ? pick(comboSufs) : pick(normalSufs);
-      suffixes.push(s.id);
+      base = pick(pool.length && Math.random() < 0.70 ? pool : allowedW);
     }
   }
   return createEquip(isArmor ? "armor" : "weapon", base.id, prefixes, suffixes);
@@ -2448,6 +2505,7 @@ function finishBattleVictory() {
     eq.prefixes.forEach(id => { const p = getPreObj(id); if (p && p.dropBonus) dropBonusMult += p.dropBonus; });
     eq.suffixes.forEach(id => { const s = getSufObj(id); if (s && s.dropBonus) dropBonusMult += s.dropBonus; });
   });
+  if (hasAcc("acc_mono")) dropBonusMult += 0.25;
   const powderGain = Math.round((battle.isTrial ? randInt(100, 140) : battle.bossKey ? randInt(60, 90) : randInt(5, 11)) * dropBonusMult);
   state.powder += powderGain;
   state.records.totalWins = (state.records.totalWins || 0) + 1;
@@ -2462,7 +2520,7 @@ function finishBattleVictory() {
       addLog("🪨 試練報酬：超レア『真っ白な砥石』を獲得！", "chain");
     }
     if (Math.random() < 0.30) {
-      const normalAccs = ACCESSORIES.filter(a => !a.ultraRare);
+      const normalAccs = ACCESSORIES.filter(a => !a.ultraRare && !a.starterOnly);
       const unowned = normalAccs.filter(a => !state.dex["acc_" + a.id]);
       const acc = pick(unowned.length ? unowned : normalAccs);
       const accEq = createEquip("acc", acc.id);
@@ -2501,7 +2559,8 @@ function finishBattleVictory() {
       playSFX("lvlup");
     }
   } else {
-    const dropChance = battle.strong ? 0.30 : 0.14;
+    const monoDropAdd = hasAcc("acc_mono") ? 0.18 : 0;
+    const dropChance = (battle.strong ? 0.30 : 0.14) + monoDropAdd;
     if (Math.random() < dropChance) grantLoot(battle.biome || "grass", !!battle.strong);
     if (Math.random() < 0.35) giveRandomFood(battle.biome || "grass", "🍎 戦利品として");
   }
@@ -2536,7 +2595,7 @@ function battleTurn(cmd) {
   let ratioMult = 1.0;
   if (hasAcc("acc_ratio") && rEv && lEv) {
     const sumW = rEv.width + lEv.width;
-    if (sumW >= 30.0 && sumW <= 34.0) ratioMult = 2.0;
+    if (sumW >= 30.0 - 0.001) ratioMult = 2.0;
   }
   const kiwamiMult = (allParts.includes("s_kiwami") ? 1.25 : 1.0)
     * (allParts.includes("s_omega") ? 1.20 : 1.0)
@@ -2843,16 +2902,23 @@ function battleTurn(cmd) {
         const chillMult = (battle.chillBreak ? 0.50 : (battle.freeze ? 0.85 : 1.0)) * (battle.enemyAtkDebuff || 1.0);
         let rawDmg = Math.max(2, Math.round(((battle.atk * loudMult * phaseMult * spMult) - pSt.def * 0.45) * chillMult));
 
-        // じゃんけん負け時：バディの攻撃力分だけ被ダメ軽減！
+        // じゃんけん負け時はバディの攻撃力分だけ被ダメージを軽減
         let buddyGuard = 0;
         if (battle.lastLose && !state.buddy.downed) {
           const bEv = state.equip.buddy ? evalEquip(state.equip.buddy) : null;
           buddyGuard = Math.max(4, Math.round(((bEv ? bEv.atk : 8) + 6) * (hasAb("ab_share") ? 1.45 : 1.0)));
-          const bm = `🛡️ ${state.buddy.name}が『${bEv ? bEv.name : "素手"}』で割り込みガード！(被ダメ -${buddyGuard})`;
-          addBattleLog(bm, "log-buddy");
+          addBattleLog(`🤝 ${state.buddy.name}が『${bEv ? bEv.name : "素手"}』で割り込みガード！(被ダメ -${buddyGuard})`, "log-buddy");
+        }
+        let eDmg = battle.lastLose ? Math.max(0, rawDmg - buddyGuard) : rawDmg;
+
+        // 初期アクセ『おそろいのミサンガ』：右手・左手・防具の合計文字幅9.0以下でバディが庇って被ダメ半減
+        let misangaActive = false;
+        if (eDmg > 0 && hasAcc("acc_misanga") && !state.buddy.downed && getMainEquipWidthSum() <= 9.001) {
+          misangaActive = true;
+          eDmg = Math.max(1, Math.floor(eDmg * 0.5));
+          addBattleLog(`🧵 『おそろいのミサンガ』発動！${state.buddy.name}が身を挺して庇い、ダメージ半減！`, "log-buddy");
         }
 
-        const eDmg = battle.lastLose ? Math.max(0, rawDmg - buddyGuard) : rawDmg;
         state.player.hp = Math.max(0, state.player.hp - eDmg);
         if (eDmg === 0) {
           playSFX("tap");
@@ -2861,8 +2927,8 @@ function battleTurn(cmd) {
         } else {
           playSFX("hit");
           const em = useSpecial
-            ? `🔥 ${battle.name}の必殺『${battle.specialName || "大技"}』!! ${eDmg}ダメージを受けた！`
-            : `💥 ${battle.name}の反撃！ ${eDmg}ダメージを受けた！${battle.lastLose && buddyGuard > 0 ? `（バディが${buddyGuard}軽減！）` : ""}`;
+            ? `🔥 ${battle.name}の必殺『${battle.specialName || "大技"}』!! ${eDmg}ダメージを受けた！${misangaActive ? "（ミサンガ半減！）" : ""}`
+            : `💥 ${battle.name}の反撃！ ${eDmg}ダメージを受けた！${battle.lastLose && buddyGuard > 0 ? `（バディが${buddyGuard}軽減！）` : ""}${misangaActive ? "（ミサンガ半減！）" : ""}`;
           addBattleLog(em, "log-warn"); addLog(em, "warn");
         }
 
@@ -3050,6 +3116,23 @@ function clearForgeSlot(role) {
   else forgeMatId = null;
   renderForge();
 }
+function setForgeFilter(val) {
+  forgeFilter = val || "all";
+  playSFX("tap");
+  renderForge();
+}
+function setForgeSort(val) {
+  forgeSort = val || "default";
+  playSFX("tap");
+  renderForge();
+}
+function calcEqOpWidth(eq) {
+  if (!eq) return 0;
+  let w = 0;
+  (eq.prefixes || []).forEach(id => { const p = getPreObj(id); if (p) w += calcWidth(p.name); });
+  (eq.suffixes || []).forEach(id => { const s = getSufObj(id); if (s) w += calcWidth(s.name); });
+  return Math.round(w * 10) / 10;
+}
 function moveBasePart(type, idx, dir) {
   const found = findEquipAnywhere(forgeBaseId);
   if (!found) return;
@@ -3166,21 +3249,99 @@ function renderForge() {
   const list = document.getElementById("forgePickerList");
   list.innerHTML = "";
   const pool = [];
-  ["right", "left", "armor", "buddy"].forEach(k => { if (state.equip[k]) pool.push({ eq: state.equip[k], loc: k }); });
-  state.bagEquip.forEach(eq => { if (eq.kind !== "acc") pool.push({ eq, loc: "bag" }); });
+  ["right", "left", "armor", "buddy"].forEach(k => { if (state.equip[k]) pool.push({ eq: state.equip[k], loc: k, order: pool.length }); });
+  state.bagEquip.forEach(eq => { if (eq.kind !== "acc") pool.push({ eq, loc: "bag", order: pool.length }); });
 
-  pool.forEach(({ eq, loc }) => {
-    const ev = evalEquip(eq);
-    const opCnt = eq.prefixes.length + eq.suffixes.length;
+  const baseEv = baseF ? evalEquip(baseF.eq) : null;
+  const remainW = baseEv ? Math.round((limit - baseEv.width) * 10) / 10 : null;
+  const assistEl = document.getElementById("forgeRemainAssist");
+  if (assistEl) {
+    if (baseEv) {
+      assistEl.style.display = "inline-flex";
+      if (Math.abs(remainW) < 0.001) assistEl.textContent = "✨ ベースはすでに上限ぴったり！";
+      else if (remainW < 0) assistEl.textContent = `⚠️ ベースが ${Math.abs(remainW).toFixed(1)}幅オーバー`;
+      else assistEl.textContent = `🎯 あと +${remainW.toFixed(1)}幅 で JUST FIT!!`;
+    } else {
+      assistEl.style.display = "none";
+    }
+  }
+
+  const selF = document.getElementById("selForgeFilter");
+  const selS = document.getElementById("selForgeSort");
+  if (selF) selF.value = forgeFilter;
+  if (selS) selS.value = forgeSort;
+
+  const enriched = pool.map(item => {
+    const ev = evalEquip(item.eq);
+    const opCnt = item.eq.prefixes.length + item.eq.suffixes.length;
+    const opWidth = calcEqOpWidth(item.eq);
+    let fitState = "none"; // "just" | "forced" | "over" | "ok" | "none"
+    if (baseF && item.eq.uid !== baseF.eq.uid && opCnt > 0) {
+      const sim = {
+        kind: baseF.eq.kind,
+        baseId: baseF.eq.baseId,
+        prefixes: [...baseF.eq.prefixes, ...item.eq.prefixes],
+        suffixes: [...baseF.eq.suffixes, ...item.eq.suffixes]
+      };
+      const sev = evalEquip(sim);
+      if (sev.justFit) fitState = "just";
+      else if (sev.forcedFit) fitState = "forced";
+      else if (sev.overLimit) fitState = "over";
+      else fitState = "ok";
+    }
+    return { ...item, ev, opCnt, opWidth, fitState };
+  });
+
+  let filtered = enriched.filter(it => {
+    if (forgeFilter === "fit") return it.fitState === "just" || it.fitState === "forced";
+    if (forgeFilter === "mat") return it.opCnt > 0;
+    if (forgeFilter === "weapon") return it.eq.kind === "weapon";
+    if (forgeFilter === "armor") return it.eq.kind === "armor";
+    return true;
+  });
+
+  const fitRank = s => (s === "just" ? 0 : s === "forced" ? 1 : s === "ok" ? 2 : 3);
+  filtered.sort((a, b) => {
+    if (forgeSort === "fitFirst") return (fitRank(a.fitState) - fitRank(b.fitState)) || (a.order - b.order);
+    if (forgeSort === "widthAsc") return (a.ev.width - b.ev.width) || (a.order - b.order);
+    if (forgeSort === "widthDesc") return (b.ev.width - a.ev.width) || (a.order - b.order);
+    if (forgeSort === "opWidthAsc") {
+      if ((a.opCnt === 0) !== (b.opCnt === 0)) return a.opCnt === 0 ? 1 : -1;
+      return (a.opWidth - b.opWidth) || (a.order - b.order);
+    }
+    if (forgeSort === "opCountDesc") return (b.opCnt - a.opCnt) || (b.opWidth - a.opWidth) || (a.order - b.order);
+    return a.order - b.order;
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div style="font-size:11.5px; color:var(--text-muted); padding:6px;">${
+      forgeFilter === "fit" && !baseF
+        ? "①ベース装備を選ぶと、ちょうど上限になるJUST FIT候補を絞り込めます！"
+        : "条件に合う合成候補がありません"
+    }</div>`;
+    return;
+  }
+
+  filtered.forEach(({ eq, loc, ev, opCnt, opWidth, fitState }) => {
     const div = document.createElement("div");
-    div.className = "inv-card" + (ev.justFit ? " justfit" : "");
-    const locBadge = loc !== "bag" ? `<span class="badge badge-eq">${SLOT_LABELS[loc]}</span>` : "";
+    let cls = "inv-card";
+    if (fitState === "just") cls += " fit-match";
+    else if (ev.justFit) cls += " justfit";
+    if (fitState === "over") cls += " fit-over";
+    div.className = cls;
+    const locBadge = loc !== "bag" ? `<span class="badge badge-eq">${SLOT_LABELS[loc]}</span> ` : "";
+    const opWBadge = opCnt > 0 ? `<span class="badge">移植+${opWidth.toFixed(1)}幅</span> ` : "";
+    let fitBadge = "";
+    if (fitState === "just") fitBadge = `<span class="badge badge-justfit">✨JUST FIT候補!!</span>`;
+    else if (fitState === "forced") fitBadge = `<span class="badge badge-forcedfit">無理やりFIT候補</span>`;
+    else if (fitState === "over") fitBadge = `<span class="badge badge-warn">幅オーバー</span>`;
+
     div.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
         <span class="c-${ev.rarity}" style="font-weight:700; font-size:12px;">${renderCatBadge(eq)}${ev.name}</span>
-        <span style="font-size:10.5px; color:var(--text-muted);">${ev.width.toFixed(1)}幅 / OP:${opCnt}</span>
+        <span style="font-size:10.5px; color:var(--text-muted); white-space:nowrap;">${ev.width.toFixed(1)}幅 / OP:${opCnt}</span>
       </div>
-      <div style="margin:3px 0;">${locBadge}</div>
+      <div style="margin:3px 0; display:flex; flex-wrap:wrap; gap:3px;">${locBadge}${opWBadge}${fitBadge}</div>
       <div class="action-row" style="margin-top:4px;">
         <button class="btn-sm btn-primary" onclick="event.stopPropagation();setForgeSlot('base','${eq.uid}')">①ベース</button>
         <button class="btn-sm btn-purple" ${opCnt === 0 ? "disabled" : ""} onclick="event.stopPropagation();setForgeSlot('mat','${eq.uid}')">②素材</button>
@@ -3280,6 +3441,10 @@ function openEquipDetail(uid) {
   let body = `<div style="color:var(--text-muted); font-style:italic; margin-bottom:6px;">${base.flavor}</div>`;
   if (eq.kind === "acc") {
     body += `<div style="color:#93c5fd;">✨ 固有効果：${base.desc}</div>`;
+    const accSt = getAccStatusInfo(eq.baseId);
+    if (accSt) {
+      body += `<div style="margin-top:6px; font-weight:700; color:${accSt.active ? "#4ade80" : "#94a3b8"};">${accSt.detailText}</div>`;
+    }
   } else {
     body += `
       <div>文字幅：<b>${ev.width.toFixed(1)} / ${ev.limit.toFixed(1)}</b> ${ev.justFit ? '<span class="badge badge-justfit">JUST FIT!! (+25%)</span>' : ev.forcedFit ? '<span class="badge badge-forcedfit">無理やりFIT</span>' : ''} ${ev.overLimit ? '<span class="badge badge-warn">文字溢れ(半減)</span>' : ''}</div>
@@ -3806,6 +3971,11 @@ function renderMap() {
     btnExp.textContent = cd > 0 ? `🔍 探索済(あと${cd})` : "🔍 周辺探索";
     btnExp.style.opacity = cd > 0 ? "0.62" : "1";
   }
+  const btnHide = document.getElementById("btnHide");
+  if (btnHide) {
+    const hs = state.player.hideSteps || 0;
+    btnHide.textContent = hs > 0 ? `🌿 潜伏中(あと${hs}歩)` : "🌿 隠れる";
+  }
 }
 
 function renderLogs() {
@@ -3838,8 +4008,15 @@ function renderEquipSlots() {
       div.onclick = () => openEquipDetail(eq.uid);
 
       if (eq.kind === "acc") {
+        let accTag = `<span class="badge">固有</span>`;
+        const accSt = getAccStatusInfo(eq.baseId);
+        if (accSt) {
+          accTag = accSt.active
+            ? `<span class="badge badge-justfit">${accSt.badgeText}</span>`
+            : `<span class="badge badge-off">${accSt.badgeText}</span>`;
+        }
         div.innerHTML = `
-          <div class="slot-top"><span>${d.label}</span><span class="badge">固有</span></div>
+          <div class="slot-top"><span>${d.label}</span>${accTag}</div>
           <div class="slot-name c-${ev.rarity}">${renderCatBadge(eq)}${ev.name}</div>
           <div class="slot-acc-desc">✨ ${base.desc}</div>`;
       } else {
@@ -4041,6 +4218,7 @@ function updateAllUI() {
   if (state.player.ailments.poison) ails.push("☠️毒");
   if (state.player.ailments.charm) ails.push("💖魅了");
   if (state.player.ailments.stun) ails.push("💫スタン");
+  if ((state.player.hideSteps || 0) > 0) ails.push(`🌿潜伏(${state.player.hideSteps}歩)`);
   if (state.player.petalBoost > 0) ails.push(`🌸花びら解放(${state.player.petalBoost})`);
   document.getElementById("uiPlayerAilments").textContent = ails.join(" ");
 
