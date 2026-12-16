@@ -1,6 +1,6 @@
 <!-- =========================================================================
   『七花 〜17文字の不思議な無人島〜』開発引き継ぎメモ（HTML内蔵版）
-  Current Version: v0.3p
+  Current Version: v0.3r
   ---------------------------------------------------------------------------
   【1. プロジェクト概要・絶対ルール】
   - ジャンル: バディと2人旅の無人島7日間サバイバル ＆ 17文字不可逆合成RPG
@@ -65,14 +65,21 @@
            『パチモン鑑定士の単眼鏡』のドロップ率UP＆砥粉ボーナスを実動作化
   - v0.3p: 『《大津波の激流》』を『《渦潮の大激流》』へ改称、七色の花モチーフのSVG faviconを内蔵、
            「花びら」を体に浮かぶ6画の不思議な模様『痣花（あざばな）』へ刷新（導入・ガイド・ログ連動）
+  - v0.3q: 合成釜にコンボ成立ナビ（完成予想プレビューでのコンボ一覧＆候補カードの⚡コンボ成立ハイライト・
+           絞り込み／優先並び替え、二刀流相方との連携コンボ検出）を追加、
+           合成結果バナーを次の操作（選択変更・タブ移動・×ボタン）で自動消去するよう改善
+  - v0.3r: 新武器9種（日本刀・大剣・レイピア・賢者の杖・ミョルニル・セイレーンの竪琴・モンキーレンチ・
+           裁ちばさみ・ﾓﾉﾎｼｻﾞｵ）、新接頭辞7種（月光・太陽・共鳴・吸血・吹雪・爆炎・幻影）、
+           新接尾辞7種（影・双・月華の連舞・陽炎の閃光・絆の合奏曲・蜃気楼の残影・大地砕きの震撃）と
+           新コンボ5系統を追加＆コンボナビ完全対応、SVG favicon・スタイル＆合成候補生成を修復
 ========================================================================= -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>七花 〜17文字の不思議な無人島〜 v0.3p</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='45%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%230b101d'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%23fbbf24' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cg transform='translate(32 32)'%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%23f87171' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%23fb923c' transform='rotate(51.4)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%23fde047' transform='rotate(102.8)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%234ade80' transform='rotate(154.2)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%2338bdf8' transform='rotate(205.7)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%23818cf8' transform='rotate(257.1)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%23e879f9' transform='rotate(308.5)'/%3E%3Ccircle cx='0' cy='0' r='7.2' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='2'/%3E%3Ccircle cx='0' cy='0' r='2.8' fill='%23f59e0b'/%3E%3C/g%3E%3C/svg%3E">
+<title>七花 〜17文字の不思議な無人島〜 v0.3r</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f294a'/%3E%3Cstop offset='100%25' stop-color='%231e1b4b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23bg)'/%3E%3Cg transform='translate(32,32)'%3E%3Cellipse rx='6.5' ry='14' transform='rotate(0) translate(0,-13)' fill='%23f87171'/%3E%3Cellipse rx='6.5' ry='14' transform='rotate(51.4) translate(0,-13)' fill='%23fb923c'/%3E%3Cellipse rx='6.5' ry='14' transform='rotate(102.8) translate(0,-13)' fill='%23fde047'/%3E%3Cellipse rx='6.5' ry='14' transform='rotate(154.2) translate(0,-13)' fill='%234ade80'/%3E%3Cellipse rx='6.5' ry='14' transform='rotate(205.7) translate(0,-13)' fill='%2338bdf8'/%3E%3Cellipse rx='6.5' ry='14' transform='rotate(257.1) translate(0,-13)' fill='%236366f1'/%3E%3Cellipse rx='6.5' ry='14' transform='rotate(308.5) translate(0,-13)' fill='%23c084fc'/%3E%3Ccircle r='7.5' fill='%23fef08a' stroke='%23f59e0b' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #0b101d;
@@ -376,6 +383,25 @@
     background: linear-gradient(135deg, rgba(251,191,36,0.16), rgba(26,36,61,0.95));
     box-shadow: 0 0 12px rgba(251,191,36,0.28);
   }
+  .inv-card.combo-match {
+    border-color: #c084fc;
+    background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(26,36,61,0.95));
+    box-shadow: 0 0 10px rgba(192,132,252,0.25);
+  }
+  .inv-card.fit-match.combo-match {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(168,85,247,0.22), rgba(26,36,61,0.95));
+    box-shadow: 0 0 14px rgba(251,191,36,0.34), 0 0 8px rgba(192,132,252,0.3);
+  }
+  .badge-combo {
+    background: rgba(168,85,247,0.22); border-color: #c084fc; color: #f3e8ff;
+  }
+  .forge-combo-box {
+    margin-top: 6px; padding: 6px 9px; border-radius: 8px;
+    background: rgba(168,85,247,0.14); border: 1px solid #a855f7;
+    color: #f3e8ff; font-size: 11px; display: none;
+  }
+  .forge-combo-item { margin-top: 2px; line-height: 1.45; }
   .inv-card.fit-over { opacity: 0.68; }
   .forge-tools-bar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -442,6 +468,12 @@
   .forge-result-banner {
     margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 11.5px; display: none;
     background: rgba(74,222,128,0.14); border: 1px solid #4ade80; color: #dcfce7;
+    position: relative; padding-right: 32px;
+  }
+  .forge-result-close {
+    position: absolute; top: 6px; right: 6px;
+    padding: 1px 6px; font-size: 11px; line-height: 1.3;
+    background: rgba(15,23,42,0.65); border-color: rgba(255,255,255,0.22);
   }
   .forge-result-banner.partial { background: rgba(251,191,36,0.14); border-color: #fbbf24; color: #fef9c3; }
   .forge-result-banner.fail { background: rgba(248,113,113,0.14); border-color: #f87171; color: #fee2e2; }
@@ -579,7 +611,7 @@
     <div class="header-bar">
       <div class="title-group">
         <span class="app-title">🏝️ 七花</span>
-        <span class="ver-badge">v0.3p</span>
+        <span class="ver-badge">v0.3r</span>
         <span id="uiDayTime" class="pill pill-gold">1日目 朝</span>
         <span id="uiStepPill" class="pill pill-step" onclick="openStepModal()" title="タップでターン経過のしくみを見る">
           あと<b id="uiStepsLeft">6</b>行動<span style="font-size:10px;opacity:0.85;">(移動0)</span>
@@ -793,6 +825,7 @@
         </div>
         <div class="width-gauge"><div id="forgeWidthFill" class="width-fill" style="width:0%"></div></div>
         <div id="forgePreviewStats" style="font-size:11px; color:#cbd5e1; margin-top:4px;"></div>
+        <div id="forgeComboPreview" class="forge-combo-box"></div>
         <div id="forgePenaltyWarn" style="font-size:11px; color:#fca5a5; margin-top:4px;"></div>
 
         <label class="boost-box" id="forgeBoostLabel">
@@ -826,13 +859,15 @@
           <select id="selForgeFilter" onchange="setForgeFilter(this.value)" style="font-size:11px; padding:4px 6px;">
             <option value="all">絞り込み: すべて</option>
             <option value="fit">✨ JUST FIT候補のみ</option>
+            <option value="combo">⚡ コンボ成立候補のみ</option>
             <option value="mat">OP付き素材のみ</option>
             <option value="weapon">武器のみ</option>
             <option value="armor">防具のみ</option>
           </select>
           <select id="selForgeSort" onchange="setForgeSort(this.value)" style="font-size:11px; padding:4px 6px;">
             <option value="default">並び替え: 入手順</option>
-            <option value="fitFirst">✨ JUST FIT候補優先</option>
+            <option value="fitFirst">✨ JUST FIT・コンボ優先</option>
+            <option value="comboFirst">⚡ コンボ成立優先</option>
             <option value="widthAsc">文字幅が狭い順</option>
             <option value="widthDesc">文字幅が広い順</option>
             <option value="opWidthAsc">移植OP幅が狭い順</option>
@@ -881,7 +916,7 @@
 <div class="modal-backdrop" id="modalSetup">
   <div class="modal-box">
     <h2 class="modal-title">
-      <span>🏝️ 七花 〜17文字の不思議な無人島〜 <span class="ver-badge">v0.3p</span></span>
+      <span>🏝️ 七花 〜17文字の不思議な無人島〜 <span class="ver-badge">v0.3r</span></span>
       <button class="btn-sm btn-primary" onclick="openHelpModal()">？遊び方</button>
     </h2>
     <p style="font-size:11.5px; color:var(--text-muted); margin:0 0 10px 0;">
@@ -972,7 +1007,7 @@
       ① <b>7日間生き残る</b>（7日目の夜を越えると救助が来ます）<br>
       ② <b>七色の花を7種集めてブーケ脱出</b><br>
       ③ <b>島のヌシを3体撃破</b><br><br>
-      <strong>⏳ 行動カウント（v0.3p）</strong><br>
+      <strong>⏳ 行動カウント（v0.3r）</strong><br>
       <b>マップ移動・飛行は行動カウントを消費しません！</b><br>
       探索・戦闘・休憩などで1行動進み、<b>6行動ごとに時間帯（朝→昼→夕→夜）が進みます</b>。周辺探索は1マスにつき1回まで（グレー表示になり、2時間帯経過で復活）。極稀にアビリティの代わりになる<b>超レア異能アクセ</b>が掘り出せることも！<br>
       <b>🌿 隠れる</b>を使うとAP+8に加え、<b>3歩のあいだ移動エンカウントを無効化</b>できます（ピンチ時の帰還や花集めに便利！）。<br><br>
@@ -1288,20 +1323,27 @@ function renderCatBadge(eqOrCat) {
 const WEAPON_BASES = [
   { id:"w_stick", name:"棒", cat:"daily", rarity:"common", atk:5, def:1, spd:5, crit:5, red:1.0, blue:1.0, green:1.0, esc:1.0, tag:"short", desc:"残り16.0文字すべてを盛れる最強の器。", flavor:"ただの木の棒。だが17文字パズルにおいては無限の可能性を秘める。" },
   { id:"w_needle", name:"針", cat:"short", rarity:"uncommon", atk:4, def:0, spd:12, crit:12, red:0.8, blue:1.0, green:1.5, esc:1.1, tag:"short", desc:"超高速攻撃。手数と会心で連鎖を稼ぐ専用。", flavor:"裁縫箱から落ちてきた極細の針。構えると意外と怖い。" },
+  { id:"w_greatsword", name:"大剣", cat:"sword", rarity:"uncommon", atk:15, def:3, spd:4, crit:8, red:1.5, blue:1.0, green:0.8, esc:0.9, desc:"2.0幅の省スペース重剣。赤コマンド＆震撃コンボ向き。", flavor:"無駄のない鉄の大剣。見た目よりコンパクトな文字幅が嬉しい。" },
+  { id:"w_katana", name:"日本刀", cat:"sword", rarity:"rare", atk:16, def:2, spd:11, crit:15, red:1.2, blue:1.1, green:1.3, esc:1.0, critDmg:0.35, desc:"3.0幅の高速名刀。高会心＆会心ダメージ+35%。", flavor:"すっと構えるだけで空気が引き締まる美しい一振り。" },
+  { id:"w_rapier", name:"レイピア", cat:"sword", rarity:"rare", atk:15, def:1, spd:14, crit:16, red:0.9, blue:1.2, green:1.5, esc:1.2, pierce:true, desc:"防御貫通＆超高速の細剣（蜃気楼コンボ対応）。", flavor:"風のように素早い突きを繰り出す洗練された細剣。" },
   { id:"w_twins", name:"双剣", cat:"sword", rarity:"legend", atk:16, def:2, spd:10, crit:12, red:1.2, blue:1.1, green:1.4, esc:1.0, doubleHit:true, desc:"1回の攻撃で2回ヒットする超レア王道武器。", flavor:"2本一組の美しい剣。文字幅2.0で2回攻撃は反則級。" },
   { id:"w_holy", name:"聖剣", cat:"sword", rarity:"legend", atk:20, def:4, spd:7, crit:10, red:1.4, blue:1.2, green:1.0, esc:0.9, healOnHit:5, holy:true, desc:"光属性・高火力・攻撃時にHP+5回復（聖光コンボ対応）。", flavor:"選ばれし者が抜くはずの剣が、なぜか砂浜に刺さっていた。" },
   { id:"w_mura", name:"村正", cat:"sword", rarity:"rare", atk:17, def:0, spd:9, crit:18, red:1.3, blue:0.8, green:1.3, esc:0.9, bleed:true, desc:"高会心・攻撃時に【出血】付与。", flavor:"妖しく光る名刀。振り回すと少し物騒な気分になる。" },
+  { id:"w_staff", name:"賢者の杖", cat:"myth", rarity:"epic", atk:18, def:4, spd:8, crit:11, red:1.1, blue:1.3, green:1.2, esc:1.0, magicBoost:0.30, desc:"4.0幅の王道魔杖。すべての連鎖・奥義追撃ダメージ+30%！", flavor:"魔力をよく通す古木の杖。コンボ軸ビルドの頼もしい土台。" },
+  { id:"w_mjolnir", name:"ミョルニル", cat:"myth", rarity:"legend", atk:29, def:5, spd:6, crit:12, red:1.6, blue:1.1, green:0.9, esc:0.8, lightning:true, desc:"攻撃時35%で【落雷】（【濡れ】敵に2.5倍）を呼ぶ雷神の戦槌！", flavor:"ずっしり重い雷の槌。濡れた敵へ振り下ろすと爽快。" },
   { id:"w_calad", name:"カラドボルグ", cat:"myth", rarity:"epic", atk:28, def:3, spd:5, crit:10, red:1.6, blue:1.0, green:0.8, esc:0.8, shockwave:true, desc:"超高基礎火力・35%で衝撃波追撃。", flavor:"丘を吹き飛ばす伝説の螺旋剣。6.0幅の重みが伊達じゃない。" },
   { id:"w_excal", name:"エクスカリバー", cat:"myth", rarity:"legend", atk:34, def:5, spd:6, crit:14, red:1.7, blue:1.2, green:0.9, esc:0.8, bossBonus:0.4, holy:true, desc:"圧倒的な光属性火力・ヌシ特効(+40%)。", flavor:"誰もが知る約束された勝利の剣。7.0文字使うだけの貫禄。" },
   { id:"w_trident", name:"トライデント", cat:"myth", rarity:"epic", seaOnly:true, atk:25, def:3, spd:9, crit:13, red:1.2, blue:1.4, green:1.3, esc:1.0, wet:true, desc:"【海限定】攻撃時【濡れ】付与＆青緑が得意な海神の三叉槍。", flavor:"波打ち際の奥深くに刺さっていた蒼い三叉槍。" },
+  { id:"w_harp", name:"セイレーンの竪琴", cat:"myth", rarity:"epic", seaOnly:true, atk:21, def:5, spd:11, crit:12, red:1.0, blue:1.5, green:1.3, esc:1.1, wet:true, healOnHit:6, song:true, desc:"【海限定】波音で【濡れ】付与＆HP+6回復（絆の合奏曲コンボ対応）。", flavor:"奏でると穏やかな波の調べが響く美しい竪琴。" },
   { id:"w_nunu", name:"ﾇﾇ剣", cat:"sword", rarity:"rare", patimon:true, atk:13, def:1, spd:10, crit:11, red:1.1, blue:1.1, green:1.3, esc:1.0, doubleHit:true, desc:"双剣と同じ2.0幅！2回ヒット＆パチモン補正。", flavor:"パッと見は双剣だが、よく見ると半角の『ﾇﾇ』である。" },
-  { id:"w_dog", name:"聖犬", cat:"daily", rarity:"rare", patimon:true, atk:14, def:2, spd:9, crit:14, red:1.2, blue:1.0, green:1.2, esc:1.1, bleed:true, desc:"聖剣と空目する。噛みつき【出血】＋勝利時砥粉UP。", flavor:"ワン！と鳴く聖なる犬。剣ではないが立派な武器枠。" },
-  { id:"w_mayor", name:"村長", cat:"daily", rarity:"rare", patimon:true, atk:13, def:5, spd:6, crit:8, red:1.0, blue:1.4, green:0.9, esc:1.0, healOnHit:6, desc:"村正の偽物。攻撃時HP+6回復＆堅実な戦い。", flavor:"名刀だと思って拾ったら、どこかの村の偉い人だった。" },
-  { id:"w_gung_h", name:"ｸﾞﾝｸﾞﾆﾙ", cat:"myth", rarity:"epic", patimon:true, atk:20, def:2, spd:11, crit:12, red:1.2, blue:1.2, green:1.3, esc:1.0, pierce:true, desc:"3.5幅の省スペース槍。敵の防御を無視して貫く。", flavor:"半角圧縮された神槍。ポケットに入るサイズ感。" },
+  { id:"w_dog", name:"聖犬", cat:"daily", rarity:"rare", patimon:true, atk:14, def:2, spd:9, crit:14, red:1.2, blue:1.0, green:1.2, esc:1.1, bleed:true, desc:"聖剣と空目する。噛みつき【出血】＋たまに砥粉を咥えてくる。", flavor:"ワン！と鳴く聖なる犬。剣ではないが立派な武器枠。" },
+  { id:"w_mayor", name:"村長", cat:"daily", rarity:"rare", patimon:true, atk:13, def:5, spd:6, crit:8, red:1.0, blue:1.4, green:0.9, esc:1.0, healOnHit:6, desc:"村正の偽物。村の予算でHP回復＆堅実な戦い。", flavor:"名刀だと思って拾ったら、どこかの村の偉い人だった。" },
+  { id:"w_gung_h", name:"ｸﾞﾝｸﾞﾆﾙ", cat:"myth", rarity:"epic", patimon:true, atk:20, def:2, spd:11, crit:12, red:1.2, blue:1.2, green:1.3, esc:1.0, pierce:true, desc:"3.5幅の省スペース槍。必中＆防御無視。", flavor:"半角圧縮された神槍。ポケットに入るサイズ感。" },
   { id:"w_excal_h", name:"ｴｸｽｶﾘﾊﾞｰ", cat:"myth", rarity:"legend", patimon:true, atk:24, def:4, spd:9, crit:14, red:1.4, blue:1.2, green:1.2, esc:1.0, desc:"4.0幅の半角聖剣！バイト圧縮ビルドの星。", flavor:"本家より3.0文字も軽い。なぜか少し画質が荒い。" },
-  { id:"w_gungso", name:"グングニソ", cat:"myth", rarity:"rare", patimon:true, atk:18, def:2, spd:8, crit:9, red:1.2, blue:1.3, green:1.0, esc:1.0, confuse:true, desc:"攻撃時、確率で敵を混乱させ反撃を弱める。", flavor:"末尾が『ル』ではなく『ソ』。気づいた敵は混乱する。" },
-  { id:"w_excal_b", name:"エクスカリハ”ー", cat:"myth", rarity:"epic", patimon:true, atk:25, def:3, spd:6, crit:11, red:1.5, blue:1.1, green:0.8, esc:0.9, pierce:true, desc:"濁点がちぎれて8.0幅。防御無視の重撃。", flavor:"本家より無駄に1.0文字多いが、敵の守りごとぶち抜く。" },
-  { id:"w_roto", name:"□トのつるぎ", cat:"sword", rarity:"legend", patimon:true, atk:24, def:4, spd:8, crit:13, red:1.4, blue:1.2, green:1.1, esc:1.0, dropBonus:0.45, desc:"6.0幅の伝説級パチモン！砥粉＆ドロップ率が跳ね上がる。", flavor:"1文字目だけ不自然に四角く削り取られた伝説の剣。大人の事情を感じる。" },
+  { id:"w_gungso", name:"グングニソ", cat:"myth", rarity:"rare", patimon:true, atk:18, def:2, spd:8, crit:9, red:1.2, blue:1.3, green:1.0, esc:1.0, confuse:true, desc:"攻撃時、確率で敵を混乱（反撃弱体化）させる。", flavor:"末尾が『ル』ではなく『ソ』。気づいた敵は混乱する。" },
+  { id:"w_excal_b", name:"エクスカリハ”ー", cat:"myth", rarity:"epic", patimon:true, atk:25, def:3, spd:6, crit:11, red:1.5, blue:1.1, green:0.8, esc:0.9, stripBuff:true, desc:"濁点がちぎれて8.0幅。敵の防御の濁点を引きちぎる。", flavor:"本家より無駄に1.0文字多いが、敵のバフも一緒に引きちぎる。" },
+  { id:"w_roto", name:"□トのつるぎ", cat:"sword", rarity:"legend", patimon:true, atk:24, def:4, spd:8, crit:13, red:1.4, blue:1.2, green:1.1, esc:1.0, dropBonus:0.45, desc:"6.0幅の伝説級パチモン！頭文字が伏せられているが砥粉＆ドロップ率が跳ね上がる。", flavor:"1文字目だけ不自然に四角く削り取られた伝説の剣。大人の事情を感じる。" },
+  { id:"w_excal_p", name:"ﾓﾉﾎｼｻﾞｵ", cat:"daily", rarity:"rare", patimon:true, atk:17, def:2, spd:10, crit:14, red:1.2, blue:1.2, green:1.3, esc:1.1, desc:"4.5幅の半角日用品！名刀っぽいが実態は洗濯物干し竿。", flavor:"長いのでリーチが抜群。ついでに濡れた服も干せる。" },
   { id:"w_longdog", name:"ロングイヌのヤリ", cat:"myth", rarity:"epic", patimon:true, atk:22, def:2, spd:10, crit:12, red:1.2, blue:1.0, green:1.4, esc:1.1, hasteOnHit:true, desc:"緑コマンド特化＆スピード重視の長い槍。", flavor:"胴が異様に長い犬。槍として構えるとよく伸びる。" },
   { id:"w_chicken", name:"マサムネ（鶏むね肉）", cat:"daily", rarity:"rare", patimon:true, atk:18, def:4, spd:7, crit:8, red:1.3, blue:1.2, green:0.9, esc:0.9, healOnHit:8, desc:"高タンパク。攻撃するたびにHP+8回復。", flavor:"スーパーのパック入り。筋トレ勢に大人気。" },
   /* 日用品カテゴリ拡充 */
@@ -1312,6 +1354,8 @@ const WEAPON_BASES = [
   { id:"w_pan", name:"フライパン", cat:"daily", rarity:"uncommon", atk:16, def:6, spd:6, crit:12, red:1.3, blue:1.3, green:0.9, esc:1.0, desc:"攻防に優れた王道日用品。赤も青も安定して強い。", flavor:"テフロン加工済み。弾き返すときのカーンという音が爽快。" },
   { id:"w_mop", name:"デッキブラシ", cat:"daily", rarity:"uncommon", atk:16, def:3, spd:9, crit:10, red:1.1, blue:1.1, green:1.3, esc:1.1, wet:true, desc:"リーチの長い日用品。攻撃時【濡れ】付与。", flavor:"船の甲板を磨く用の硬派なブラシ。水しぶきが飛ぶ。" },
   { id:"w_kettle", name:"熱々のやかん", cat:"daily", rarity:"rare", atk:19, def:3, spd:7, crit:11, red:1.4, blue:1.1, green:0.9, esc:1.0, burn:true, desc:"攻撃時【火傷】を付与するアツアツ日用品。", flavor:"なぜか常に沸騰している不思議なお湯入りやかん。" },
+  { id:"w_wrench", name:"モンキーレンチ", cat:"daily", rarity:"uncommon", atk:19, def:5, spd:6, crit:10, red:1.4, blue:1.3, green:0.9, esc:1.0, armorBreak:true, desc:"赤青両用の頑丈な日用品。35%で敵の反撃を20%弱体化！", flavor:"工具箱から出てきた重量級レンチ。ボルトも装甲も緩める。" },
+  { id:"w_scissors", name:"裁ちばさみ", cat:"short", rarity:"rare", atk:16, def:1, spd:12, crit:17, red:1.0, blue:1.0, green:1.5, esc:1.1, bleed:true, doubleHit:true, desc:"2回ヒット＆【出血】付与の超鋭利な小型武器！", flavor:"布をスパスパ切るための名品。手芸部の魂が宿る。" },
   { id:"w_crab", name:"カニほじるやつ", cat:"daily", rarity:"uncommon", atk:14, def:1, spd:9, crit:15, red:1.0, blue:1.3, green:1.2, esc:1.1, pierce:true, desc:"防御貫通100%＆高会心の日用品。", flavor:"カニの身を無言でほじくり出す金属棒。装甲もほじる。" },
   { id:"w_lid", name:"鉄の鍋蓋", cat:"daily", rarity:"uncommon", atk:10, def:12, spd:4, crit:5, red:0.8, blue:1.6, green:0.7, esc:0.9, desc:"武器なのに防御大幅UP＆青コマンド特化。", flavor:"実家の台所から転移してきた重厚な鍋蓋。" },
   { id:"w_negi", name:"特売のネギ", cat:"daily", rarity:"common", atk:11, def:1, spd:11, crit:10, red:0.9, blue:1.1, green:1.4, esc:1.2, curePoison:true, desc:"良い香り。攻撃時25%で自分の毒を解除＆高速。", flavor:"1束98円。振るとシャキッといい音がする。" },
@@ -1359,6 +1403,13 @@ const PREFIXES = [
   { id:"p_gale", name:"連撃の", rarity:"rare", green:0.20, extraStrike:true, desc:"緑+20%＆40%で追加ヒット（状態異常起爆＆疾風迅雷に最適）", flavor:"流れるような連撃を繰り出す達人の技。" },
   { id:"p_star", name:"星屑の", rarity:"rare", crit:10, starFollow:true, desc:"会心+10%＆会心時に星屑の追撃（メテオの起点）", flavor:"振るたびに光の粒が舞い散る幻想的な付与。" },
   { id:"p_blood", name:"紅に染まる", rarity:"rare", bleed:true, lifesteal:0.15, desc:"【出血】付与＆出血敵を攻撃するとHP吸収（円舞曲の起点）", flavor:"鋭い斬れ味で敵の活力を奪い取る。" },
+  { id:"p_vamp", name:"吸血の", rarity:"rare", atk:4, bleed:true, lifesteal:0.20, desc:"3.0幅・ATK+4＆【出血】付与＆出血敵から20%HP吸収（円舞曲の起点）", flavor:"戦うほど活力がみなぎる真紅の付与。" },
+  { id:"p_blazing", name:"爆炎の", rarity:"rare", atk:6, burn:true, red:0.20, sparkFollow:true, desc:"ATK+6＆赤+20%＆【火傷】付与＆30%で火の粉追撃（紅蓮の業火の起点）", flavor:"激しい火の粉を散らす高火力な炎の上位付与。" },
+  { id:"p_frostbite", name:"吹雪の", rarity:"rare", def:5, freeze:true, blue:0.15, icicleFollow:true, desc:"DEF+5＆青+15%＆【凍結】付与＆30%で氷柱追撃（雪崩落としの起点）", flavor:"凍てつく吹雪を呼び、敵の動きを封じ込める。" },
+  { id:"p_moon", name:"月光の", rarity:"rare", spd:6, crit:8, moon:true, desc:"SPD+6＆会心+8%＆夕方・夜は与ダメ+25%（月華の連舞の起点）", flavor:"月明かりを浴びて静かに冴えわたる蒼銀の付与。" },
+  { id:"p_sun", name:"太陽の", rarity:"rare", atk:7, hp:15, sun:true, desc:"ATK+7＆HP+15＆朝・昼は与ダメ+25%＆HP+5回復（陽炎の閃光の起点）", flavor:"真昼の日差しのように明るく力強い黄金の付与。" },
+  { id:"p_echo", name:"共鳴する", rarity:"epic", chainMult:0.25, buddySync:true, desc:"連鎖ダメ+25%＆バディの援護攻撃・防御+30%（絆の合奏曲の起点）", flavor:"相棒の呼吸と響き合い、二人の力を何倍にも高める。" },
+  { id:"p_phantom", name:"幻影の", rarity:"epic", spd:10, esc:0.25, phantomDodge:0.15, desc:"SPD+10＆逃走+25%＆攻撃時に回避率+15%（蜃気楼の残影の起点）", flavor:"揺らめく残像で敵の目を惑わす幻惑の付与。" },
   { id:"p_end", name:"終焉の", rarity:"epic", execute:true, atk:6, desc:"敵HP35%以下でダメージ1.8倍＆ATK+6", flavor:"弱った敵にとどめを刺す滅びの二つ名。" },
   { id:"p_dragon", name:"古竜を討つ", rarity:"epic", bossBonus:0.5, atk:8, desc:"ヌシ・強敵へのダメージ+50%＆ATK+8", flavor:"伝説の竜討伐の称号。" },
   /* 海エリア限定OP */
@@ -1379,6 +1430,8 @@ const PREFIXES = [
 const SUFFIXES = [
   { id:"s_kai", name:"改", rarity:"rare", atkPct:0.15, def:3, desc:"1.0幅・この装備の基本ステ+15%＆DEF+3", flavor:"改造済みの証。安定して強い。" },
   { id:"s_shin", name:"真", rarity:"rare", crit:8, red:0.08, blue:0.08, green:0.08, desc:"1.0幅・会心+8%＆赤青緑の適性すべて+8%", flavor:"本物っぽい貫禄が出る一文字。" },
+  { id:"s_kage", name:"影", rarity:"rare", spd:5, crit:5, shadowStrike:true, desc:"1.0幅・SPD+5＆会心+5%＆25%で影分身追撃（蜃気楼コンボ対応）", flavor:"本体より一瞬遅れて斬り込む影の一撃。" },
+  { id:"s_sou", name:"双", rarity:"epic", atk:4, dualResonance:true, desc:"1.0幅・ATK+4＆両手に武器装備中で最終ダメージ+15%！", flavor:"二刀流の極意を刻んだ一文字。" },
   { id:"s_kiwami", name:"極", rarity:"epic", chainMult:0.25, atk:5, desc:"1.0幅・連鎖ダメージ+25%＆ATK+5", flavor:"極めし者の一文字。" },
   { id:"s_zero", name:"零式", rarity:"epic", spd:8, firstTurnBoost:true, desc:"2.0幅・SPD+8＆戦闘1ターン目のダメージ1.45倍！", flavor:"試作機ナンバー。初動のキレが違う。" },
   { id:"s_omega", name:"無限", rarity:"epic", chainMult:0.20, crit:6, desc:"2.0幅・会心+6%＆連鎖ダメージ+20%", flavor:"終わりなきコンボを夢見る者の二文字。" },
@@ -1393,6 +1446,11 @@ const SUFFIXES = [
   { id:"s_counter", name:"《鉄壁のカウンター》", rarity:"legend", comboFinisher:true, desc:"10.0幅！青コマンド時・『鉄壁の』併用・またはじゃんけん負け時にDEF×2.3の衝撃波反撃！", flavor:"鉄壁の構えから放つ渾身のカウンター奥義。不利な局面でも牙を剥く。" },
   { id:"s_breeze", name:"《蒼穹の疾風迅雷》", rarity:"epic", comboFinisher:true, desc:"9.0幅！緑コマンド時または『疾風の』『連撃の』併用で2連風斬り＆回避UP！", flavor:"目にも留まらぬ速さで斬り抜ける王道スピード奥義。" },
   { id:"s_judgment", name:"《聖光の裁き》", rarity:"legend", comboFinisher:true, desc:"7.0幅！『聖なる』または聖剣・聖衣併用で聖光の大追撃(1.85倍)＆HP+15回復！", flavor:"天より降り注ぐ眩い光が敵を討ち、味方を癒やす。" },
+  { id:"s_lunar", name:"《月華の連舞》", rarity:"legend", comboFinisher:true, desc:"7.0幅！『月光の』併用または夕方・夜に月光2連撃(計1.9倍)！", flavor:"月下に舞い散る銀の連撃。夜の海辺で特に映える。" },
+  { id:"s_solar", name:"《陽炎の閃光》", rarity:"legend", comboFinisher:true, desc:"7.0幅！『太陽の』併用または朝・昼に閃光追撃(1.95倍)＆回避率+25%！", flavor:"眩い光の閃きで敵の目をくらませる王道の光奥義。" },
+  { id:"s_symphony", name:"《絆の合奏曲》", rarity:"legend", comboFinisher:true, desc:"7.0幅！『共鳴する』『セイレーンの竪琴』『エンゲージリング』併用で2連追撃＆互いHP+12！", flavor:"バディと息を合わせて奏でる奇跡の連携フィナーレ。" },
+  { id:"s_mirage", name:"《蜃気楼の残影》", rarity:"epic", comboFinisher:true, desc:"8.0幅！『幻影の』『影』またはレイピア・ステルス機併用で残影2連撃＆回避率+30%！", flavor:"いくつもの残像が同時に襲いかかり、敵の反撃をかわす。" },
+  { id:"s_quake", name:"《大地砕きの震撃》", rarity:"legend", comboFinisher:true, desc:"9.0幅！赤コマンド時、または『剛力の』『妙に重い』『大剣』『消防車』『錆びた錨』併用で防御無視2.1倍震撃！", flavor:"地面ごと叩き割る豪快な重撃奥義。硬い敵に効果抜群。" },
   { id:"s_tsunami", name:"《渦潮の大激流》", rarity:"legend", seaOnly:true, comboFinisher:true, desc:"【海限定】8.0幅！【濡れ】消費で怒涛の2.2倍激流＆敵反撃30%軽減！", flavor:"海神が巻き起こす巨大な渦潮が敵を飲み込む海限定奥義。" },
   /* 一点豪華のトンチキ伝説奥義 */
   { id:"s_sneeze", name:"《雷神のくしゃみ》", rarity:"legend", comboFinisher:true, desc:"9.0幅！【濡れ】を消費して【落雷】3連発（計約2.0倍ダメ）！", flavor:"ハックショイ！と島中に響き渡る規格外の接尾辞。乾いていると不発。" }
@@ -1640,7 +1698,7 @@ function createInitialState(keepProfile = false) {
   const starterAcc = createEquip("acc", "acc_misanga");
 
   const st = {
-    version: "0.3p",
+    version: "0.3r",
     day: 1,
     timeIdx: 0,
     stepsInTurn: 0,
@@ -1700,7 +1758,7 @@ function createInitialState(keepProfile = false) {
 /* 旧セーブデータ読み込み時のフィールド補完 */
 function ensureStateDefaults(st) {
   if (!st) return;
-  st.version = "0.3p";
+  st.version = "0.3r";
   if (typeof st.gameOver !== "boolean") st.gameOver = false;
   if (st.player && typeof st.player.hideSteps !== "number") st.player.hideSteps = 0;
   if (st.map && !st.map.exploredTiles) st.map.exploredTiles = {};
@@ -2039,6 +2097,7 @@ function movePlayer(dx, dy) {
     showToast("🌊 海に入るには『人魚姫』『飛行』または『潜水服』『魔法のシュノーケル』が必要です");
     return;
   }
+  hideForgeResultBanner();
   state.x = nx; state.y = ny;
   const wasStealth = (state.player.hideSteps || 0) > 0;
   if (wasStealth) {
@@ -2140,6 +2199,7 @@ function doExplore() {
     return;
   }
   if (state.player.ap < 3) { showToast("APが足りません（ひと休みしよう）"); return; }
+  hideForgeResultBanner();
   state.player.ap -= 3;
   state.map.exploredTiles[`${state.x},${state.y}`] = getTimeSlot();
   const bKey = state.map.tiles[state.y][state.x];
@@ -2369,9 +2429,9 @@ function generateRandomEquip(biome) {
     const allowedW = isWater ? WEAPON_BASES : WEAPON_BASES.filter(w => !w.seaOnly);
     let pool = allowedW;
     if (biome === "sea") pool = WEAPON_BASES.filter(w => w.seaOnly || ["w_mop","w_umbrella","w_crab"].includes(w.id));
-    else if (biome === "ruin") pool = allowedW.filter(w => ["w_fire","w_stealth","w_pan","w_kettle","w_negi","w_slipper","w_lid","w_crab","w_chicken","w_broom","w_umbrella","w_ladle","w_rollingpin","w_mop"].includes(w.id));
-    else if (biome === "desert") pool = allowedW.filter(w => ["w_excal","w_calad","w_excal_h","w_gung_h","w_excal_b","w_roto","w_nunu"].includes(w.id));
-    else if (biome === "snow") pool = allowedW.filter(w => ["w_mura","w_mayor","w_holy","w_dog","w_twins","w_longdog","w_kettle"].includes(w.id));
+    else if (biome === "ruin") pool = allowedW.filter(w => ["w_fire","w_stealth","w_pan","w_kettle","w_wrench","w_scissors","w_excal_p","w_negi","w_slipper","w_lid","w_crab","w_chicken","w_broom","w_umbrella","w_ladle","w_rollingpin","w_mop"].includes(w.id));
+    else if (biome === "desert") pool = allowedW.filter(w => ["w_excal","w_calad","w_mjolnir","w_staff","w_greatsword","w_excal_h","w_gung_h","w_excal_b","w_roto","w_nunu"].includes(w.id));
+    else if (biome === "snow") pool = allowedW.filter(w => ["w_mura","w_katana","w_rapier","w_staff","w_mayor","w_holy","w_dog","w_twins","w_longdog","w_kettle"].includes(w.id));
     const patiPool = allowedW.filter(w => w.patimon);
     if (hasAcc("acc_mono") && patiPool.length && Math.random() < 0.35) {
       base = pick(patiPool);
@@ -2529,6 +2589,7 @@ function confirmChallengeTrialBoss() {
 }
 
 function startBattle(enemyObj, bossKey) {
+  hideForgeResultBanner();
   const firstIntent = pickEnemyIntent(enemyObj.tendency);
   battle = {
     ...enemyObj,
@@ -2697,15 +2758,21 @@ function battleTurn(cmd) {
     ...(state.equip.right ? [...state.equip.right.prefixes, ...state.equip.right.suffixes] : []),
     ...(state.equip.left ? [...state.equip.left.prefixes, ...state.equip.left.suffixes] : [])
   ];
+  const baseRTop = state.equip.right ? getBaseObj(state.equip.right) : null;
+  const baseLTop = state.equip.left ? getBaseObj(state.equip.left) : null;
   let ratioMult = 1.0;
   if (hasAcc("acc_ratio") && rEv && lEv) {
     const sumW = rEv.width + lEv.width;
     if (sumW >= 30.0 - 0.001) ratioMult = 2.0;
   }
+  const staffBonus = (baseRTop?.magicBoost || 0) + (baseLTop?.magicBoost || 0);
   const kiwamiMult = (allParts.includes("s_kiwami") ? 1.25 : 1.0)
     * (allParts.includes("s_omega") ? 1.20 : 1.0)
-    * (allParts.includes("p_magic") ? 1.20 : 1.0);
+    * (allParts.includes("p_magic") ? 1.20 : 1.0)
+    * (allParts.includes("p_echo") ? 1.25 : 1.0)
+    * (1 + staffBonus);
   const chainMult = ratioMult * kiwamiMult;
+  const buddySyncMult = allParts.includes("p_echo") ? 1.30 : 1.0;
 
   addBattleLog(`━━ TURN ${battle.turn} ━━`, "bt-turn-hdr");
 
@@ -2754,12 +2821,18 @@ function battleTurn(cmd) {
         const baseL = state.equip.left ? getBaseObj(state.equip.left) : null;
         const baseA = state.equip.armor ? getBaseObj(state.equip.armor) : null;
         const isHolyBuild = allParts.includes("p_holy") || (baseR && baseR.holy) || (baseL && baseL.holy) || (baseA && baseA.holy);
+        const isNight = state.timeIdx >= 2;
+        const isDaytime = state.timeIdx <= 1;
+        const isSymphonyReady = allParts.includes("p_echo") || (baseR && baseR.song) || (baseL && baseL.song) || hasAcc("acc_ring");
+        const isMirageReady = allParts.includes("p_phantom") || allParts.includes("s_kage") || ["w_rapier","w_stealth"].includes(baseR?.id) || ["w_rapier","w_stealth"].includes(baseL?.id);
+        const isQuakeReady = cmd === "red" || allParts.includes("p_might") || allParts.includes("p_heavy") || ["w_greatsword","w_fire","w_anchor"].includes(baseR?.id) || ["w_greatsword","w_fire","w_anchor"].includes(baseL?.id);
 
         let byteMult = 1.0;
         if (hasAcc("acc_byte")) {
           const hc = (rEv ? rEv.halfChars : 0) + (lEv ? lEv.halfChars : 0) + (aEv ? aEv.halfChars : 0);
           byteMult += hc * 0.04;
         }
+        if (allParts.includes("s_sou") && rEv && lEv) byteMult *= 1.15;
 
         const hits = ((baseR && baseR.doubleHit) ? 2 : 1) + (allParts.includes("p_gale") && Math.random() < 0.40 ? 1 : 0);
         for (let h = 0; h < hits; h++) {
@@ -2775,6 +2848,8 @@ function battleTurn(cmd) {
           if (allParts.includes("p_end") && battle.hp <= battle.maxHp * 0.35) dmg = Math.round(dmg * 1.8);
           if (battle.bossKey && allParts.includes("p_dragon")) dmg = Math.round(dmg * 1.5);
           if (battle.bossKey && baseR && baseR.bossBonus) dmg = Math.round(dmg * (1 + baseR.bossBonus));
+          if (allParts.includes("p_moon") && isNight) dmg = Math.round(dmg * 1.25);
+          if (allParts.includes("p_sun") && isDaytime) dmg = Math.round(dmg * 1.25);
           if (battle.turn === 1 && allParts.includes("s_zero")) {
             dmg = Math.round(dmg * 1.45);
             if (h === 0) addBattleLog("⚡ 『零式』初動ブースト！1ターン目の威力1.45倍！", "log-chain");
@@ -2785,15 +2860,18 @@ function battleTurn(cmd) {
           addBattleLog(`⚔️ 『${rEv ? rEv.name : "素手"}』の${h > 0 ? "連撃" : "一撃"}！ ${dmg}ダメージ${isCrit ? " 💥会心!!" : ""}`, isCrit ? "log-chain" : "");
 
           // 武器＆OPのヒット時回復・デバフ解除
-          let hitHeal = (baseR && baseR.healOnHit ? baseR.healOnHit : 0) + (allParts.includes("p_holy") ? 5 : 0);
+          let hitHeal = (baseR && baseR.healOnHit ? baseR.healOnHit : 0)
+            + (allParts.includes("p_holy") ? 5 : 0)
+            + (allParts.includes("p_sun") && isDaytime ? 5 : 0);
           if (hitHeal > 0) {
             state.player.hp = Math.min(pSt.maxHp, state.player.hp + hitHeal);
             addBattleLog(`✨ 光と活力の回復！ HP+${hitHeal}`, "log-good");
           }
-          if (battle.bleed && allParts.includes("p_blood")) {
-            const drain = Math.max(2, Math.round(dmg * 0.15));
+          if (battle.bleed && (allParts.includes("p_blood") || allParts.includes("p_vamp"))) {
+            const rate = (allParts.includes("p_blood") ? 0.15 : 0) + (allParts.includes("p_vamp") ? 0.20 : 0);
+            const drain = Math.max(2, Math.round(dmg * rate));
             state.player.hp = Math.min(pSt.maxHp, state.player.hp + drain);
-            addBattleLog(`🩸 紅に染まる吸収！ HP+${drain}`, "log-good");
+            addBattleLog(`🩸 鮮血吸収！ HP+${drain}`, "log-good");
           }
           if (baseR && baseR.curePoison && state.player.ailments.poison && Math.random() < 0.25) {
             state.player.ailments.poison = false;
@@ -2802,6 +2880,13 @@ function battleTurn(cmd) {
           if (h === 0 && baseR && baseR.confuse && Math.random() < 0.30) {
             battle.enemyAtkDebuff *= 0.78;
             addBattleLog("😵 『グングニソ』の違和感で敵が混乱！反撃弱体化！", "log-good");
+          }
+          if (h === 0 && baseR && baseR.armorBreak && Math.random() < 0.35) {
+            battle.enemyAtkDebuff *= 0.80;
+            addBattleLog("🔧 『モンキーレンチ』で敵の調子を狂わせた！反撃20%弱体化！", "log-good");
+          }
+          if (h === 0 && allParts.includes("p_phantom")) {
+            battle.enemyMissBonus += 0.15;
           }
 
           // ① 状態異常消費起爆コンボ（すでに付いている状態異常を消費して奥義発動）
@@ -2905,21 +2990,87 @@ function battleTurn(cmd) {
             const m = `🌟 [${chain}連鎖] 《聖光の裁き》天よりの光柱 ${jDmg}ダメ＆HP+15回復！`;
             addBattleLog(m, "log-chain"); addLog(m, "chain");
           }
+          if (chain < 8 && h === 0 && allParts.includes("s_lunar") && (allParts.includes("p_moon") || isNight)) {
+            let lTot = 0;
+            for (let k = 0; k < 2 && chain < 8; k++) {
+              chain++;
+              const lDmg = Math.round(pSt.atk * (isNight ? 1.05 : 0.95) * chainMult);
+              battle.hp = Math.max(0, battle.hp - lDmg); totalDmg += lDmg; lTot += lDmg;
+            }
+            const m = `🌙 [${chain}連鎖] 《月華の連舞》蒼銀の2連舞！計 ${lTot}ダメージ！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && h === 0 && allParts.includes("s_solar") && (allParts.includes("p_sun") || isDaytime)) {
+            chain++;
+            const sDmg = Math.round(pSt.atk * (isDaytime ? 2.05 : 1.90) * chainMult);
+            battle.hp = Math.max(0, battle.hp - sDmg); totalDmg += sDmg;
+            battle.enemyMissBonus += 0.25;
+            const m = `☀️ [${chain}連鎖] 《陽炎の閃光》眩い閃光 ${sDmg}ダメ＆回避率UP！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && h === 0 && allParts.includes("s_symphony") && isSymphonyReady && !state.buddy.downed) {
+            let syTot = 0;
+            for (let k = 0; k < 2 && chain < 8; k++) {
+              chain++;
+              const syDmg = Math.round(pSt.atk * 0.93 * chainMult);
+              battle.hp = Math.max(0, battle.hp - syDmg); totalDmg += syDmg; syTot += syDmg;
+            }
+            state.player.hp = Math.min(pSt.maxHp, state.player.hp + 12);
+            state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + 12);
+            const m = `🎶 [${chain}連鎖] 《絆の合奏曲》${state.buddy.name}との2連連携 ${syTot}ダメ＆互いHP+12！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && h === 0 && allParts.includes("s_mirage") && isMirageReady) {
+            let mrTot = 0;
+            for (let k = 0; k < 2 && chain < 8; k++) {
+              chain++;
+              const mrDmg = Math.round(pSt.atk * 0.88 * chainMult);
+              battle.hp = Math.max(0, battle.hp - mrDmg); totalDmg += mrDmg; mrTot += mrDmg;
+            }
+            battle.enemyMissBonus += 0.30;
+            const m = `🪞 [${chain}連鎖] 《蜃気楼の残影》残像2連撃 ${mrTot}ダメ＆回避率+30%！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && h === 0 && allParts.includes("s_quake") && isQuakeReady) {
+            chain++;
+            const qDmg = Math.round(pSt.atk * 2.10 * chainMult);
+            battle.hp = Math.max(0, battle.hp - qDmg); totalDmg += qDmg;
+            const m = `🪨 [${chain}連鎖] 《大地砕きの震撃》防御無視の大震撃 ${qDmg}ダメージ！`;
+            addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
 
           // ③ 状態異常の付与（次のヒットや次ターンの起爆起点になる）
           if (allParts.includes("p_wet") || allParts.includes("p_ocean") || (baseR && baseR.wet)) battle.wet = true;
-          if (allParts.includes("p_blood") || allParts.includes("p_abyss") || (baseR && baseR.bleed)) battle.bleed = true;
-          if (allParts.includes("p_fire") || (baseR && baseR.burn)) battle.burn = true;
-          if (allParts.includes("p_ice") || (baseR && baseR.freeze)) battle.freeze = true;
+          if (allParts.includes("p_blood") || allParts.includes("p_vamp") || allParts.includes("p_abyss") || (baseR && baseR.bleed)) battle.bleed = true;
+          if (allParts.includes("p_fire") || allParts.includes("p_blazing") || (baseR && baseR.burn)) battle.burn = true;
+          if (allParts.includes("p_ice") || allParts.includes("p_frostbite") || (baseR && baseR.freeze)) battle.freeze = true;
           if (allParts.includes("p_poison") || allParts.includes("p_abyss")) battle.poison = true;
 
           // ④ その他の追撃・連鎖
-          if (chain < 8 && allParts.includes("p_thunder") && Math.random() < 0.38) {
+          if (chain < 8 && (allParts.includes("p_thunder") || (baseR && baseR.lightning)) && Math.random() < 0.38) {
             chain++;
             const zDmg = Math.round(pSt.atk * (battle.wet ? 2.5 : 1.1) * chainMult);
             battle.hp = Math.max(0, battle.hp - zDmg); totalDmg += zDmg;
             const m = `⚡ [${chain}連鎖] 落雷！${battle.wet ? "【濡れ特効2.5倍！】" : ""} ${zDmg}ダメージ！`;
             addBattleLog(m, "log-chain"); addLog(m, "chain");
+          }
+          if (chain < 8 && allParts.includes("p_blazing") && Math.random() < 0.30) {
+            chain++;
+            const spDmg = Math.round(pSt.atk * 0.72 * chainMult);
+            battle.hp = Math.max(0, battle.hp - spDmg); totalDmg += spDmg;
+            addBattleLog(`🔥 [${chain}連鎖] 『爆炎の』火の粉追撃！ ${spDmg}ダメージ！`, "log-chain");
+          }
+          if (chain < 8 && allParts.includes("p_frostbite") && Math.random() < 0.30) {
+            chain++;
+            const icDmg = Math.round(pSt.atk * 0.72 * chainMult);
+            battle.hp = Math.max(0, battle.hp - icDmg); totalDmg += icDmg;
+            addBattleLog(`❄️ [${chain}連鎖] 『吹雪の』氷柱追撃！ ${icDmg}ダメージ！`, "log-chain");
+          }
+          if (chain < 8 && allParts.includes("s_kage") && Math.random() < 0.25) {
+            chain++;
+            const shDmg = Math.round(pSt.atk * 0.80 * chainMult);
+            battle.hp = Math.max(0, battle.hp - shDmg); totalDmg += shDmg;
+            addBattleLog(`👤 [${chain}連鎖] 『影』分身追撃！ ${shDmg}ダメージ！`, "log-chain");
           }
           if (chain < 8 && baseR && baseR.shockwave && Math.random() < 0.35) {
             chain++;
@@ -2964,7 +3115,7 @@ function battleTurn(cmd) {
 
         if (!state.buddy.downed && battle.hp > 0) {
           const bEv = state.equip.buddy ? evalEquip(state.equip.buddy) : null;
-          const bDmg = Math.max(4, Math.round(((bEv ? bEv.atk : 8) + 6) * (hasAb("ab_share") ? 1.45 : 1.0)));
+          const bDmg = Math.max(4, Math.round(((bEv ? bEv.atk : 8) + 6) * (hasAb("ab_share") ? 1.45 : 1.0) * buddySyncMult));
           battle.hp = Math.max(0, battle.hp - bDmg);
           const bm = `🤝 ${state.buddy.name}の援護『${bEv ? bEv.name : "素手"}』！ ${bDmg}ダメージ！`;
           addBattleLog(bm, "log-buddy"); addLog(bm, "buddy");
@@ -3011,7 +3162,7 @@ function battleTurn(cmd) {
         let buddyGuard = 0;
         if (battle.lastLose && !state.buddy.downed) {
           const bEv = state.equip.buddy ? evalEquip(state.equip.buddy) : null;
-          buddyGuard = Math.max(4, Math.round(((bEv ? bEv.atk : 8) + 6) * (hasAb("ab_share") ? 1.45 : 1.0)));
+          buddyGuard = Math.max(4, Math.round(((bEv ? bEv.atk : 8) + 6) * (hasAb("ab_share") ? 1.45 : 1.0) * buddySyncMult));
           addBattleLog(`🤝 ${state.buddy.name}が『${bEv ? bEv.name : "素手"}』で割り込みガード！(被ダメ -${buddyGuard})`, "log-buddy");
         }
         let eDmg = battle.lastLose ? Math.max(0, rawDmg - buddyGuard) : rawDmg;
@@ -3201,8 +3352,14 @@ function toggleForgeBoost(checked) {
     return;
   }
   forgeBoost = !!checked;
+  hideForgeResultBanner();
   playSFX("tap");
   renderForge();
+}
+
+function hideForgeResultBanner() {
+  const b = document.getElementById("forgeResultBanner");
+  if (b) { b.style.display = "none"; b.innerHTML = ""; }
 }
 
 function setForgeSlot(role, uid) {
@@ -3213,12 +3370,14 @@ function setForgeSlot(role, uid) {
     if (forgeBaseId === uid) forgeBaseId = null;
     forgeMatId = uid;
   }
+  hideForgeResultBanner();
   playSFX("tap");
   renderForge();
 }
 function clearForgeSlot(role) {
   if (role === "base") forgeBaseId = null;
   else forgeMatId = null;
+  hideForgeResultBanner();
   renderForge();
 }
 function setForgeFilter(val) {
@@ -3238,6 +3397,78 @@ function calcEqOpWidth(eq) {
   (eq.suffixes || []).forEach(id => { const s = getSufObj(id); if (s) w += calcWidth(s.name); });
   return Math.round(w * 10) / 10;
 }
+
+/* 武器の合成で成立するコンボ一覧を検出（partnerEq指定時は二刀流連携も検出） */
+const WEAPON_COMBO_DEFS = [
+  { id:"c_sneeze", label:"🤧 《雷神のくしゃみ》", desc:"【濡れ】消費で3連落雷！",
+    need: (parts, bases) => parts.includes("s_sneeze") && (parts.includes("p_wet") || parts.includes("p_ocean") || bases.some(b => b?.wet)) },
+  { id:"c_tsunami", label:"🌊 《渦潮の大激流》", desc:"【濡れ】消費で2.2倍激流＆敵反撃30%軽減！",
+    need: (parts, bases) => parts.includes("s_tsunami") && (parts.includes("p_wet") || parts.includes("p_ocean") || bases.some(b => b?.wet)) },
+  { id:"c_thunder", label:"⚡ 雷鳴×濡れ特効", desc:"【濡れ】状態の敵へ落雷2.5倍！",
+    need: (parts, bases) => (parts.includes("p_thunder") || bases.some(b => b?.lightning)) && (parts.includes("p_wet") || parts.includes("p_ocean") || bases.some(b => b?.wet)) },
+  { id:"c_inferno", label:"🔥 《紅蓮の業火》", desc:"【火傷】消費で2.15倍爆炎追撃！",
+    need: (parts, bases) => parts.includes("s_inferno") && (parts.includes("p_fire") || parts.includes("p_blazing") || bases.some(b => b?.burn)) },
+  { id:"c_avalanche", label:"🏔️ 《白銀の雪崩落とし》", desc:"【凍結】消費で1.9倍＆敵反撃半減！",
+    need: (parts, bases) => parts.includes("s_avalanche") && (parts.includes("p_ice") || parts.includes("p_frostbite") || bases.some(b => b?.freeze)) },
+  { id:"c_miasma", label:"☠️ 《猛毒の瘴気霧》", desc:"【毒】消費で2連蝕み＆敵反撃25%弱体！",
+    need: (parts, bases) => parts.includes("s_miasma") && (parts.includes("p_poison") || parts.includes("p_abyss")) },
+  { id:"c_encore", label:"🌹 《真紅の円舞曲》", desc:"【出血】消費で2連斬撃＆35%HP吸収！",
+    need: (parts, bases) => parts.includes("s_encore") && (parts.includes("p_blood") || parts.includes("p_vamp") || parts.includes("p_abyss") || bases.some(b => b?.bleed)) },
+  { id:"c_meteor", label:"🌠 《星屑のメテオ》確定", desc:"星屑/必殺との併用で流星2連撃が確定発動！",
+    need: (parts) => parts.includes("s_meteor") && (parts.includes("p_star") || parts.includes("p_deadly")) },
+  { id:"c_counter", label:"🛡️ 《鉄壁のカウンター》常時", desc:"鉄壁併用で毎ターンDEF衝撃波反撃！",
+    need: (parts) => parts.includes("s_counter") && parts.includes("p_iron") },
+  { id:"c_breeze", label:"🍃 《蒼穹の疾風迅雷》常時", desc:"疾風/連撃併用で毎ターン2連風斬り＆回避UP！",
+    need: (parts) => parts.includes("s_breeze") && (parts.includes("p_wind") || parts.includes("p_gale")) },
+  { id:"c_judgment", label:"🌟 《聖光の裁き》", desc:"聖光ビルドで1.85倍光柱＆HP+15回復！",
+    need: (parts, bases) => parts.includes("s_judgment") && (parts.includes("p_holy") || bases.some(b => b?.holy)) },
+  { id:"c_lunar", label:"🌙 《月華の連舞》常時", desc:"月光併用で昼夜問わず月光2連撃（夕夜はさらに強化！）",
+    need: (parts) => parts.includes("s_lunar") && parts.includes("p_moon") },
+  { id:"c_solar", label:"☀️ 《陽炎の閃光》常時", desc:"太陽併用で昼夜問わず閃光追撃＆回避UP！",
+    need: (parts) => parts.includes("s_solar") && parts.includes("p_sun") },
+  { id:"c_symphony", label:"🎶 《絆の合奏曲》", desc:"共鳴・竪琴・指輪併用でバディと2連連携＆互いHP+12！",
+    need: (parts, bases) => parts.includes("s_symphony") && (parts.includes("p_echo") || bases.some(b => b?.song) || hasAcc("acc_ring")) },
+  { id:"c_mirage", label:"🪞 《蜃気楼の残影》", desc:"幻影・影・細剣・ステルス機併用で残像2連撃＆回避+30%！",
+    need: (parts, bases) => parts.includes("s_mirage") && (parts.includes("p_phantom") || parts.includes("s_kage") || bases.some(b => ["w_rapier","w_stealth"].includes(b?.id))) },
+  { id:"c_quake", label:"🪨 《大地砕きの震撃》常時", desc:"剛力・重い・重量武器併用で防御無視2.1倍震撃！",
+    need: (parts, bases) => parts.includes("s_quake") && (parts.includes("p_might") || parts.includes("p_heavy") || bases.some(b => ["w_greatsword","w_fire","w_anchor"].includes(b?.id))) }
+];
+
+function detectWeaponCombos(eq, partnerEq = null) {
+  if (!eq || eq.kind !== "weapon") return [];
+  const selfParts = [...(eq.prefixes || []), ...(eq.suffixes || [])];
+  const selfBases = [getBaseObj(eq)];
+  const armorBase = state?.equip?.armor ? getBaseObj(state.equip.armor) : null;
+  if (armorBase?.holy) selfBases.push(armorBase);
+
+  const soloIds = new Set();
+  const res = [];
+  WEAPON_COMBO_DEFS.forEach(def => {
+    if (def.need(selfParts, selfBases)) {
+      soloIds.add(def.id);
+      res.push({ ...def, dual: false });
+    }
+  });
+
+  if (partnerEq && partnerEq.kind === "weapon" && partnerEq.uid !== eq.uid) {
+    const dualParts = [...selfParts, ...(partnerEq.prefixes || []), ...(partnerEq.suffixes || [])];
+    const dualBases = [...selfBases, getBaseObj(partnerEq)];
+    WEAPON_COMBO_DEFS.forEach(def => {
+      if (!soloIds.has(def.id) && def.need(dualParts, dualBases)) {
+        res.push({ ...def, dual: true });
+      }
+    });
+  }
+  return res;
+}
+
+function getPartnerWeaponForForge(baseF) {
+  if (!baseF || baseF.eq.kind !== "weapon") return null;
+  if (baseF.loc === "right") return state.equip.left || null;
+  if (baseF.loc === "left") return state.equip.right || null;
+  return null;
+}
+
 function moveBasePart(type, idx, dir) {
   const found = findEquipAnywhere(forgeBaseId);
   if (!found) return;
@@ -3245,6 +3476,7 @@ function moveBasePart(type, idx, dir) {
   const ni = idx + dir;
   if (ni < 0 || ni >= arr.length) return;
   [arr[idx], arr[ni]] = [arr[ni], arr[idx]];
+  hideForgeResultBanner();
   playSFX("tap");
   renderForge(); updateAllUI(); saveGame();
 }
@@ -3326,21 +3558,46 @@ function renderForge() {
   document.getElementById("btnUseWhetstone").disabled = !(baseF && state.whetstones > 0 && (baseF.eq.prefixes.length + baseF.eq.suffixes.length > 0));
 
   const limit = getCharLimit();
+  const partnerEq = getPartnerWeaponForForge(baseF);
+  const baseCombos = baseF ? detectWeaponCombos(baseF.eq, partnerEq) : [];
+  const baseComboIds = new Set(baseCombos.map(c => c.id));
+  const comboPreviewEl = document.getElementById("forgeComboPreview");
+
   if (baseF && matF && (matF.eq.prefixes.length + matF.eq.suffixes.length > 0)) {
     const sim = { kind: baseF.eq.kind, baseId: baseF.eq.baseId, prefixes: [...baseF.eq.prefixes, ...matF.eq.prefixes], suffixes: [...baseF.eq.suffixes, ...matF.eq.suffixes] };
     const sev = evalEquip(sim);
     const bev = evalEquip(baseF.eq);
+    const simCombos = detectWeaponCombos(sim, partnerEq);
+    const newCombos = simCombos.filter(c => !baseComboIds.has(c.id));
+
     document.getElementById("forgePreviewName").textContent = sev.name;
     document.getElementById("forgeWidthText").textContent = `文字幅: ${bev.width.toFixed(1)} → 最大 ${sev.width.toFixed(1)} / ${limit.toFixed(1)}`;
     const fill = document.getElementById("forgeWidthFill");
     fill.style.width = Math.min(100, (sev.width / limit) * 100) + "%";
     fill.className = "width-fill" + (sev.overLimit ? " over" : sev.justFit ? " just" : "");
-    document.getElementById("forgeStatusBadge").innerHTML = sev.overLimit ? `<span class="badge badge-warn">文字数オーバー！</span>`
+    let stBadges = sev.overLimit ? `<span class="badge badge-warn">文字数オーバー！</span>`
       : sev.justFit ? `<span class="badge badge-justfit">✨ JUST FIT!! (+25%)</span>`
       : sev.forcedFit ? `<span class="badge badge-forcedfit">無理やりFIT</span>` : "";
+    if (newCombos.length > 0) stBadges += ` <span class="badge badge-combo">⚡NEWコンボ ${newCombos.length}件!!</span>`;
+    document.getElementById("forgeStatusBadge").innerHTML = stBadges;
     document.getElementById("forgePreviewStats").textContent = `全成功時：ATK ${sev.atk} / DEF ${sev.def} / HP ${sev.hp} / SPD ${sev.spd} / 会心 ${sev.crit}%`;
     document.getElementById("forgePenaltyWarn").textContent = sev.dupLevel > 0 ? `⚠️ 重複ペナルティ【${sev.dupName}】が発生します！` : "";
     btnForge.disabled = sev.overLimit || state.powder < cost || forgeBaseId === forgeMatId;
+
+    if (comboPreviewEl) {
+      if (simCombos.length > 0) {
+        comboPreviewEl.style.display = "block";
+        comboPreviewEl.innerHTML = `<div style="font-weight:800; color:#e9d5ff;">⚡ この合成で狙えるコンボ（全OP成功時）：</div>` +
+          simCombos.map(c => {
+            const isNew = !baseComboIds.has(c.id);
+            const tag = isNew ? `<span class="badge badge-justfit">NEW!</span> ` : `<span class="badge">成立済</span> `;
+            const dualTag = c.dual ? `<span class="badge badge-combo">🤝二刀流</span> ` : "";
+            return `<div class="forge-combo-item">${tag}${dualTag}<b>${c.label}</b>：${c.desc}</div>`;
+          }).join("");
+      } else {
+        comboPreviewEl.style.display = "none";
+      }
+    }
   } else {
     document.getElementById("forgePreviewName").textContent = "—";
     document.getElementById("forgeWidthText").textContent = `文字幅: 0.0 / ${limit.toFixed(1)}`;
@@ -3349,27 +3606,37 @@ function renderForge() {
     document.getElementById("forgePreviewStats").textContent = "";
     document.getElementById("forgePenaltyWarn").textContent = "";
     btnForge.disabled = true;
+    if (comboPreviewEl) {
+      if (baseF && baseCombos.length > 0) {
+        comboPreviewEl.style.display = "block";
+        comboPreviewEl.innerHTML = `<div style="font-weight:800; color:#e9d5ff;">⚡ ベースで現在成立中のコンボ：</div>` +
+          baseCombos.map(c => `<div class="forge-combo-item">${c.dual ? '<span class="badge badge-combo">🤝二刀流</span> ' : ''}<b>${c.label}</b>：${c.desc}</div>`).join("");
+      } else {
+        comboPreviewEl.style.display = "none";
+      }
+    }
+  }
+
+  const assistEl = document.getElementById("forgeRemainAssist");
+  if (assistEl) {
+    if (baseF) {
+      const bev = evalEquip(baseF.eq);
+      const rem = Math.round((limit - bev.width) * 10) / 10;
+      assistEl.style.display = "inline-flex";
+      if (Math.abs(rem) < 0.001) assistEl.textContent = "✨ ベースがすでに上限ぴったり！";
+      else if (rem > 0) assistEl.textContent = `🎯 あと +${rem.toFixed(1)}幅 で JUST FIT!!`;
+      else assistEl.textContent = `⚠️ 上限を ${Math.abs(rem).toFixed(1)}幅 オーバー中`;
+    } else {
+      assistEl.style.display = "none";
+    }
   }
 
   const list = document.getElementById("forgePickerList");
   list.innerHTML = "";
   const pool = [];
-  ["right", "left", "armor", "buddy"].forEach(k => { if (state.equip[k]) pool.push({ eq: state.equip[k], loc: k, order: pool.length }); });
-  state.bagEquip.forEach(eq => { if (eq.kind !== "acc") pool.push({ eq, loc: "bag", order: pool.length }); });
-
-  const baseEv = baseF ? evalEquip(baseF.eq) : null;
-  const remainW = baseEv ? Math.round((limit - baseEv.width) * 10) / 10 : null;
-  const assistEl = document.getElementById("forgeRemainAssist");
-  if (assistEl) {
-    if (baseEv) {
-      assistEl.style.display = "inline-flex";
-      if (Math.abs(remainW) < 0.001) assistEl.textContent = "✨ ベースはすでに上限ぴったり！";
-      else if (remainW < 0) assistEl.textContent = `⚠️ ベースが ${Math.abs(remainW).toFixed(1)}幅オーバー`;
-      else assistEl.textContent = `🎯 あと +${remainW.toFixed(1)}幅 で JUST FIT!!`;
-    } else {
-      assistEl.style.display = "none";
-    }
-  }
+  let orderIdx = 0;
+  ["right", "left", "armor", "buddy"].forEach(k => { if (state.equip[k]) pool.push({ eq: state.equip[k], loc: k, order: orderIdx++ }); });
+  state.bagEquip.forEach(eq => { if (eq.kind !== "acc") pool.push({ eq, loc: "bag", order: orderIdx++ }); });
 
   const selF = document.getElementById("selForgeFilter");
   const selS = document.getElementById("selForgeSort");
@@ -3381,6 +3648,7 @@ function renderForge() {
     const opCnt = item.eq.prefixes.length + item.eq.suffixes.length;
     const opWidth = calcEqOpWidth(item.eq);
     let fitState = "none"; // "just" | "forced" | "over" | "ok" | "none"
+    let newCombos = [];
     if (baseF && item.eq.uid !== baseF.eq.uid && opCnt > 0) {
       const sim = {
         kind: baseF.eq.kind,
@@ -3393,12 +3661,16 @@ function renderForge() {
       else if (sev.forcedFit) fitState = "forced";
       else if (sev.overLimit) fitState = "over";
       else fitState = "ok";
+      if (!sev.overLimit) {
+        newCombos = detectWeaponCombos(sim, partnerEq).filter(c => !baseComboIds.has(c.id));
+      }
     }
-    return { ...item, ev, opCnt, opWidth, fitState };
+    return { ...item, ev, opCnt, opWidth, fitState, newCombos };
   });
 
   let filtered = enriched.filter(it => {
     if (forgeFilter === "fit") return it.fitState === "just" || it.fitState === "forced";
+    if (forgeFilter === "combo") return it.newCombos.length > 0;
     if (forgeFilter === "mat") return it.opCnt > 0;
     if (forgeFilter === "weapon") return it.eq.kind === "weapon";
     if (forgeFilter === "armor") return it.eq.kind === "armor";
@@ -3407,7 +3679,14 @@ function renderForge() {
 
   const fitRank = s => (s === "just" ? 0 : s === "forced" ? 1 : s === "ok" ? 2 : 3);
   filtered.sort((a, b) => {
-    if (forgeSort === "fitFirst") return (fitRank(a.fitState) - fitRank(b.fitState)) || (a.order - b.order);
+    if (forgeSort === "fitFirst") {
+      const aScore = (a.fitState === "just" ? 0 : 2) + (a.newCombos.length > 0 ? 0 : 1);
+      const bScore = (b.fitState === "just" ? 0 : 2) + (b.newCombos.length > 0 ? 0 : 1);
+      return (aScore - bScore) || (fitRank(a.fitState) - fitRank(b.fitState)) || (a.order - b.order);
+    }
+    if (forgeSort === "comboFirst") {
+      return (b.newCombos.length - a.newCombos.length) || (fitRank(a.fitState) - fitRank(b.fitState)) || (a.order - b.order);
+    }
     if (forgeSort === "widthAsc") return (a.ev.width - b.ev.width) || (a.order - b.order);
     if (forgeSort === "widthDesc") return (b.ev.width - a.ev.width) || (a.order - b.order);
     if (forgeSort === "opWidthAsc") {
@@ -3420,18 +3699,19 @@ function renderForge() {
 
   if (filtered.length === 0) {
     list.innerHTML = `<div style="font-size:11.5px; color:var(--text-muted); padding:6px;">${
-      forgeFilter === "fit" && !baseF
-        ? "①ベース装備を選ぶと、ちょうど上限になるJUST FIT候補を絞り込めます！"
+      (forgeFilter === "fit" || forgeFilter === "combo") && !baseF
+        ? "①ベース装備を選ぶと、JUST FIT候補やコンボ成立候補を絞り込めます！"
         : "条件に合う合成候補がありません"
     }</div>`;
     return;
   }
 
-  filtered.forEach(({ eq, loc, ev, opCnt, opWidth, fitState }) => {
+  filtered.forEach(({ eq, loc, ev, opCnt, opWidth, fitState, newCombos }) => {
     const div = document.createElement("div");
     let cls = "inv-card";
     if (fitState === "just") cls += " fit-match";
     else if (ev.justFit) cls += " justfit";
+    if (newCombos.length > 0) cls += " combo-match";
     if (fitState === "over") cls += " fit-over";
     div.className = cls;
     const locBadge = loc !== "bag" ? `<span class="badge badge-eq">${SLOT_LABELS[loc]}</span> ` : "";
@@ -3440,13 +3720,18 @@ function renderForge() {
     if (fitState === "just") fitBadge = `<span class="badge badge-justfit">✨JUST FIT候補!!</span>`;
     else if (fitState === "forced") fitBadge = `<span class="badge badge-forcedfit">無理やりFIT候補</span>`;
     else if (fitState === "over") fitBadge = `<span class="badge badge-warn">幅オーバー</span>`;
+    let comboBadge = "";
+    if (newCombos.length > 0) {
+      const cNames = newCombos.map(c => c.label).join("・");
+      comboBadge = `<span class="badge badge-combo" title="${cNames}">⚡コンボ成立!!(${newCombos[0].label}${newCombos.length > 1 ? ` 他${newCombos.length - 1}` : ""})</span>`;
+    }
 
     div.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
         <span class="c-${ev.rarity}" style="font-weight:700; font-size:12px;">${renderCatBadge(eq)}${ev.name}</span>
         <span style="font-size:10.5px; color:var(--text-muted); white-space:nowrap;">${ev.width.toFixed(1)}幅 / OP:${opCnt}</span>
       </div>
-      <div style="margin:3px 0; display:flex; flex-wrap:wrap; gap:3px;">${locBadge}${opWBadge}${fitBadge}</div>
+      <div style="margin:3px 0; display:flex; flex-wrap:wrap; gap:3px;">${locBadge}${opWBadge}${fitBadge}${comboBadge}</div>
       <div class="action-row" style="margin-top:4px;">
         <button class="btn-sm btn-primary" onclick="event.stopPropagation();setForgeSlot('base','${eq.uid}')">①ベース</button>
         <button class="btn-sm btn-purple" ${opCnt === 0 ? "disabled" : ""} onclick="event.stopPropagation();setForgeSlot('mat','${eq.uid}')">②素材</button>
@@ -3485,13 +3770,14 @@ function executeForge() {
     forgeMatId = null;
     const ev = evalEquip(bF.eq);
     const banner = document.getElementById("forgeResultBanner");
+    const closeBtnHtml = `<button class="btn-sm forge-result-close" onclick="hideForgeResultBanner()" title="閉じる">×</button>`;
     banner.style.display = "block";
 
     if (ok.length === 0) {
       state.powder += 3;
       playSFX("hit");
       banner.className = "forge-result-banner fail";
-      banner.innerHTML = `<strong>💨 全OP失敗…（ベース『${ev.name}』は無傷・飛び散った砥粉 +3回収）</strong>`;
+      banner.innerHTML = `${closeBtnHtml}<strong>💨 全OP失敗…（ベース『${ev.name}』は無傷・飛び散った砥粉 +3回収）</strong>`;
       addLog(`💨 合成失敗…ベース『${ev.name}』は無傷、飛び散った砥粉+3回収。`, "warn");
     } else if (ng.length > 0) {
       playSFX(ev.justFit ? "justfit" : "chain");
@@ -3499,7 +3785,7 @@ function executeForge() {
       const okN = ok.map(x => `『${x.obj.name}』`).join("・");
       const ngN = ng.map(x => `『${x.obj.name}』`).join("・");
       banner.className = "forge-result-banner partial";
-      banner.innerHTML = `<strong>⚡ ハプニング合成！${okN}だけ定着し、${ngN}は弾け飛んだ！</strong><br>結果：『${ev.name}』(${ev.width.toFixed(1)}幅)`;
+      banner.innerHTML = `${closeBtnHtml}<strong>⚡ ハプニング合成！${okN}だけ定着し、${ngN}は弾け飛んだ！</strong><br>結果：『${ev.name}』(${ev.width.toFixed(1)}幅)`;
       addLog(`⚡ ハプニング合成！${okN}だけ付いて『${ev.name}』が完成！`, "chain");
       addLog(`💬 ${state.buddy.name}「まさかの${okN}だけ残るパターン！？ これも島の味だね……」`, "buddy");
       recordEvent(`ハプニング合成で『${ev.name}』が誕生した！`);
@@ -3507,7 +3793,7 @@ function executeForge() {
       playSFX(ev.justFit ? "justfit" : "drop");
       if (ev.justFit) state.records.justFitMade = true;
       banner.className = "forge-result-banner";
-      banner.innerHTML = `<strong>🔥 大成功！『${ev.name}』(${ev.width.toFixed(1)}幅)${ev.justFit ? "【JUST FIT!!】" : ""}</strong>`;
+      banner.innerHTML = `${closeBtnHtml}<strong>🔥 大成功！『${ev.name}』(${ev.width.toFixed(1)}幅)${ev.justFit ? "【JUST FIT!!】" : ""}</strong>`;
       addLog(`🔥 合成成功！『${ev.name}』(${ev.width.toFixed(1)}幅) が完成！`, ev.justFit ? "chain" : "good");
       recordEvent(`17文字合成釜で『${ev.name}』を鍛え上げた！`);
     }
@@ -3526,6 +3812,7 @@ function useWhetstoneOnBase() {
     state.whetstones--;
     baseF.eq.prefixes = [];
     baseF.eq.suffixes = [];
+    hideForgeResultBanner();
     playSFX("justfit");
     addLog(`🪨 真っ白な砥石で『${evalEquip(baseF.eq).name}』を真っさらな素体に戻した！`, "chain");
     updateAllUI(); renderForge(); saveGame();
@@ -3944,6 +4231,7 @@ function saveCroppedIcon() {
 function switchTab(tab) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll(".tab-content").forEach(c => c.classList.toggle("active", c.id === "tab-" + tab));
+  hideForgeResultBanner();
   if (tab === "forge") renderForge();
   if (tab === "diary") renderDiaryAndDex();
 }
