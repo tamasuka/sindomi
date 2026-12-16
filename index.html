@@ -1,6 +1,6 @@
 <!-- =========================================================================
   『七花 〜17文字の不思議な無人島〜』開発引き継ぎメモ（HTML内蔵版）
-  Current Version: v0.3o
+  Current Version: v0.3p
   ---------------------------------------------------------------------------
   【1. プロジェクト概要・絶対ルール】
   - ジャンル: バディと2人旅の無人島7日間サバイバル ＆ 17文字不可逆合成RPG
@@ -40,9 +40,9 @@
       - 負け：通常攻撃不可。バディの攻撃力分だけ被ダメ軽減 ＋ 反撃系OP（《鉄壁のカウンター》・こたつ布団）のみ発動
     * 敵の手は基本非公開。『心眼』は「敵が出さない1色」を見抜く仕様（負けなしの手が分かる）。
     * ヌシ戦（通常ヌシ・試練のヌシ）では戦闘中のバディアクション使用不可。
-    * 敗北時：花びら2枚以上でキス蘇生、残り1枚なら最後の花びらが砕けて踏みとどまり、花びら0でHP0になるとゲームオーバー。
+    * 敗北時：痣花（あざばな・初期6画）が2画以上でキス蘇生(-2画)、残り1画なら最後の1画が消えて踏みとどまり、0画でHP0になるとゲームオーバー。1画消費で一時強化も可能。
     * 最大8連鎖。5大状態異常消費起爆・会心星屑・疾風連撃・鉄壁カウンター・聖光裁き・
-      大津波などの王道コンボに加え、一点豪華の《雷神のくしゃみ》を搭載。
+      渦潮の大激流などの王道コンボに加え、一点豪華の《雷神のくしゃみ》を搭載。
     * クリア後やりこみ: 実績トロフィー（10種＋戦績記録）＆ 無限『試練のヌシ（Rank制）』。
 
   【3. 変更履歴メモ】
@@ -63,13 +63,16 @@
   - v0.3o: 『二刀流の黄金比』を両手合計30.0文字以上で発動へ緩和（拡張の帯と両立）、合成釜にJUST FIT候補の
            金色ハイライト＆フィルタ／並び替え追加、『隠れる』に3歩エンカウント無効を実装、
            『パチモン鑑定士の単眼鏡』のドロップ率UP＆砥粉ボーナスを実動作化
+  - v0.3p: 『《大津波の激流》』を『《渦潮の大激流》』へ改称、七色の花モチーフのSVG faviconを内蔵、
+           「花びら」を体に浮かぶ6画の不思議な模様『痣花（あざばな）』へ刷新（導入・ガイド・ログ連動）
 ========================================================================= -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>七花 〜17文字の不思議な無人島〜 v0.3o</title>
+<title>七花 〜17文字の不思議な無人島〜 v0.3p</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='45%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%230b101d'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%23fbbf24' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cg transform='translate(32 32)'%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%23f87171' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%23fb923c' transform='rotate(51.4)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%23fde047' transform='rotate(102.8)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%234ade80' transform='rotate(154.2)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%2338bdf8' transform='rotate(205.7)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%23818cf8' transform='rotate(257.1)'/%3E%3Cellipse cx='0' cy='-15' rx='6.2' ry='11.5' fill='%23e879f9' transform='rotate(308.5)'/%3E%3Ccircle cx='0' cy='0' r='7.2' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='2'/%3E%3Ccircle cx='0' cy='0' r='2.8' fill='%23f59e0b'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #0b101d;
@@ -576,7 +579,7 @@
     <div class="header-bar">
       <div class="title-group">
         <span class="app-title">🏝️ 七花</span>
-        <span class="ver-badge">v0.3o</span>
+        <span class="ver-badge">v0.3p</span>
         <span id="uiDayTime" class="pill pill-gold">1日目 朝</span>
         <span id="uiStepPill" class="pill pill-step" onclick="openStepModal()" title="タップでターン経過のしくみを見る">
           あと<b id="uiStepsLeft">6</b>行動<span style="font-size:10px;opacity:0.85;">(移動0)</span>
@@ -698,7 +701,7 @@
             <div class="bar-label"><span>EXP</span><span id="uiPExp">0/20</span></div>
             <div class="bar-bg"><div id="barPExp" class="bar-fill bar-exp" style="width:0%"></div></div>
           </div>
-          <div style="font-size:11px; margin-top:4px; color:#f9a8d4;">🌸 花びら：<b id="uiPetals">6</b>/6</div>
+          <div style="font-size:11px; margin-top:4px; color:#f9a8d4;">🌸 痣花：<b id="uiPetals">6</b>/6画</div>
           <div id="uiPlayerAbilities" class="ab-badge-row" title="タップでアビリティ効果を確認"></div>
         </div>
       </div>
@@ -725,7 +728,7 @@
             <button class="btn-sm btn-green buddy-act-btn" onclick="buddyAction('touch')">🤝 ふれあう</button>
             <button class="btn-sm btn-danger buddy-act-btn" onclick="buddyAction('slap')">✋ 喝を入れてもらう</button>
             <button class="btn-sm btn-purple buddy-act-btn" onclick="buddyAction('kiss')">💋 キス蘇生</button>
-            <button class="btn-sm btn-gold buddy-act-btn" onclick="buddyAction('petal')">🌸 花びら解放</button>
+            <button class="btn-sm btn-gold buddy-act-btn" onclick="buddyAction('petal')">🌸 痣花解放</button>
           </div>
         </div>
       </div>
@@ -878,12 +881,14 @@
 <div class="modal-backdrop" id="modalSetup">
   <div class="modal-box">
     <h2 class="modal-title">
-      <span>🏝️ 七花 〜17文字の不思議な無人島〜 <span class="ver-badge">v0.3o</span></span>
+      <span>🏝️ 七花 〜17文字の不思議な無人島〜 <span class="ver-badge">v0.3p</span></span>
       <button class="btn-sm btn-primary" onclick="openHelpModal()">？遊び方</button>
     </h2>
     <p style="font-size:11.5px; color:var(--text-muted); margin:0 0 10px 0;">
-      バディと一緒に不思議な無人島に流されてしまった！<br>
-      7日間生き残るか、七色の花を集めて元の世界へ帰ろう。
+      バディと一緒に不思議な無人島に招かれてしまった！<br>
+      この島に来た者の体には6画の不思議な模様<b>『痣花（あざばな）』</b>が浮かび上がる。<br>
+      蘇生を受けるごとに2画減り、1画を使って一時的に自分を強化することもできるが、0画で力尽きるとゲームオーバー。<br>
+      7日間生き残るか、七色の花を集めて元の世界へ帰ろう！
     </p>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
       <div>
@@ -967,14 +972,14 @@
       ① <b>7日間生き残る</b>（7日目の夜を越えると救助が来ます）<br>
       ② <b>七色の花を7種集めてブーケ脱出</b><br>
       ③ <b>島のヌシを3体撃破</b><br><br>
-      <strong>⏳ 行動カウント（v0.3o）</strong><br>
+      <strong>⏳ 行動カウント（v0.3p）</strong><br>
       <b>マップ移動・飛行は行動カウントを消費しません！</b><br>
       探索・戦闘・休憩などで1行動進み、<b>6行動ごとに時間帯（朝→昼→夕→夜）が進みます</b>。周辺探索は1マスにつき1回まで（グレー表示になり、2時間帯経過で復活）。極稀にアビリティの代わりになる<b>超レア異能アクセ</b>が掘り出せることも！<br>
       <b>🌿 隠れる</b>を使うとAP+8に加え、<b>3歩のあいだ移動エンカウントを無効化</b>できます（ピンチ時の帰還や花集めに便利！）。<br><br>
       <strong>🧵 序盤のお守り『おそろいのミサンガ』</strong><br>
       初期装備のアクセサリ。<b>右手・左手・防具の合計文字幅が9.0以下</b>の間はバディが庇って<b>被ダメージ半減</b>！装備が育って10文字以上になったら卒業して別アクセに付け替えよう。<br><br>
-      <strong>🌸 花びらとゲームオーバー</strong><br>
-      HPが0になると花びらを消費して蘇生・踏みとどまりができますが、<b>花びらが0の状態で倒れるとゲームオーバー</b>になります！
+      <strong>🌸 痣花（あざばな）とゲームオーバー</strong><br>
+      島に招かれた者の体のどこかに浮かび上がる<b>6画の不思議な模様</b>。戦闘不能時にバディから蘇生を受けるごとに<b>2画減り</b>、1画を消費して瞬間的に攻撃力を高める<b>『痣花解放』</b>も使えます。<b>0画の状態で戦闘不能になるとゲームオーバー</b>になります！
     </div>
     <div class="help-pane" id="helpPane1">
       <strong>🗺️ 35×24の変な形の無人島＆海探索</strong><br>
@@ -1000,7 +1005,7 @@
       ・<b>あいこ</b>：お互い通常どおり殴り合い。<br>
       ・<b>負け</b>：こちらの通常攻撃は不可。代わりに<b>バディの攻撃力分だけ被ダメを軽減</b>し、<b>反撃系OP（『鉄壁のカウンター』『実家のこたつ布団』）</b>のみ発動します！<br>
       敵の次の手は基本<b>「？？？」</b>（種族ごとの癖から予想しよう）。アビリティ<b>『心眼』</b>（または異能アクセ『千里眼のモノクル』）があれば<b>「敵が出さない1色」</b>を見抜けます。<br>
-      5大状態異常（濡れ/火傷/凍結/毒/出血）を消費起爆する奥義のほか、<b>星屑メテオ・疾風迅雷・鉄壁カウンター・聖光の裁き・海限定の大津波</b>など王道コンボ＆最大8連鎖が狙えます！<br>
+      5大状態異常（濡れ/火傷/凍結/毒/出血）を消費起爆する奥義のほか、<b>星屑メテオ・疾風迅雷・鉄壁カウンター・聖光の裁き・海限定の渦潮の大激流</b>など王道コンボ＆最大8連鎖が狙えます！<br>
       LVアップで<b>最大HP+18 / まんぷく上限+18 / 基礎ATK+4＆会心+2%</b>の3択成長ができます。
     </div>
     <div class="help-pane" id="helpPane4">
@@ -1357,12 +1362,12 @@ const PREFIXES = [
   { id:"p_end", name:"終焉の", rarity:"epic", execute:true, atk:6, desc:"敵HP35%以下でダメージ1.8倍＆ATK+6", flavor:"弱った敵にとどめを刺す滅びの二つ名。" },
   { id:"p_dragon", name:"古竜を討つ", rarity:"epic", bossBonus:0.5, atk:8, desc:"ヌシ・強敵へのダメージ+50%＆ATK+8", flavor:"伝説の竜討伐の称号。" },
   /* 海エリア限定OP */
-  { id:"p_ocean", name:"蒼海の", rarity:"rare", seaOnly:true, atk:7, blue:0.20, wet:true, desc:"【海限定】ATK+7＆青+20%＆攻撃時【濡れ】付与（大津波・落雷の起点）", flavor:"深い海の潮流を纏った蒼い輝き。" },
+  { id:"p_ocean", name:"蒼海の", rarity:"rare", seaOnly:true, atk:7, blue:0.20, wet:true, desc:"【海限定】ATK+7＆青+20%＆攻撃時【濡れ】付与（渦潮・落雷の起点）", flavor:"深い海の潮流を纏った蒼い輝き。" },
   { id:"p_abyss", name:"深淵の", rarity:"epic", seaOnly:true, atk:10, crit:10, bleed:true, poison:true, desc:"【海限定】ATK+10＆会心+10%＆【出血】＋【毒】を同時付与！", flavor:"光の届かぬ海溝から引き揚げられた底知れぬ力。" },
   /* 厳選トンチキ系（希少だからこそ光る味枠） */
   { id:"p_half", name:"半額の", rarity:"uncommon", dropBonus:0.25, desc:"戦利品＆砥粉獲得+25%", flavor:"赤いシールが貼ってある。夕方に輝く。" },
   { id:"p_heavy", name:"妙に重い", rarity:"uncommon", atkPct:0.35, spd:-4, desc:"SPD-4の代わりに火力+35%", flavor:"見た目に反してずっしりくる。" },
-  { id:"p_wet", name:"やや湿った", rarity:"rare", wet:true, blue:0.2, desc:"敵を【濡れ】状態にする（落雷・大津波コンボの起点！）", flavor:"絶妙に嫌な手触りだが、戦術的には神。" },
+  { id:"p_wet", name:"やや湿った", rarity:"rare", wet:true, blue:0.2, desc:"敵を【濡れ】状態にする（落雷・渦潮コンボの起点！）", flavor:"絶妙に嫌な手触りだが、戦術的には神。" },
   { id:"p_found", name:"昨日拾った", rarity:"uncommon", startBuff:true, hp:15, desc:"最大HP+15＆戦闘開始時に加速+2", flavor:"どこに落ちていたのかは誰も知らない。" },
   { id:"p_bear", name:"くまさん模様の", rarity:"rare", bearHeal:true, hp:20, desc:"HP+20＆会心時にHP回復＆【加速】スタック", flavor:"ファンシーなクマ柄。敵の戦意を微妙に削ぐ。" },
   { id:"p_home", name:"実家から届いた", rarity:"epic", regen:8, hp:30, desc:"HP+30＆戦闘中毎ターンHP+8回復", flavor:"段ボールにミカンと一緒に入っていた。" },
@@ -1388,7 +1393,7 @@ const SUFFIXES = [
   { id:"s_counter", name:"《鉄壁のカウンター》", rarity:"legend", comboFinisher:true, desc:"10.0幅！青コマンド時・『鉄壁の』併用・またはじゃんけん負け時にDEF×2.3の衝撃波反撃！", flavor:"鉄壁の構えから放つ渾身のカウンター奥義。不利な局面でも牙を剥く。" },
   { id:"s_breeze", name:"《蒼穹の疾風迅雷》", rarity:"epic", comboFinisher:true, desc:"9.0幅！緑コマンド時または『疾風の』『連撃の』併用で2連風斬り＆回避UP！", flavor:"目にも留まらぬ速さで斬り抜ける王道スピード奥義。" },
   { id:"s_judgment", name:"《聖光の裁き》", rarity:"legend", comboFinisher:true, desc:"7.0幅！『聖なる』または聖剣・聖衣併用で聖光の大追撃(1.85倍)＆HP+15回復！", flavor:"天より降り注ぐ眩い光が敵を討ち、味方を癒やす。" },
-  { id:"s_tsunami", name:"《大津波の激流》", rarity:"legend", seaOnly:true, comboFinisher:true, desc:"【海限定】8.0幅！【濡れ】消費で怒涛の2.2倍激流＆敵反撃30%軽減！", flavor:"海神の怒りのごとき大波がすべてを押し流す海限定奥義。" },
+  { id:"s_tsunami", name:"《渦潮の大激流》", rarity:"legend", seaOnly:true, comboFinisher:true, desc:"【海限定】8.0幅！【濡れ】消費で怒涛の2.2倍激流＆敵反撃30%軽減！", flavor:"海神が巻き起こす巨大な渦潮が敵を飲み込む海限定奥義。" },
   /* 一点豪華のトンチキ伝説奥義 */
   { id:"s_sneeze", name:"《雷神のくしゃみ》", rarity:"legend", comboFinisher:true, desc:"9.0幅！【濡れ】を消費して【落雷】3連発（計約2.0倍ダメ）！", flavor:"ハックショイ！と島中に響き渡る規格外の接尾辞。乾いていると不発。" }
 ];
@@ -1635,7 +1640,7 @@ function createInitialState(keepProfile = false) {
   const starterAcc = createEquip("acc", "acc_misanga");
 
   const st = {
-    version: "0.3o",
+    version: "0.3p",
     day: 1,
     timeIdx: 0,
     stepsInTurn: 0,
@@ -1695,7 +1700,7 @@ function createInitialState(keepProfile = false) {
 /* 旧セーブデータ読み込み時のフィールド補完 */
 function ensureStateDefaults(st) {
   if (!st) return;
-  st.version = "0.3o";
+  st.version = "0.3p";
   if (typeof st.gameOver !== "boolean") st.gameOver = false;
   if (st.player && typeof st.player.hideSteps !== "number") st.player.hideSteps = 0;
   if (st.map && !st.map.exploredTiles) st.map.exploredTiles = {};
@@ -2311,19 +2316,19 @@ function buddyAction(act) {
     recordEvent(`${state.buddy.name}に思いっきり喝を入れられて正気に戻った。`);
   } else if (act === "kiss") {
     if (!state.buddy.downed) { showToast("バディは元気です！（倒れた時に使用）"); return; }
-    if (state.player.petals < 2) { showToast("花びらが足りません（2枚必要）"); return; }
+    if (state.player.petals < 2) { showToast("痣花が足りません（2画必要）"); return; }
     state.player.petals -= 2;
     state.buddy.downed = false;
     state.buddy.hp = Math.round(state.buddy.maxHp * 0.6);
     playSFX("justfit");
-    addLog(`💋 花びらを2枚散らして${state.buddy.name}にキスで蘇生した！`, "buddy");
-    recordEvent(`花びらを散らして${state.buddy.name}をキスで蘇生した。`);
+    addLog(`💋 痣花を2画消費して${state.buddy.name}にキスで蘇生した！`, "buddy");
+    recordEvent(`痣花を2画使って${state.buddy.name}をキスで蘇生した。`);
   } else if (act === "petal") {
-    if (state.player.petals < 1) { showToast("花びらが残っていません！"); return; }
+    if (state.player.petals < 1) { showToast("痣花が残っていません！"); return; }
     state.player.petals -= 1;
     state.player.petalBoost = 3;
     playSFX("chain");
-    addLog("🌸 花びらを1枚解放！3戦闘のあいだ攻撃力1.45倍！", "chain");
+    addLog("🌸 痣花を1画解放！3戦闘のあいだ攻撃力1.45倍！", "chain");
   }
   updateAllUI();
   saveGame();
@@ -2817,7 +2822,7 @@ function battleTurn(cmd) {
             const tsDmg = Math.round(pSt.atk * 2.20 * chainMult);
             battle.hp = Math.max(0, battle.hp - tsDmg); totalDmg += tsDmg;
             battle.enemyAtkDebuff *= 0.70;
-            const m = `🌊 [${chain}連鎖] 《大津波の激流》【濡れ消費】怒涛の激流 ${tsDmg}ダメ＆敵反撃30%軽減！`;
+            const m = `🌊 [${chain}連鎖] 《渦潮の大激流》【濡れ消費】怒涛の激流 ${tsDmg}ダメ＆敵反撃30%軽減！`;
             addBattleLog(m, "log-chain"); addLog(m, "chain");
           }
           if (chain < 8 && allParts.includes("s_inferno") && battle.burn) {
@@ -3057,16 +3062,16 @@ function battleTurn(cmd) {
           } else if (!state.buddy.downed && state.player.petals >= 2) {
             state.player.petals -= 2;
             state.player.hp = Math.round(pSt.maxHp * 0.5);
-            addBattleLog(`💋 倒れたあなたを${state.buddy.name}が花びら2枚でキス蘇生してくれた！`, "log-buddy");
-            addLog(`💋 倒れたあなたを${state.buddy.name}が花びら2枚でキス蘇生してくれた！`, "buddy");
+            addBattleLog(`💋 倒れたあなたを${state.buddy.name}が痣花を2画使ってキス蘇生してくれた！`, "log-buddy");
+            addLog(`💋 倒れたあなたを${state.buddy.name}が痣花を2画使ってキス蘇生してくれた！`, "buddy");
           } else if (!state.buddy.downed && state.player.petals === 1) {
             state.player.petals = 0;
             state.player.hp = Math.max(1, Math.round(pSt.maxHp * 0.25));
-            addBattleLog(`🌸 最後の花びら1枚が砕け散り、辛うじて踏みとどまった！(残り花びら: 0)`, "log-warn");
-            addLog(`🌸 最後の花びらが散って踏みとどまった！次はもう耐えられない…`, "warn");
+            addBattleLog(`🌸 最後の痣花1画が淡く消え、辛うじて踏みとどまった！(残り痣花: 0画)`, "log-warn");
+            addLog(`🌸 最後の痣花1画が消えて踏みとどまった！次はもう耐えられない…`, "warn");
           } else {
             const defeatedBy = battle.name;
-            triggerGameOver(`『${defeatedBy}』との戦いで力尽きてしまった……\n花びらはもう1枚も残っていない。`);
+            triggerGameOver(`『${defeatedBy}』との戦いで力尽きてしまった……\n体の痣花はもう1画も残っていない。`);
             return;
           }
         }
@@ -3141,7 +3146,7 @@ function triggerGameOver(reasonText) {
   state.player.hp = 0;
   battle = null;
   playSFX("hit");
-  addLog("🥀 花びらが尽き、島での冒険は幕を閉じた……（GAME OVER）", "warn");
+  addLog("🥀 痣花が尽き、島での冒険は幕を閉じた……（GAME OVER）", "warn");
   renderBattle();
   updateAllUI();
   saveGame();
@@ -3150,7 +3155,7 @@ function triggerGameOver(reasonText) {
 
 function showGameOverModal(reasonText) {
   document.getElementById("gameOverMsg").textContent =
-    reasonText || "花びらが0の状態で力尽きてしまい、冒険はここで終わった……";
+    reasonText || "痣花が0画の状態で力尽きてしまい、冒険はここで終わった……";
   const rec = state.records || {};
   document.getElementById("gameOverStats").innerHTML =
     `到達：<b>${state.day}日目</b> ／ LV.<b>${state.player.lv}</b> ／ 花：<b>${state.flowers.length}/7</b> ／ ヌシ撃破：<b>${state.bossesDefeated}/3</b><br>` +
@@ -3744,7 +3749,7 @@ function buildDiaryPrompt() {
   const lName = state.equip.left ? evalEquip(state.equip.left).name : "なし";
   const evs = state.todayEvents.slice(-5).map(e => "・" + e).join("\n");
   return `【七花 〜17文字の不思議な無人島〜：${state.day}日目・夜（現在地：${bName}／天気：${state.weather}）】
-・プレイヤー：${state.player.name}（LV.${state.player.lv} / HP:${state.player.hp} / MP:${state.player.mp} / 花びら:${state.player.petals}）
+・プレイヤー：${state.player.name}（LV.${state.player.lv} / HP:${state.player.hp} / MP:${state.player.mp} / 痣花:${state.player.petals}画）
 ・装備：右手『${rName}』／左手『${lName}』
 ・今日の出来事：
 ${evs}
@@ -4319,7 +4324,7 @@ function updateAllUI() {
   if (state.player.ailments.charm) ails.push("💖魅了");
   if (state.player.ailments.stun) ails.push("💫スタン");
   if ((state.player.hideSteps || 0) > 0) ails.push(`🌿潜伏(${state.player.hideSteps}歩)`);
-  if (state.player.petalBoost > 0) ails.push(`🌸花びら解放(${state.player.petalBoost})`);
+  if (state.player.petalBoost > 0) ails.push(`🌸痣花解放(${state.player.petalBoost})`);
   document.getElementById("uiPlayerAilments").textContent = ails.join(" ");
 
   document.getElementById("uiPHp").textContent = `${state.player.hp}/${pSt.maxHp}`;
