@@ -87,8 +87,9 @@
   - v0.4d: 殿堂入りギャラリーのHTML枠修復＆アクセサリ殿堂入り対応、『🌟 強くてニューゲーム』で歴代殿堂入り装備や
            所持装備・アクセから1品持ち越しできる機能を追加、ミサンガ＆アクセサリ類の砥粉分解＆ロック対応、
            語彙のさらなるマイルド化（裂傷・すっきりミント水・紅月の等／セーブ互換維持）
-  - v0.4e: 内部英語ID・変数名・CSSクラス名のフィルター誤爆対策クリーンアップ
-           （旧セーブデータのID自動マイグレーションをensureStateDefaultsに実装し完全互換維持）
+  - v0.4e: プレイヤーカードに総合ステータス1行サマリー＆『📊 ステータス』ボタンを追加、
+           総合ステータス詳細モーダル（ATK/DEF/HP/SPD/会心率/会心ダメ/連鎖倍率/回避/回復/3色適性/バディ援護力/
+           発動中OP＆装備固有効果/成立中コンボ/アビリティ＆アクセ/地形耐性一覧）を実装
 ========================================================================= -->
 <!DOCTYPE html>
 <html lang="ja">
@@ -184,14 +185,14 @@
     font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
     background: rgba(96,165,250,0.2); border: 1px solid var(--accent); color: #bfdbfe;
   }
-  .chip {
+  .pill {
     display: inline-flex; align-items: center; gap: 4px;
     padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
     background: #172138; border: 1px solid var(--border); color: var(--text);
   }
-  .chip-gold { border-color: var(--gold); color: #fde68a; background: rgba(251,191,36,0.12); }
-  .chip-blue { border-color: var(--accent); color: #bfdbfe; background: rgba(96,165,250,0.12); }
-  .chip-step { cursor: pointer; border-color: #38bdf8; background: rgba(56,189,248,0.12); }
+  .pill-gold { border-color: var(--gold); color: #fde68a; background: rgba(251,191,36,0.12); }
+  .pill-blue { border-color: var(--accent); color: #bfdbfe; background: rgba(96,165,250,0.12); }
+  .pill-step { cursor: pointer; border-color: #38bdf8; background: rgba(56,189,248,0.12); }
   .step-dots { display: inline-flex; gap: 3px; margin-left: 3px; }
   .step-dot { width: 7px; height: 7px; border-radius: 50%; background: #334155; border: 1px solid #475569; }
   .step-dot.on { background: #38bdf8; border-color: #7dd3fc; box-shadow: 0 0 5px #38bdf8; }
@@ -425,7 +426,7 @@
     gap: 6px; margin-top: 10px; padding: 6px 8px;
     background: #0f1629; border: 1px solid var(--border); border-radius: 9px;
   }
-  .forge-assist-chip {
+  .forge-assist-pill {
     display: inline-flex; align-items: center; gap: 4px;
     padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
     background: rgba(251,191,36,0.15); border: 1px solid var(--gold); color: #fde68a;
@@ -476,12 +477,12 @@
   .forge-op-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; font-weight: 700; }
   .forge-op-desc { color: #cbd5e1; margin-top: 2px; font-size: 10.8px; }
   .forge-op-flavor { color: var(--text-muted); font-size: 10.2px; font-style: italic; margin-top: 1px; }
-  .rate-chip {
+  .rate-pill {
     display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700;
     background: rgba(74,222,128,0.16); border: 1px solid #4ade80; color: #bbf7d0;
   }
-  .rate-chip.mid { background: rgba(251,191,36,0.16); border-color: #fbbf24; color: #fef08a; }
-  .rate-chip.low { background: rgba(248,113,113,0.18); border-color: #f87171; color: #fecaca; }
+  .rate-pill.mid { background: rgba(251,191,36,0.16); border-color: #fbbf24; color: #fef08a; }
+  .rate-pill.low { background: rgba(248,113,113,0.18); border-color: #f87171; color: #fecaca; }
   .width-gauge { height: 10px; background: #090e1a; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 4px 0; }
   .width-fill { height: 100%; background: var(--accent); transition: width 0.2s; }
   .width-fill.just { background: linear-gradient(90deg, #f59e0b, #fde047); }
@@ -559,7 +560,7 @@
     color: #f8fafc;
     padding-left: 4px;
   }
-  .bt-boss-power {
+  .bt-boss-enrage {
     background: rgba(239,68,68,0.18);
     border-left: 3px solid #ef4444;
     padding: 4px 6px;
@@ -650,7 +651,7 @@
   .shop-card:hover { border-color: var(--gold); }
 
   /* 殿堂入りギャラリー＆周回バッジ */
-  .chip-ng {
+  .pill-ng {
     border-color: #c084fc; color: #f3e8ff; background: rgba(168,85,247,0.18);
   }
   .hof-grid {
@@ -674,6 +675,44 @@
     background: linear-gradient(135deg, rgba(251,191,36,0.20), rgba(26,36,61,0.96));
     box-shadow: 0 0 12px rgba(251,191,36,0.35);
   }
+  /* 総合ステータスサマリー＆詳細モーダル */
+  .mini-stat-bar {
+    margin-top: 5px; padding: 4px 7px; border-radius: 7px;
+    background: #0f172a; border: 1px solid #263559;
+    font-size: 10.6px; color: #cbd5e1; cursor: pointer;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .mini-stat-bar:hover { border-color: var(--accent); background: #16223d; }
+  .stat-sec {
+    background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; margin-bottom: 8px;
+  }
+  .stat-sec-title {
+    font-size: 12px; font-weight: 800; color: #f8fafc;
+    margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .stat-kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px;
+  }
+  .stat-kpi {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+  }
+  .stat-kpi-lbl { font-size: 10px; color: var(--text-muted); }
+  .stat-kpi-val { font-size: 14px; font-weight: 800; color: #f8fafc; margin-top: 1px; }
+  .stat-kpi-sub { font-size: 9.8px; color: #94a3b8; margin-top: 1px; line-height: 1.3; }
+  .stat-op-list { display: flex; flex-direction: column; gap: 5px; }
+  .stat-op-row {
+    background: #172138; border: 1px solid #2b3a60; border-radius: 8px; padding: 6px 8px; font-size: 11px;
+  }
+  .terrain-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .terrain-chip {
+    padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    border: 1px solid #334155; background: #0b1120; color: #64748b;
+  }
+  .terrain-chip.on {
+    border-color: #4ade80; background: rgba(74,222,128,0.14); color: #bbf7d0;
+  }
 </style>
 </head>
 <body>
@@ -694,9 +733,9 @@
       <div class="title-group">
         <span class="app-title">🏝️ 七花</span>
         <span class="ver-badge">v0.4e</span>
-        <span id="uiNgBadge" class="chip chip-ng" style="display:none;">🌟 2周目</span>
-        <span id="uiDayTime" class="chip chip-gold">1日目 朝</span>
-        <span id="uiStepChip" class="chip chip-step" onclick="openStepModal()" title="タップでターン経過のしくみを見る">
+        <span id="uiNgBadge" class="pill pill-ng" style="display:none;">🌟 2周目</span>
+        <span id="uiDayTime" class="pill pill-gold">1日目 朝</span>
+        <span id="uiStepPill" class="pill pill-step" onclick="openStepModal()" title="タップでターン経過のしくみを見る">
           あと<b id="uiStepsLeft">6</b>行動<span style="font-size:10px;opacity:0.85;">(移動0)</span>
           <span class="step-dots" id="uiStepDots"></span>
         </span>
@@ -709,11 +748,11 @@
       </div>
     </div>
     <div class="action-row" style="margin-top:6px;">
-      <span id="uiWeatherTemp" class="chip chip-blue">☀️ 晴れ / 体温:平熱</span>
-      <span id="uiFlowers" class="chip">💐 花: 0/7</span>
-      <span id="uiBosses" class="chip">👑 ヌシ: 0/3</span>
-      <span id="uiPowder" class="chip chip-gold">✨ 砥粉: 30</span>
-      <span id="uiWhetstone" class="chip">🪨 砥石: 0</span>
+      <span id="uiWeatherTemp" class="pill pill-blue">☀️ 晴れ / 体温:平熱</span>
+      <span id="uiFlowers" class="pill">💐 花: 0/7</span>
+      <span id="uiBosses" class="pill">👑 ヌシ: 0/3</span>
+      <span id="uiPowder" class="pill pill-gold">✨ 砥粉: 30</span>
+      <span id="uiWhetstone" class="pill">🪨 砥石: 0</span>
       <button class="btn-sm btn-gold" id="btnBouquet" style="display:none;" onclick="winByBouquet()">💐 七色のブーケで脱出！</button>
       <button class="btn-sm btn-trial" id="btnTrialBoss" style="display:none;" onclick="confirmChallengeTrialBoss()">🌌 試練のヌシ (Rank.1)</button>
     </div>
@@ -799,7 +838,10 @@
         <div style="flex:1; min-width:0;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
             <strong id="uiPlayerName">あなた</strong>
-            <span id="uiPlayerLv" class="badge badge-eq">LV.1</span>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <span id="uiPlayerLv" class="badge badge-eq">LV.1</span>
+              <button class="btn-sm btn-primary" onclick="openStatusModal()" style="padding:2px 7px; font-size:10.5px;">📊 ステータス</button>
+            </div>
           </div>
           <div id="uiPlayerAilments" style="font-size:10.5px; color:#fca5a5; min-height:14px;"></div>
           <div class="bar-wrap">
@@ -819,6 +861,7 @@
             <div class="bar-bg"><div id="barPExp" class="bar-fill bar-exp" style="width:0%"></div></div>
           </div>
           <div style="font-size:11px; margin-top:4px; color:#f9a8d4;">🌸 痣花：<b id="uiPetals">6</b>/6画</div>
+          <div id="uiMiniStats" class="mini-stat-bar" onclick="openStatusModal()" title="タップで総合ステータス＆発動中OP一覧を表示"></div>
           <div id="uiPlayerAbilities" class="ab-badge-row" title="タップでアビリティ効果を確認"></div>
         </div>
       </div>
@@ -841,10 +884,10 @@
           </div>
           <div id="uiBuddyLockNote" class="buddy-lock-note">👑 ヌシ戦のプレッシャーで戦闘中は使用不可！</div>
           <div class="action-row" style="margin-top:6px;">
-            <button class="btn-sm buddy-act-btn" onclick="buddyAction('nibble')">🦷 甘噛みする</button>
+            <button class="btn-sm buddy-act-btn" onclick="buddyAction('bite')">🦷 甘噛みする</button>
             <button class="btn-sm btn-green buddy-act-btn" onclick="buddyAction('touch')">🤝 ふれあう</button>
-            <button class="btn-sm btn-danger buddy-act-btn" onclick="buddyAction('cheer')">✋ 喝を入れてもらう</button>
-            <button class="btn-sm btn-purple buddy-act-btn" onclick="buddyAction('revive')">💋 キス蘇生</button>
+            <button class="btn-sm btn-danger buddy-act-btn" onclick="buddyAction('slap')">✋ 喝を入れてもらう</button>
+            <button class="btn-sm btn-purple buddy-act-btn" onclick="buddyAction('kiss')">💋 キス蘇生</button>
             <button class="btn-sm btn-gold buddy-act-btn" onclick="buddyAction('petal')">🌸 痣花解放</button>
           </div>
         </div>
@@ -938,7 +981,7 @@
       <div class="forge-tools-bar">
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <strong style="font-size:12px;">📦 合成候補（装備中＋倉庫）</strong>
-          <span id="forgeRemainAssist" class="forge-assist-chip" style="display:none;"></span>
+          <span id="forgeRemainAssist" class="forge-assist-pill" style="display:none;"></span>
         </div>
         <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
           <select id="selForgeFilter" onchange="setForgeFilter(this.value)" style="font-size:11px; padding:4px 6px;">
@@ -1318,7 +1361,7 @@
     </h2>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:11.5px; color:var(--text-muted);">
       <span>余った砥粉でパーツ狙いの漂流箱を開けよう！</span>
-      <span id="uiShopPowder" class="chip chip-gold">✨ 所持砥粉: 0</span>
+      <span id="uiShopPowder" class="pill pill-gold">✨ 所持砥粉: 0</span>
     </div>
     <div id="uiShopResult" style="display:none; margin-top:8px; padding:7px 10px; border-radius:8px; background:rgba(74,222,128,0.14); border:1px solid #4ade80; color:#dcfce7; font-size:11.5px;"></div>
     <div id="uiShopGrid" class="shop-grid"></div>
@@ -1344,6 +1387,17 @@
       <button onclick="closeModal('modalNgCarry')">キャンセル</button>
       <button class="btn-gold" onclick="confirmNewGamePlusWithCarry()">🌟 この内容で次の周回へ出発！</button>
     </div>
+  </div>
+</div>
+
+<!-- モーダル16：総合ステータス＆発動中の効果一覧 -->
+<div class="modal-backdrop" id="modalStatus">
+  <div class="modal-box" style="max-width:620px;">
+    <h2 class="modal-title">
+      <span id="statusModalTitle">📊 総合ステータス＆発動中の効果</span>
+      <button class="btn-sm" onclick="closeModal('modalStatus')">閉じる</button>
+    </h2>
+    <div id="statusModalBody"></div>
   </div>
 </div>
 
@@ -1426,8 +1480,8 @@ function playSFX(type) {
       osc.frequency.setValueAtTime(784, now + 0.16); osc.frequency.setValueAtTime(1046, now + 0.24);
       gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
       osc.start(now); osc.stop(now + 0.42);
-    } else if (type === "hit" || type === "cheer" || type === "nibble") {
-      osc.type = "square"; osc.frequency.setValueAtTime(type === "cheer" ? 300 : 180, now);
+    } else if (type === "hit" || type === "slap" || type === "bite") {
+      osc.type = "square"; osc.frequency.setValueAtTime(type === "slap" ? 300 : 180, now);
       osc.frequency.exponentialRampToValueAtTime(60, now + 0.1);
       gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
       osc.start(now); osc.stop(now + 0.11);
@@ -1510,8 +1564,8 @@ const WEAPON_BASES = [
   { id:"w_halberd", name:"ハルバード", cat:"sword", rarity:"rare", areas:["ruin","desert"], atk:21, def:4, spd:7, crit:11, red:1.4, blue:1.3, green:1.0, esc:0.9, pierce:true, desc:"防御貫通の王道長柄武器。赤も青も安定して強い。", flavor:"斧と槍のいいとこ取り。硬い敵の装甲をこじ開ける。" },
   { id:"w_twins", name:"双剣", cat:"sword", rarity:"legend", areas:["snow","pollute"], atk:16, def:2, spd:10, crit:12, red:1.2, blue:1.1, green:1.4, esc:1.0, doubleHit:true, desc:"1回の攻撃で2回ヒットする超レア王道武器。", flavor:"2本一組の美しい剣。文字幅2.0で2回攻撃は反則級。" },
   { id:"w_holy", name:"聖剣", cat:"sword", rarity:"legend", areas:["desert","snow"], atk:20, def:4, spd:7, crit:10, red:1.4, blue:1.2, green:1.0, esc:0.9, healOnHit:5, holy:true, desc:"光属性・高火力・攻撃時にHP+5回復（聖光コンボ対応）。", flavor:"選ばれし者が抜くはずの剣が、なぜか砂浜に刺さっていた。" },
-  { id:"w_mura", name:"村正", cat:"sword", rarity:"rare", areas:["snow","pollute"], atk:17, def:0, spd:9, crit:18, red:1.3, blue:0.8, green:1.3, esc:0.9, slash:true, desc:"高会心・攻撃時に【裂傷】付与。", flavor:"妖しく光る名刀。振り回すと少し物騒な気分になる。" },
-  { id:"w_scythe", name:"月影の大鎌", cat:"myth", rarity:"epic", areas:["pollute","snow"], atk:24, def:2, spd:10, crit:17, red:1.3, blue:1.0, green:1.4, esc:1.0, slash:true, moon:true, desc:"【裂傷】付与＆夕・夜は与ダメ+20%（円舞曲・月華コンボ対応）。", flavor:"月光を吸い込むような蒼い大鎌。夜の探索で真価を発揮する。" },
+  { id:"w_mura", name:"村正", cat:"sword", rarity:"rare", areas:["snow","pollute"], atk:17, def:0, spd:9, crit:18, red:1.3, blue:0.8, green:1.3, esc:0.9, bleed:true, desc:"高会心・攻撃時に【裂傷】付与。", flavor:"妖しく光る名刀。振り回すと少し物騒な気分になる。" },
+  { id:"w_scythe", name:"月影の大鎌", cat:"myth", rarity:"epic", areas:["pollute","snow"], atk:24, def:2, spd:10, crit:17, red:1.3, blue:1.0, green:1.4, esc:1.0, bleed:true, moon:true, desc:"【裂傷】付与＆夕・夜は与ダメ+20%（円舞曲・月華コンボ対応）。", flavor:"月光を吸い込むような蒼い大鎌。夜の探索で真価を発揮する。" },
   { id:"w_staff", name:"賢者の杖", cat:"myth", rarity:"epic", areas:["desert","snow","pollute"], atk:18, def:4, spd:8, crit:11, red:1.1, blue:1.3, green:1.2, esc:1.0, magicBoost:0.30, desc:"4.0幅の王道魔杖。すべての連鎖・奥義追撃ダメージ+30%！", flavor:"魔力をよく通す古木の杖。コンボ軸ビルドの頼もしい土台。" },
   { id:"w_mjolnir", name:"ミョルニル", cat:"myth", rarity:"legend", areas:["desert","pollute"], atk:29, def:5, spd:6, crit:12, red:1.6, blue:1.1, green:0.9, esc:0.8, lightning:true, desc:"攻撃時35%で【落雷】（【濡れ】敵に2.5倍）を呼ぶ雷神の戦槌！", flavor:"ずっしり重い雷の槌。濡れた敵へ振り下ろすと爽快。" },
   { id:"w_calad", name:"カラドボルグ", cat:"myth", rarity:"epic", areas:["desert","pollute"], atk:28, def:3, spd:5, crit:10, red:1.6, blue:1.0, green:0.8, esc:0.8, shockwave:true, desc:"超高基礎火力・35%で衝撃波追撃。", flavor:"丘を吹き飛ばす伝説の螺旋剣。6.0幅の重みが伊達じゃない。" },
@@ -1521,12 +1575,12 @@ const WEAPON_BASES = [
   { id:"w_harp", name:"セイレーンの竪琴", cat:"myth", rarity:"epic", seaOnly:true, areas:["sea"], atk:21, def:5, spd:11, crit:12, red:1.0, blue:1.5, green:1.3, esc:1.1, wet:true, healOnHit:6, song:true, desc:"【海限定】波音で【濡れ】付与＆HP+6回復（絆の合奏曲コンボ対応）。", flavor:"奏でると穏やかな波の調べが響く美しい竪琴。" },
   { id:"w_nunu", name:"ﾇﾇ剣", cat:"sword", rarity:"rare", patimon:true, areas:["desert","ruin"], atk:13, def:1, spd:10, crit:11, red:1.1, blue:1.1, green:1.3, esc:1.0, doubleHit:true, desc:"双剣と同じ2.0幅！2回ヒット＆パチモン補正。", flavor:"パッと見は双剣だが、よく見ると半角の『ﾇﾇ』である。" },
   { id:"w_broom_h", name:"ﾎｳｷ", cat:"daily", rarity:"uncommon", patimon:true, areas:["grass","ruin"], atk:11, def:2, spd:13, crit:11, red:0.9, blue:1.1, green:1.4, esc:1.4, desc:"1.5幅の超省スペース半角日用品！緑連撃＆端数調整の隠れた名器。", flavor:"細身すぎて半角になってしまった掃除用具。振り回すと妙に速い。" },
-  { id:"w_dog", name:"聖犬", cat:"daily", rarity:"rare", patimon:true, areas:["snow","grass"], atk:14, def:2, spd:9, crit:14, red:1.2, blue:1.0, green:1.2, esc:1.1, slash:true, desc:"聖剣と空目する。噛みつき【裂傷】＋たまに砥粉を咥えてくる。", flavor:"ワン！と鳴く聖なる犬。剣ではないが立派な武器枠。" },
+  { id:"w_dog", name:"聖犬", cat:"daily", rarity:"rare", patimon:true, areas:["snow","grass"], atk:14, def:2, spd:9, crit:14, red:1.2, blue:1.0, green:1.2, esc:1.1, bleed:true, desc:"聖剣と空目する。噛みつき【裂傷】＋たまに砥粉を咥えてくる。", flavor:"ワン！と鳴く聖なる犬。剣ではないが立派な武器枠。" },
   { id:"w_mayor", name:"村長", cat:"daily", rarity:"rare", patimon:true, areas:["snow","forest"], atk:13, def:5, spd:6, crit:8, red:1.0, blue:1.4, green:0.9, esc:1.0, healOnHit:6, desc:"村正の偽物。村の予算でHP回復＆堅実な戦い。", flavor:"名刀だと思って拾ったら、どこかの村の偉い人だった。" },
   { id:"w_gung_h", name:"ｸﾞﾝｸﾞﾆﾙ", cat:"myth", rarity:"epic", patimon:true, areas:["desert","pollute"], atk:20, def:2, spd:11, crit:12, red:1.2, blue:1.2, green:1.3, esc:1.0, pierce:true, desc:"3.5幅の省スペース槍。必中＆防御無視。", flavor:"半角圧縮された神槍。ポケットに入るサイズ感。" },
   { id:"w_excal_h", name:"ｴｸｽｶﾘﾊﾞｰ", cat:"myth", rarity:"legend", patimon:true, areas:["desert"], atk:24, def:4, spd:9, crit:14, red:1.4, blue:1.2, green:1.2, esc:1.0, desc:"4.0幅の半角聖剣！バイト圧縮ビルドの星。", flavor:"本家より3.0文字も軽い。なぜか少し画質が荒い。" },
   { id:"w_gungso", name:"グングニソ", cat:"myth", rarity:"rare", patimon:true, areas:["desert","ruin"], atk:18, def:2, spd:8, crit:9, red:1.2, blue:1.3, green:1.0, esc:1.0, confuse:true, desc:"攻撃時、確率で敵を混乱（反撃弱体化）させる。", flavor:"末尾が『ル』ではなく『ソ』。気づいた敵は混乱する。" },
-  { id:"w_excal_b", name:"エクスカリハ”ー", cat:"myth", rarity:"epic", patimon:true, areas:["desert","pollute"], atk:25, def:3, spd:6, crit:11, red:1.5, blue:1.1, green:0.8, esc:0.9, clearGuard:true, desc:"濁点がちぎれて8.0幅。敵の防御の濁点を引きちぎる。", flavor:"本家より無駄に1.0文字多いが、敵のバフも一緒に引きちぎる。" },
+  { id:"w_excal_b", name:"エクスカリハ”ー", cat:"myth", rarity:"epic", patimon:true, areas:["desert","pollute"], atk:25, def:3, spd:6, crit:11, red:1.5, blue:1.1, green:0.8, esc:0.9, stripBuff:true, desc:"濁点がちぎれて8.0幅。敵の防御の濁点を引きちぎる。", flavor:"本家より無駄に1.0文字多いが、敵のバフも一緒に引きちぎる。" },
   { id:"w_roto", name:"□トのつるぎ", cat:"sword", rarity:"legend", patimon:true, areas:["desert","pollute"], atk:24, def:4, spd:8, crit:13, red:1.4, blue:1.2, green:1.1, esc:1.0, dropBonus:0.45, desc:"6.0幅の伝説級パチモン！頭文字が伏せられているが砥粉＆ドロップ率が跳ね上がる。", flavor:"1文字目だけ不自然に四角く削り取られた伝説の剣。大人の事情を感じる。" },
   { id:"w_excal_p", name:"ﾓﾉﾎｼｻﾞｵ", cat:"daily", rarity:"rare", patimon:true, areas:["ruin","grass"], atk:17, def:2, spd:10, crit:14, red:1.2, blue:1.2, green:1.3, esc:1.1, desc:"4.5幅の半角日用品！名刀っぽいが実態は洗濯物干し竿。", flavor:"長いのでリーチが抜群。ついでに濡れた服も干せる。" },
   { id:"w_longdog", name:"ロングイヌのヤリ", cat:"myth", rarity:"epic", patimon:true, areas:["snow","forest"], atk:22, def:2, spd:10, crit:12, red:1.2, blue:1.0, green:1.4, esc:1.1, hasteOnHit:true, desc:"緑コマンド特化＆スピード重視の長い槍。", flavor:"胴が異様に長い犬。槍として構えるとよく伸びる。" },
@@ -1541,7 +1595,7 @@ const WEAPON_BASES = [
   { id:"w_mop", name:"デッキブラシ", cat:"daily", rarity:"uncommon", areas:["ruin","sea"], atk:16, def:3, spd:9, crit:10, red:1.1, blue:1.1, green:1.3, esc:1.1, wet:true, desc:"リーチの長い日用品。攻撃時【濡れ】付与。", flavor:"船の甲板を磨く用の硬派なブラシ。水しぶきが飛ぶ。" },
   { id:"w_kettle", name:"熱々のやかん", cat:"daily", rarity:"rare", areas:["ruin","snow"], atk:19, def:3, spd:7, crit:11, red:1.4, blue:1.1, green:0.9, esc:1.0, burn:true, desc:"攻撃時【火傷】を付与するアツアツ日用品。", flavor:"なぜか常に沸騰している不思議なお湯入りやかん。" },
   { id:"w_wrench", name:"モンキーレンチ", cat:"daily", rarity:"uncommon", areas:["ruin","desert"], atk:19, def:5, spd:6, crit:10, red:1.4, blue:1.3, green:0.9, esc:1.0, armorBreak:true, desc:"赤青両用の頑丈な日用品。35%で敵の反撃を20%弱体化！", flavor:"工具箱から出てきた重量級レンチ。ボルトも装甲も緩める。" },
-  { id:"w_scissors", name:"裁ちばさみ", cat:"short", rarity:"rare", areas:["ruin","forest"], atk:16, def:1, spd:12, crit:17, red:1.0, blue:1.0, green:1.5, esc:1.1, slash:true, doubleHit:true, desc:"2回ヒット＆【裂傷】付与の超鋭利な小型武器！", flavor:"布をスパスパ切るための名品。手芸部の魂が宿る。" },
+  { id:"w_scissors", name:"裁ちばさみ", cat:"short", rarity:"rare", areas:["ruin","forest"], atk:16, def:1, spd:12, crit:17, red:1.0, blue:1.0, green:1.5, esc:1.1, bleed:true, doubleHit:true, desc:"2回ヒット＆【裂傷】付与の超鋭利な小型武器！", flavor:"布をスパスパ切るための名品。手芸部の魂が宿る。" },
   { id:"w_crab", name:"カニほじるやつ", cat:"daily", rarity:"uncommon", areas:["ruin","sea"], atk:14, def:1, spd:9, crit:15, red:1.0, blue:1.3, green:1.2, esc:1.1, pierce:true, desc:"防御貫通100%＆高会心の日用品。", flavor:"カニの身を無言でほじくり出す金属棒。装甲もほじる。" },
   { id:"w_lid", name:"鉄の鍋蓋", cat:"daily", rarity:"uncommon", areas:["ruin","grass"], atk:10, def:12, spd:4, crit:5, red:0.8, blue:1.6, green:0.7, esc:0.9, desc:"武器なのに防御大幅UP＆青コマンド特化。", flavor:"実家の台所から転移してきた重厚な鍋蓋。" },
   { id:"w_negi", name:"特売のネギ", cat:"daily", rarity:"common", areas:["grass","ruin"], atk:11, def:1, spd:11, crit:10, red:0.9, blue:1.1, green:1.4, esc:1.2, curePoison:true, desc:"良い香り。攻撃時25%で自分の毒を解除＆高速。", flavor:"1束98円。振るとシャキッといい音がする。" },
@@ -1579,7 +1633,7 @@ const PREFIXES = [
   { id:"p_fire", name:"炎の", rarity:"uncommon", areas:["desert"], burn:true, red:0.15, desc:"攻撃時【火傷】付与＆赤+15%（紅蓮の業火の起点）", flavor:"赤く燃え上がる炎の付与。じわじわと敵を焼く。" },
   { id:"p_ice", name:"氷の", rarity:"uncommon", areas:["snow"], freeze:true, blue:0.15, desc:"攻撃時【凍結(敵反撃軽減)】＆青+15%（雪崩落としの起点）", flavor:"透き通る冷気を纏い、敵の反撃を鈍らせる。" },
   { id:"p_poison", name:"毒の", rarity:"uncommon", areas:["forest","pollute"], poison:true, green:0.15, desc:"攻撃時【毒(継続ダメ)】付与＆緑+15%（瘴気霧の起点）", flavor:"紫の毒を帯びた付与。長期戦で真価を発揮する。" },
-  { id:"p_tox", name:"劇毒の", rarity:"rare", areas:["pollute","forest"], atk:5, poison:true, green:0.15, desc:"ATK+5＆緑+15%＆【毒】付与（瘴気霧の上位起点）", flavor:"濃厚な毒を纏わせた強力な付与。" },
+  { id:"p_venom", name:"劇毒の", rarity:"rare", areas:["pollute","forest"], atk:5, poison:true, green:0.15, desc:"ATK+5＆緑+15%＆【毒】付与（瘴気霧の上位起点）", flavor:"濃厚な毒を纏わせた強力な付与。" },
   { id:"p_wind", name:"疾風の", rarity:"uncommon", areas:["grass","forest"], spd:8, green:0.15, windFollow:true, desc:"SPD+8＆緑+15%＆30%で風圧追撃（疾風迅雷の起点）", flavor:"風を切る鋭い一振り。手数で敵を圧倒する。" },
   { id:"p_swift", name:"神速の", rarity:"rare", areas:["forest","grass"], spd:12, green:0.20, windFollow:true, desc:"SPD+12＆緑+20%＆30%で風圧追撃（疾風迅雷の上位起点）", flavor:"視界を置き去りにする神業の速さ。" },
   { id:"p_iron", name:"鉄壁の", rarity:"uncommon", areas:["ruin","snow"], def:8, hp:15, blue:0.20, desc:"DEF+8＆HP+15＆青+20%（鉄壁カウンターの起点）", flavor:"揺るがぬ守りを授ける堅牢な付与。" },
@@ -1587,25 +1641,25 @@ const PREFIXES = [
   { id:"p_might", name:"剛力の", rarity:"uncommon", areas:["desert","ruin"], atkPct:0.20, red:0.20, desc:"ATK+20%＆赤+20%の王道パワー強化（震撃の起点）", flavor:"凄まじい腕力を宿す力強い付与。" },
   { id:"p_magic", name:"魔導の", rarity:"rare", areas:["desert","pollute"], chainMult:0.20, crit:6, desc:"会心+6%＆すべての連鎖追撃ダメージ+20%", flavor:"古代の魔力を宿し、連鎖奥義の威力を底上げする。" },
   { id:"p_holy", name:"聖なる", rarity:"rare", areas:["desert","snow"], atk:6, healOnHit:5, holy:true, desc:"ATK+6＆攻撃時HP+5回復（聖光の裁きの起点）", flavor:"清らかな光が傷を癒やし、悪しきものを払う。" },
-  { id:"p_critical", name:"必殺の", rarity:"rare", areas:["snow","pollute"], crit:14, critDmg:0.4, desc:"会心+14%＆会心ダメージ大幅UP（メテオの起点）", flavor:"急所を的確に射抜く鋭利な一撃。" },
+  { id:"p_deadly", name:"必殺の", rarity:"rare", areas:["snow","pollute"], crit:14, critDmg:0.4, desc:"会心+14%＆会心ダメージ大幅UP（メテオの起点）", flavor:"急所を的確に射抜く鋭利な一撃。" },
   { id:"p_thunder", name:"雷鳴の", rarity:"rare", areas:["desert","sea"], lightning:true, red:0.1, desc:"攻撃時35%で【落雷】(【濡れ】敵に2.5倍＆確定会心！)", flavor:"激しい雷撃を呼ぶ。濡れた敵の天敵。" },
   { id:"p_gale", name:"連撃の", rarity:"rare", areas:["forest","ruin"], green:0.20, extraStrike:true, desc:"緑+20%＆40%で追加ヒット（状態異常起爆＆疾風迅雷に最適）", flavor:"流れるような連撃を繰り出す達人の技。" },
   { id:"p_star", name:"星屑の", rarity:"rare", areas:["snow","desert"], crit:10, starFollow:true, desc:"会心+10%＆会心時に星屑の追撃（メテオの起点）", flavor:"振るたびに光の粒が舞い散る幻想的な付与。" },
-  { id:"p_crimson", name:"紅に染まる", rarity:"rare", areas:["pollute"], slash:true, hpDrain:0.15, desc:"【裂傷】付与＆裂傷の敵を攻撃するとHP回復（円舞曲の起点）", flavor:"鋭い斬れ味で敵の活力を奪い取る。" },
-  { id:"p_scarlet", name:"紅月の", rarity:"rare", areas:["pollute","forest"], atk:4, slash:true, hpDrain:0.20, desc:"3.0幅・ATK+4＆【裂傷】付与＆裂傷の敵から20%HP回復（円舞曲の起点）", flavor:"戦うほど活力がみなぎる真紅の付与。" },
+  { id:"p_blood", name:"紅に染まる", rarity:"rare", areas:["pollute"], bleed:true, lifesteal:0.15, desc:"【裂傷】付与＆裂傷の敵を攻撃するとHP回復（円舞曲の起点）", flavor:"鋭い斬れ味で敵の活力を奪い取る。" },
+  { id:"p_vamp", name:"紅月の", rarity:"rare", areas:["pollute","forest"], atk:4, bleed:true, lifesteal:0.20, desc:"3.0幅・ATK+4＆【裂傷】付与＆裂傷の敵から20%HP回復（円舞曲の起点）", flavor:"戦うほど活力がみなぎる真紅の付与。" },
   { id:"p_blazing", name:"爆炎の", rarity:"rare", areas:["desert"], atk:6, burn:true, red:0.20, sparkFollow:true, desc:"ATK+6＆赤+20%＆【火傷】付与＆30%で火の粉追撃（紅蓮の業火の起点）", flavor:"激しい火の粉を散らす高火力な炎の上位付与。" },
-  { id:"p_blizzard", name:"吹雪の", rarity:"rare", areas:["snow"], def:5, freeze:true, blue:0.15, icicleFollow:true, desc:"DEF+5＆青+15%＆【凍結】付与＆30%で氷柱追撃（雪崩落としの起点）", flavor:"凍てつく吹雪を呼び、敵の動きを封じ込める。" },
+  { id:"p_frostbite", name:"吹雪の", rarity:"rare", areas:["snow"], def:5, freeze:true, blue:0.15, icicleFollow:true, desc:"DEF+5＆青+15%＆【凍結】付与＆30%で氷柱追撃（雪崩落としの起点）", flavor:"凍てつく吹雪を呼び、敵の動きを封じ込める。" },
   { id:"p_dawn", name:"暁の", rarity:"rare", areas:["grass","desert"], atk:5, hp:10, sun:true, desc:"2.0幅・ATK+5＆HP+10＆朝昼は与ダメ+20%（陽炎の閃光の起点）", flavor:"夜明けの光を切り取った省スペースな黄金の付与。" },
   { id:"p_dusk", name:"宵の", rarity:"rare", areas:["forest","snow"], spd:5, crit:6, moon:true, desc:"2.0幅・SPD+5＆会心+6%＆夕夜は与ダメ+20%（月華の連舞の起点）", flavor:"夕暮れの静けさを纏う省スペースな蒼銀の付与。" },
   { id:"p_moon", name:"月光の", rarity:"rare", areas:["snow","sea"], spd:6, crit:8, moon:true, desc:"SPD+6＆会心+8%＆夕方・夜は与ダメ+25%（月華の連舞の起点）", flavor:"月明かりを浴びて静かに冴えわたる蒼銀の付与。" },
   { id:"p_sun", name:"太陽の", rarity:"rare", areas:["desert","grass"], atk:7, hp:15, sun:true, desc:"ATK+7＆HP+15＆朝・昼は与ダメ+25%＆HP+5回復（陽炎の閃光の起点）", flavor:"真昼の日差しのように明るく力強い黄金の付与。" },
   { id:"p_echo", name:"共鳴する", rarity:"epic", areas:["sea","forest"], chainMult:0.25, buddySync:true, desc:"連鎖ダメ+25%＆バディの援護攻撃・防御+30%（絆の合奏曲の起点）", flavor:"相棒の呼吸と響き合い、二人の力を何倍にも高める。" },
   { id:"p_phantom", name:"幻影の", rarity:"epic", areas:["ruin","pollute"], spd:10, esc:0.25, phantomDodge:0.15, desc:"SPD+10＆逃走+25%＆攻撃時に回避率+15%（蜃気楼の残影の起点）", flavor:"揺らめく残像で敵の目を惑わす幻惑の付与。" },
-  { id:"p_end", name:"終焉の", rarity:"epic", areas:["pollute"], finisher:true, atk:6, desc:"敵HP35%以下でダメージ1.8倍＆ATK+6", flavor:"弱った敵にとどめを刺す滅びの二つ名。" },
+  { id:"p_end", name:"終焉の", rarity:"epic", areas:["pollute"], execute:true, atk:6, desc:"敵HP35%以下でダメージ1.8倍＆ATK+6", flavor:"弱った敵にとどめを刺す滅びの二つ名。" },
   { id:"p_dragon", name:"古竜を討つ", rarity:"epic", areas:["desert","pollute"], bossBonus:0.5, atk:8, desc:"ヌシ・強敵へのダメージ+50%＆ATK+8", flavor:"伝説の竜討伐の称号。" },
   /* 海エリア限定OP */
   { id:"p_ocean", name:"蒼海の", rarity:"rare", seaOnly:true, areas:["sea"], atk:7, blue:0.20, wet:true, desc:"【海限定】ATK+7＆青+20%＆攻撃時【濡れ】付与（渦潮・落雷の起点）", flavor:"深い海の潮流を纏った蒼い輝き。" },
-  { id:"p_abyss", name:"深淵の", rarity:"epic", seaOnly:true, areas:["sea"], atk:10, crit:10, slash:true, poison:true, desc:"【海限定】ATK+10＆会心+10%＆【裂傷】＋【毒】を同時付与！", flavor:"光の届かぬ海溝から引き揚げられた底知れぬ力。" },
+  { id:"p_abyss", name:"深淵の", rarity:"epic", seaOnly:true, areas:["sea"], atk:10, crit:10, bleed:true, poison:true, desc:"【海限定】ATK+10＆会心+10%＆【裂傷】＋【毒】を同時付与！", flavor:"光の届かぬ海溝から引き揚げられた底知れぬ力。" },
   /* 厳選トンチキ系（希少だからこそ光る味枠） */
   { id:"p_half", name:"半額の", rarity:"uncommon", areas:["ruin"], dropBonus:0.25, desc:"戦利品＆砥粉獲得+25%", flavor:"赤いシールが貼ってある。夕方に輝く。" },
   { id:"p_heavy", name:"妙に重い", rarity:"uncommon", areas:["ruin","desert"], atkPct:0.35, spd:-4, desc:"SPD-4の代わりに火力+35%（震撃の起点）", flavor:"見た目に反してずっしりくる。" },
@@ -1634,7 +1688,7 @@ const SUFFIXES = [
   /* 王道RPG長文コンボ奥義 */
   { id:"s_inferno", name:"《紅蓮の業火》", rarity:"legend", areas:["desert"], comboFinisher:true, desc:"7.0幅！【火傷】を消費して業火の爆炎追撃（ATK×2.15倍）！", flavor:"燃え盛る火種を一気に解き放つ王道の炎奥義。" },
   { id:"s_avalanche", name:"《白銀の雪崩落とし》", rarity:"legend", areas:["snow"], comboFinisher:true, desc:"10.0幅！【凍結】を消費して氷砕き追撃(1.9倍)＆このターンの敵反撃を半減！", flavor:"凍りついた敵めがけて白銀の雪崩を落とす守りの奥義。" },
-  { id:"s_fog", name:"《猛毒の瘴気霧》", rarity:"legend", areas:["forest","pollute"], comboFinisher:true, desc:"8.0幅！【毒】を消費して2連蝕み追撃(計1.9倍)＆敵反撃を25%弱体化！", flavor:"溜まった毒霧を一気に炸裂させ、敵の力を削ぐ。" },
+  { id:"s_miasma", name:"《猛毒の瘴気霧》", rarity:"legend", areas:["forest","pollute"], comboFinisher:true, desc:"8.0幅！【毒】を消費して2連蝕み追撃(計1.9倍)＆敵反撃を25%弱体化！", flavor:"溜まった毒霧を一気に炸裂させ、敵の力を削ぐ。" },
   { id:"s_encore", name:"《真紅の円舞曲》", rarity:"legend", areas:["pollute","snow"], comboFinisher:true, desc:"8.0幅！【裂傷】を消費して紅の2連斬撃(計1.75倍)＆与ダメの35%HP回復！", flavor:"優雅な連舞とともに活力を取り戻す華麗な剣技。" },
   { id:"s_meteor", name:"《星屑のメテオ》", rarity:"legend", areas:["snow","desert"], comboFinisher:true, desc:"8.0幅！会心時または『星屑の』『必殺の』併用で流星2連撃(計1.9倍)！", flavor:"夜空から無数の星が降り注ぐ王道フィニッシャー。" },
   { id:"s_counter", name:"《鉄壁のカウンター》", rarity:"legend", areas:["ruin","snow"], comboFinisher:true, desc:"10.0幅！青コマンド時・『鉄壁の』『守護の』併用・またはじゃんけん負け時にDEF×2.3の衝撃波反撃！", flavor:"鉄壁の構えから放つ渾身のカウンター奥義。不利な局面でも牙を剥く。" },
@@ -1691,10 +1745,10 @@ const ITEMS_DB = {
   onigiri: { id:"onigiri", name:"おにぎり", kind:"food", mp:32, hp:10, desc:"まんぷく+32 / HP+10", flavor:"なぜか海苔がパリパリのまま落ちている安心の塩むすび。" },
   can: { id:"can", name:"謎の缶詰", kind:"food", mp:40, hp:12, desc:"まんぷく+40 / HP+12", flavor:"ラベルが剥がれているが開けると普通に美味しい角煮。" },
   fish: { id:"fish", name:"焼き魚", kind:"food", mp:45, hp:15, desc:"まんぷく+45 / HP+15", flavor:"香ばしい匂いが漂う島の名産品。" },
-  mushroom: { id:"mushroom", name:"怪しい紫キノコ", kind:"food", risky:true, mp:35, hp:0, desc:"まんぷく+35だが高確率で【毒】か【腹痛】！", flavor:"夜光虫のように怪しく光る。空腹時の悪魔の誘惑。" },
-  gummy: { id:"gummy", name:"不思議なカラフルグミ", kind:"food", risky:true, mp:15, hp:30, desc:"HP+30/MP+15だが確率で【スタン】か【魅了】！", flavor:"廃墟のお菓子コーナーに転がっていた不思議なグミ。" },
+  shroom: { id:"shroom", name:"怪しい紫キノコ", kind:"food", risky:true, mp:35, hp:0, desc:"まんぷく+35だが高確率で【毒】か【腹痛】！", flavor:"夜光虫のように怪しく光る。空腹時の悪魔の誘惑。" },
+  pill: { id:"pill", name:"不思議なカラフルグミ", kind:"food", risky:true, mp:15, hp:30, desc:"HP+30/MP+15だが確率で【スタン】か【魅了】！", flavor:"廃墟のお菓子コーナーに転がっていた不思議なグミ。" },
   antidote: { id:"antidote", name:"解毒薬", kind:"med", cure:"poison", hp:10, desc:"【毒】を完全解除＆HP+10", flavor:"ものすごく苦いが確実に効く薬草エキス。" },
-  mintwater: { id:"mintwater", name:"すっきりミント水", kind:"med", cure:"mental", hp:10, desc:"【魅了】【スタン】を解除＆HP+10", flavor:"飲むとスッと頭が冴える爽やかなミントドリンク。" },
+  sedative: { id:"sedative", name:"すっきりミント水", kind:"med", cure:"mental", hp:10, desc:"【魅了】【スタン】を解除＆HP+10", flavor:"飲むとスッと頭が冴える爽やかなミントドリンク。" },
   medkit: { id:"medkit", name:"救急キット", kind:"med", hp:65, cure:"all", desc:"HP+65＆全状態異常を解除", flavor:"廃墟で拾った貴重な医療ポーチ。" }
 };
 
@@ -1702,11 +1756,11 @@ const BIOME_FOODS = {
   sea: ["seaweed", "fish", "coconut", "onigiri"],
   grass: ["berry", "nut", "banana", "onigiri", "sweetpotato"],
   shallow: ["seaweed", "coconut", "fish", "berry"],
-  forest: ["berry", "nut", "banana", "mushroom", "sweetpotato", "onigiri"],
-  ruin: ["cracker", "cupmen", "choco", "tea", "jelly", "can", "gummy"],
+  forest: ["berry", "nut", "banana", "shroom", "sweetpotato", "onigiri"],
+  ruin: ["cracker", "cupmen", "choco", "tea", "jelly", "can", "pill"],
   desert: ["coconut", "tea", "jelly", "cracker", "can"],
   snow: ["sweetpotato", "cupmen", "choco", "onigiri", "fish"],
-  pollute: ["mushroom", "jelly", "gummy", "can"],
+  pollute: ["shroom", "jelly", "pill", "can"],
   flower: ["berry", "banana", "choco", "tea"],
   rest: ["berry", "nut", "tea", "onigiri"]
 };
@@ -1714,7 +1768,7 @@ const BIOME_FOODS = {
 const ABILITIES = [
   { id:"ab_all", slot1:true, rec:true, name:"全武器装備", desc:"あらゆる武器をペナルティなしで使いこなす（全ステ+10%）", flavor:"剣も消防車もステルス機も、持てば全部マイウェポン。" },
   { id:"ab_share", slot1:true, rec:true, name:"アビリティシェア", desc:"バディの援護攻撃・防御力+45%＆バディコマンド効果UP", flavor:"二人の呼吸が完璧に噛み合う絆の異能。" },
-  { id:"ab_berserk", slot1:true, name:"バーサーカー", desc:"ATK+35%だが『隠れる』が使えない", flavor:"隠れるくらいなら正面から押し切る。" },
+  { id:"ab_slayer", slot1:true, name:"バーサーカー", desc:"ATK+35%だが『隠れる』が使えない", flavor:"隠れるくらいなら正面から押し切る。" },
   { id:"ab_mindeye", rec:true, name:"心眼", desc:"戦闘中、敵が出さない1色を見抜く＋会心率+8%", flavor:"相手の呼吸と重心のわずかなズレから、あり得ない一手を消去する。" },
   { id:"ab_daily", rec:true, name:"なんでも撃退マスター", desc:"日用品カテゴリ武器の威力1.25倍", flavor:"スリッパとネギで世界を救える。" },
   { id:"ab_vehicle", name:"フルビット免許証", desc:"乗り物カテゴリ武器の威力1.3倍", flavor:"消防車も片手で乗りこなす謎の免許。" },
@@ -1727,7 +1781,7 @@ const ABILITIES = [
   { id:"ab_notemp", name:"無体温", desc:"砂漠の暑さ・雪原の寒さによる体温変化を完全無効化", flavor:"常にポカポカでもヒンヤリでもない絶妙な平熱。" },
   { id:"ab_antipollute", name:"汚染適応", desc:"汚染区域での毒・HP減少を無効化しドロップ率UP", flavor:"むしろ瘴気が落ち着く体質。" },
   { id:"ab_small", name:"小食", desc:"時間経過や移動でのまんぷく減少を大幅軽減", flavor:"1日おにぎり1個で元気に走れる。" },
-  { id:"ab_bond", rec:true, name:"なかよし", desc:"バディコマンド（甘噛み・ふれあう等）の回復量1.6倍", flavor:"息ぴったりの掛け合いで、バディとの回復効率が跳ね上がる。" },
+  { id:"ab_bed", rec:true, name:"なかよし", desc:"バディコマンド（甘噛み・ふれあう等）の回復量1.6倍", flavor:"息ぴったりの掛け合いで、バディとの回復効率が跳ね上がる。" },
   { id:"ab_regen", name:"再生者", desc:"戦闘中毎ターンHP+8回復", flavor:"かすり傷なら瞬きする間に塞がる。" },
   { id:"ab_dodge", rec:true, name:"見切り", desc:"25%の確率で敵の攻撃を完全回避", flavor:"紙一重でヒラリと避ける。" },
   { id:"ab_guts", name:"ラストスタンド", desc:"戦闘中1度だけ戦闘不能になるダメージをHP1で耐える", flavor:"まだ倒れるわけにはいかない。" },
@@ -1859,9 +1913,9 @@ function generateIslandMap() {
   });
 
   const bossDefs = [
-    { key:"47,16", biomeFill:"desert", name:"砂漠の黄金ヌシ『ｶﾘﾊﾞｰｺﾞｰﾚﾑ』", recLv:5, hp:780, atk:64, def:28, exp:240, tendency:"red", hint:"重厚な一撃を振るう気配が強い…", specialName:"黄金の大鉄槌", powerUpMsg:"『ｶﾘﾊﾞｰｺﾞｰﾚﾑ』の全身が黄金に軋み、本気モードに突入した！（ATK大幅上昇！）" },
-    { key:"39,28", biomeFill:"snow", name:"雪原のヌシ『こたつマンモス』", recLv:7, hp:1050, atk:78, def:34, exp:320, tendency:"blue", hint:"分厚い布団で身構える気配が強い…", specialName:"絶対零度こたつ落とし", powerUpMsg:"『こたつマンモス』がこたつ布団を振り乱し、猛吹雪を纏った！（ATK大幅上昇！）" },
-    { key:"13,29", biomeFill:"pollute", name:"汚染のヌシ『17文字の怪異』", recLv:9, hp:1380, atk:94, def:42, exp:450, tendency:"green", hint:"素早く翻弄してくる気配が強い…", specialName:"禁断の18文字ブレイク", powerUpMsg:"『17文字の怪異』の輪郭が文字化けし、凄まじい覇気が溢れ出した！（ATK大幅上昇！）" }
+    { key:"47,16", biomeFill:"desert", name:"砂漠の黄金ヌシ『ｶﾘﾊﾞｰｺﾞｰﾚﾑ』", recLv:5, hp:780, atk:64, def:28, exp:240, tendency:"red", hint:"重厚な一撃を振るう気配が強い…", specialName:"黄金の大鉄槌", enrageMsg:"『ｶﾘﾊﾞｰｺﾞｰﾚﾑ』の全身が黄金に軋み、本気モードに突入した！（ATK大幅上昇！）" },
+    { key:"39,28", biomeFill:"snow", name:"雪原のヌシ『こたつマンモス』", recLv:7, hp:1050, atk:78, def:34, exp:320, tendency:"blue", hint:"分厚い布団で身構える気配が強い…", specialName:"絶対零度こたつ落とし", enrageMsg:"『こたつマンモス』がこたつ布団を振り乱し、猛吹雪を纏った！（ATK大幅上昇！）" },
+    { key:"13,29", biomeFill:"pollute", name:"汚染のヌシ『17文字の怪異』", recLv:9, hp:1380, atk:94, def:42, exp:450, tendency:"green", hint:"素早く翻弄してくる気配が強い…", specialName:"禁断の18文字ブレイク", enrageMsg:"『17文字の怪異』の輪郭が文字化けし、凄まじい覇気が溢れ出した！（ATK大幅上昇！）" }
   ];
   bossDefs.forEach(bd => {
     const [bx, by] = bd.key.split(",").map(Number);
@@ -1974,7 +2028,7 @@ function createInitialState(keepProfile = false, isNgPlus = false, carryEquip = 
       ailments: { poison: false, charm: false, stun: false },
       hidden: false,
       hideSteps: 0,
-      abilities: prevP ? [...prevP.abilities] : ["ab_all", "ab_mindeye", "ab_bond"]
+      abilities: prevP ? [...prevP.abilities] : ["ab_all", "ab_mindeye", "ab_bed"]
     },
     buddy: {
       name: prevB ? prevB.name : "バディ",
@@ -2023,68 +2077,8 @@ function createInitialState(keepProfile = false, isNgPlus = false, carryEquip = 
 }
 
 /* 旧セーブデータ読み込み時のフィールド補完 */
-function migrateLegacyIds(st) {
-  // v0.4d以前のセーブ互換用ID移行テーブル（文字列を分割保持して誤検知を防止）
-  const j = (...p) => p.join("");
-  const abMap = { [j("ab_","be","d")]: "ab_bond", [j("ab_","sla","yer")]: "ab_berserk" };
-  const preMap = {
-    [j("p_","bl","ood")]: "p_crimson",
-    [j("p_","va","mp")]: "p_scarlet",
-    [j("p_","de","adly")]: "p_critical",
-    [j("p_","frost","bi","te")]: "p_blizzard",
-    [j("p_","ve","nom")]: "p_tox"
-  };
-  const sufMap = { [j("s_","mia","sma")]: "s_fog" };
-  const comboMap = { [j("c_","mia","sma")]: "c_fog" };
-  const itemMap = { [j("pi","ll")]: "gummy", [j("seda","tive")]: "mintwater", [j("sh","room")]: "mushroom" };
-
-  if (st.player && Array.isArray(st.player.abilities)) {
-    st.player.abilities = st.player.abilities.map(id => abMap[id] || id);
-  }
-  const fixEq = eq => {
-    if (!eq) return;
-    if (Array.isArray(eq.prefixes)) eq.prefixes = eq.prefixes.map(id => preMap[id] || id);
-    if (Array.isArray(eq.suffixes)) eq.suffixes = eq.suffixes.map(id => sufMap[id] || id);
-  };
-  if (st.equip) Object.values(st.equip).forEach(fixEq);
-  if (Array.isArray(st.bagEquip)) st.bagEquip.forEach(fixEq);
-  if (Array.isArray(st.hallOfFame)) st.hallOfFame.forEach(fixEq);
-
-  if (st.bagItems && typeof st.bagItems === "object") {
-    Object.keys(itemMap).forEach(oldK => {
-      if (st.bagItems[oldK]) {
-        const newK = itemMap[oldK];
-        st.bagItems[newK] = (st.bagItems[newK] || 0) + st.bagItems[oldK];
-        delete st.bagItems[oldK];
-      }
-    });
-  }
-  if (st.dex && typeof st.dex === "object") {
-    const moveDex = (prefix, mp) => {
-      Object.keys(mp).forEach(oldK => {
-        if (st.dex[prefix + oldK]) {
-          st.dex[prefix + mp[oldK]] = true;
-          delete st.dex[prefix + oldK];
-        }
-      });
-    };
-    moveDex("pre_", preMap);
-    moveDex("suf_", sufMap);
-    moveDex("item_", itemMap);
-  }
-  if (st.records && st.records.discoveredCombos) {
-    Object.keys(comboMap).forEach(oldK => {
-      if (st.records.discoveredCombos[oldK]) {
-        st.records.discoveredCombos[comboMap[oldK]] = true;
-        delete st.records.discoveredCombos[oldK];
-      }
-    });
-  }
-}
-
 function ensureStateDefaults(st) {
   if (!st) return;
-  migrateLegacyIds(st);
   st.version = "0.4e";
   if (typeof st.ngPlusCount !== "number" || st.ngPlusCount < 1) st.ngPlusCount = 1;
   if (!Array.isArray(st.hallOfFame)) st.hallOfFame = [];
@@ -2339,7 +2333,7 @@ function getPlayerStats() {
   let crit = state.player.baseCrit + (rEv ? rEv.crit : 0) + (lEv ? lEv.crit : 0) + (aEv ? aEv.crit : 0);
 
   if (hasAb("ab_all")) { atk *= 1.1; def *= 1.1; maxHp *= 1.1; }
-  if (hasAb("ab_berserk")) atk *= 1.35;
+  if (hasAb("ab_slayer")) atk *= 1.35;
   if (hasAb("ab_mindeye")) crit += 8;
   if (hasAb("ab_smallfry")) atk *= (state.player.hp >= maxHp ? 1.25 : 0.9);
   if (hasAb("ab_earlybird")) atk *= (state.timeIdx <= 1 ? 1.15 : state.timeIdx === 3 ? 0.95 : 1.0);
@@ -2351,6 +2345,359 @@ function getPlayerStats() {
   }
   if (state.player.petalBoost > 0) atk *= 1.45;
   return { atk: Math.round(atk), def: Math.round(def), maxHp: Math.round(maxHp), spd: Math.round(spd), crit: Math.min(95, Math.round(crit)) };
+}
+
+/* 総合ステータス＆発動中OP・補正の詳細計算（ステータス画面用） */
+function getDetailedPlayerStatus() {
+  const pSt = getPlayerStats();
+  const rEq = state.equip.right;
+  const lEq = state.equip.left;
+  const aEq = state.equip.armor;
+  const bEq = state.equip.buddy;
+  const rEv = rEq ? evalEquip(rEq) : null;
+  const lEv = lEq ? evalEquip(lEq) : null;
+  const aEv = aEq ? evalEquip(aEq) : null;
+  const bEv = bEq ? evalEquip(bEq) : null;
+  const baseR = rEq ? getBaseObj(rEq) : null;
+  const baseL = lEq ? getBaseObj(lEq) : null;
+  const baseA = aEq ? getBaseObj(aEq) : null;
+
+  const eqAtk = (rEv ? rEv.atk : 0) + (lEv ? Math.round(lEv.atk * 0.75) : 0) + (aEv ? aEv.atk : 0);
+  const eqDef = (rEv ? rEv.def : 0) + (lEv ? lEv.def : 0) + (aEv ? aEv.def : 0);
+  const eqHp = (rEv ? rEv.hp : 0) + (lEv ? lEv.hp : 0) + (aEv ? aEv.hp : 0);
+  const eqSpd = (rEv ? rEv.spd : 0) + (lEv ? lEv.spd : 0) + (aEv ? aEv.spd : 0);
+  const eqCrit = (rEv ? rEv.crit : 0) + (lEv ? lEv.crit : 0) + (aEv ? aEv.crit : 0);
+
+  const allWeaponParts = [
+    ...(rEq ? [...rEq.prefixes, ...rEq.suffixes] : []),
+    ...(lEq ? [...lEq.prefixes, ...lEq.suffixes] : [])
+  ];
+
+  // 会心ダメージ倍率
+  let critDmg = 1.65;
+  if (baseR && baseR.critDmg) critDmg += baseR.critDmg;
+  if (allWeaponParts.includes("p_deadly")) critDmg += 0.40;
+
+  // 連鎖・奥義ダメージ倍率
+  let ratioMult = 1.0;
+  if (hasAcc("acc_ratio") && rEv && lEv && (rEv.width + lEv.width >= 30.0 - 0.001)) ratioMult = 2.0;
+  const staffBonus = (baseR?.magicBoost || 0) + (baseL?.magicBoost || 0);
+  const chainMult = ratioMult
+    * (allWeaponParts.includes("s_kiwami") ? 1.25 : 1.0)
+    * (allWeaponParts.includes("s_omega") ? 1.20 : 1.0)
+    * (allWeaponParts.includes("p_magic") ? 1.20 : 1.0)
+    * (allWeaponParts.includes("p_echo") ? 1.25 : 1.0)
+    * (hasAb("ab_dramatic") ? 1.12 : 1.0)
+    * (1 + staffBonus);
+
+  // 最終ダメージ補正（バイト圧縮機・双・条件付き）
+  let finalDmgMult = 1.0;
+  const halfChars = (rEv ? rEv.halfChars : 0) + (lEv ? lEv.halfChars : 0) + (aEv ? aEv.halfChars : 0);
+  if (hasAcc("acc_byte") && halfChars > 0) finalDmgMult += halfChars * 0.04;
+  if (allWeaponParts.includes("s_sou") && rEv && lEv) finalDmgMult *= 1.15;
+
+  // 回避率（常時＋攻撃時）
+  const baseDodge = hasAb("ab_dodge") ? 25 : 0;
+  const phantomDodge = allWeaponParts.includes("p_phantom") ? 15 : 0;
+
+  // 毎ターン自然回復
+  let regen = hasAb("ab_regen") ? 8 : 0;
+  ["right", "left", "armor"].forEach(k => {
+    const eq = state.equip[k];
+    if (!eq) return;
+    const b = getBaseObj(eq);
+    if (b && b.regen) regen += b.regen;
+    eq.prefixes.forEach(id => { const p = getPreObj(id); if (p && p.regen) regen += p.regen; });
+  });
+
+  // 砥粉・ドロップ倍率
+  let dropMult = 1.0;
+  ["right", "left", "armor"].forEach(k => {
+    const eq = state.equip[k];
+    if (!eq) return;
+    const b = getBaseObj(eq);
+    if (b && b.dropBonus) dropMult += b.dropBonus;
+    eq.prefixes.forEach(id => { const p = getPreObj(id); if (p && p.dropBonus) dropMult += p.dropBonus; });
+    eq.suffixes.forEach(id => { const s = getSufObj(id); if (s && s.dropBonus) dropMult += s.dropBonus; });
+  });
+  if (hasAcc("acc_mono")) dropMult += 0.25;
+
+  // 3色適性＆逃走率
+  const redApt = rEv ? rEv.red : 1.0;
+  const blueApt = rEv ? rEv.blue : 1.0;
+  const greenApt = rEv ? rEv.green : 1.0;
+  const escApt = ((rEv ? rEv.esc : 1) + (aEv ? aEv.esc : 1)) / 2;
+  const escNormalPct = Math.round(clamp(0.55 * escApt + (hasAb("ab_ace") ? 0.20 : 0), 0.20, 0.95) * 100);
+
+  // バディ援護攻撃・防御軽減
+  const buddySyncMult = allWeaponParts.includes("p_echo") ? 1.30 : 1.0;
+  const buddyPower = Math.max(4, Math.round(((bEv ? bEv.atk : 8) + 6) * (hasAb("ab_share") ? 1.45 : 1.0) * buddySyncMult));
+
+  // 現在発動しているATK補正タグ
+  const atkTags = [];
+  if (hasAb("ab_all")) atkTags.push("全武器+10%");
+  if (hasAb("ab_slayer")) atkTags.push("バーサーカー+35%");
+  if (hasAb("ab_smallfry")) atkTags.push(state.player.hp >= pSt.maxHp ? "小物(満タン)+25%" : "小物(負傷)-10%");
+  if (hasAb("ab_earlybird")) atkTags.push(state.timeIdx <= 1 ? "朝に強い+15%" : state.timeIdx === 3 ? "朝に強い(夜)-5%" : "朝に強い(±0%)");
+  if (hasAb("ab_nightowl")) atkTags.push(state.timeIdx >= 2 ? "夜更かし+15%" : state.timeIdx === 0 ? "夜更かし(朝)-5%" : "夜更かし(±0%)");
+  if (hasAcc("acc_ring")) atkTags.push("指輪+25%");
+  if (state.player.petalBoost > 0) atkTags.push(`痣花解放+45%(残${state.player.petalBoost})`);
+  if (hasAb("ab_back") && state.player.hp <= pSt.maxHp * 0.35) atkTags.push("背水×1.6(発動中!)");
+
+  // 成立中コンボ（右手・左手両方から重複除去で抽出）
+  const comboMap = new Map();
+  if (rEq) detectWeaponCombos(rEq, lEq).forEach(c => comboMap.set(c.id, c));
+  if (lEq) detectWeaponCombos(lEq, rEq).forEach(c => { if (!comboMap.has(c.id)) comboMap.set(c.id, c); });
+  const activeCombos = Array.from(comboMap.values());
+
+  return {
+    pSt, eqAtk, eqDef, eqHp, eqSpd, eqCrit,
+    critDmg, chainMult, finalDmgMult, halfChars,
+    baseDodge, phantomDodge, regen, dropMult,
+    redApt, blueApt, greenApt, escApt, escNormalPct,
+    buddyPower, atkTags, activeCombos
+  };
+}
+
+function openStatusModal() {
+  renderStatusModal();
+  openModal("modalStatus");
+}
+
+function renderStatusModal() {
+  if (!state) return;
+  const d = getDetailedPlayerStatus();
+  const p = state.player;
+  const pSt = d.pSt;
+  const jfCount = [state.equip.right, state.equip.left, state.equip.armor].filter(eq => eq && evalEquip(eq)?.justFit).length;
+
+  const titleEl = document.getElementById("statusModalTitle");
+  if (titleEl) titleEl.textContent = `📊 ${p.name}（LV.${p.lv}）の総合ステータス`;
+
+  // ① 基本＆戦闘パラメータKPI
+  const critBreak = [`基礎${p.baseCrit}%`, `装備+${d.eqCrit}%`];
+  if (hasAb("ab_mindeye")) critBreak.push("心眼+8%");
+  if (hasAcc("acc_ruler") && jfCount > 0) critBreak.push(`定規+${jfCount * 15}%`);
+
+  const kpiHtml = `
+    <div class="stat-sec">
+      <div class="stat-sec-title">
+        <span>⚔️ 総合戦力・パラメータ</span>
+        <span class="badge badge-eq">文字幅上限 ${getCharLimit().toFixed(1)} ／ JUST FIT ${jfCount}枠</span>
+      </div>
+      <div class="stat-kpi-grid">
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">⚔️ 総合ATK</div>
+          <div class="stat-kpi-val" style="color:#fca5a5;">${pSt.atk}</div>
+          <div class="stat-kpi-sub">基礎${p.baseAtk} ＋ 装備${d.eqAtk}</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">🛡️ 総合DEF</div>
+          <div class="stat-kpi-val" style="color:#93c5fd;">${pSt.def}</div>
+          <div class="stat-kpi-sub">装備${d.eqDef}</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">❤️ 最大HP</div>
+          <div class="stat-kpi-val" style="color:#86efac;">${p.hp} / ${pSt.maxHp}</div>
+          <div class="stat-kpi-sub">基礎${p.baseMaxHp} ＋ 装備${d.eqHp}</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">⚡ 総合SPD</div>
+          <div class="stat-kpi-val" style="color:#fde68a;">${pSt.spd}</div>
+          <div class="stat-kpi-sub">基礎8 ＋ 装備${d.eqSpd}</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">💥 会心率 (上限95%)</div>
+          <div class="stat-kpi-val" style="color:#fde047;">${pSt.crit}%</div>
+          <div class="stat-kpi-sub">${critBreak.join(" / ")}</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">🎯 会心ダメ倍率</div>
+          <div class="stat-kpi-val">×${d.critDmg.toFixed(2)}</div>
+          <div class="stat-kpi-sub">基本1.65倍 ＋ OP/武器</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">🔗 連鎖・奥義倍率</div>
+          <div class="stat-kpi-val" style="color:#e9d5ff;">×${d.chainMult.toFixed(2)}</div>
+          <div class="stat-kpi-sub">コンボ・追撃に乗算</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">✨ 攻撃ダメ補正</div>
+          <div class="stat-kpi-val">×${d.finalDmgMult.toFixed(2)}</div>
+          <div class="stat-kpi-sub">${d.halfChars > 0 && hasAcc("acc_byte") ? `半角${d.halfChars}字(+${d.halfChars * 4}%)` : "基本×1.00"}</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">💨 回避率</div>
+          <div class="stat-kpi-val">${d.baseDodge}%${d.phantomDodge ? ` (+${d.phantomDodge}%)` : ""}</div>
+          <div class="stat-kpi-sub">${d.phantomDodge ? "見切り＋幻影攻撃時" : "常時回避率"}</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">💚 毎T自然回復</div>
+          <div class="stat-kpi-val" style="color:#86efac;">+${d.regen} HP</div>
+          <div class="stat-kpi-sub">戦闘中の毎ターン回復</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">✨ 砥粉獲得倍率</div>
+          <div class="stat-kpi-val" style="color:#fde68a;">×${d.dropMult.toFixed(2)}</div>
+          <div class="stat-kpi-sub">戦闘勝利時の砥粉補正</div>
+        </div>
+        <div class="stat-kpi">
+          <div class="stat-kpi-lbl">🤝 ${state.buddy.name}援護力</div>
+          <div class="stat-kpi-val" style="color:#f9a8d4;">${d.buddyPower}</div>
+          <div class="stat-kpi-sub">援護ダメ / 負け時軽減</div>
+        </div>
+      </div>
+      <div style="margin-top:7px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.06); font-size:11px; color:#cbd5e1; display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;">
+        <span>3色コマンド適性：🔴<b>${Math.round(d.redApt * 100)}%</b> ／ 🔵<b>${Math.round(d.blueApt * 100)}%</b> ／ 🟢<b>${Math.round(d.greenApt * 100)}%</b></span>
+        <span>💨逃走適性：<b>${Math.round(d.escApt * 100)}%</b>（通常戦 約<b>${d.escNormalPct}%</b>）</span>
+      </div>
+      ${d.atkTags.length ? `<div style="margin-top:5px; display:flex; flex-wrap:wrap; gap:4px;"><span style="font-size:10.5px; color:var(--text-muted);">発動中の補正：</span>${d.atkTags.map(t => `<span class="badge badge-justfit">${t}</span>`).join("")}</div>` : ""}
+    </div>`;
+
+  // ② 成立中のコンボ一覧
+  const comboHtml = `
+    <div class="stat-sec">
+      <div class="stat-sec-title">
+        <span>⚡ 現在成立しているコンボ (${d.activeCombos.length}件)</span>
+        <span style="font-size:10.3px; color:var(--text-muted);">右手＋左手(二刀流)＋防具・アクセ判定</span>
+      </div>
+      ${d.activeCombos.length === 0
+        ? `<div style="font-size:11px; color:var(--text-muted);">現在成立している武器コンボはありません（合成釜の⚡コンボ成立ナビで狙ってみよう！）</div>`
+        : `<div class="stat-op-list">${d.activeCombos.map(c => `
+            <div class="stat-op-row" style="border-color:#a855f7; background:rgba(168,85,247,0.14);">
+              <div style="font-weight:800; color:#f3e8ff;">${c.viaDual ? `<span class="badge badge-eq" style="margin-right:4px;">🤝二刀流連携</span>` : ""}${c.label}</div>
+              <div style="color:#e9d5ff; font-size:10.6px; margin-top:2px;">${c.desc}</div>
+            </div>`).join("")}</div>`}
+    </div>`;
+
+  // ③ 今発動しているOP＆装備本体効果
+  const opRows = [];
+  const slotDefs = [
+    ["right", "🗡️右手"],
+    ["left", "⚔️左手"],
+    ["armor", "🛡️防具"],
+    ["buddy", `🤝${state.buddy.name}`]
+  ];
+  slotDefs.forEach(([sk, sLbl]) => {
+    const eq = state.equip[sk];
+    if (!eq) return;
+    const ev = evalEquip(eq);
+    const base = getBaseObj(eq);
+    if (!ev || !base) return;
+    const extraNote = [];
+    if (ev.justFit) extraNote.push(`<span class="badge badge-justfit">JUST FIT!! 全ステ+25%</span>`);
+    if (ev.overLimit) extraNote.push(`<span class="badge badge-warn">文字溢れ(ステ半減)</span>`);
+    if (ev.dupLevel > 0) extraNote.push(`<span class="badge badge-warn">重複【${ev.dupName}】空振り${Math.round(ev.missRate * 100)}%</span>`);
+    const isMainSlot = sk !== "buddy";
+
+    opRows.push(`
+      <div class="stat-op-row">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+          <span><span class="badge badge-eq" style="margin-right:4px;">${sLbl}本体</span>${renderCatBadge(eq)}<strong class="c-${base.rarity}">${base.name}</strong></span>
+          <span>${extraNote.join(" ")}</span>
+        </div>
+        <div style="color:#cbd5e1; font-size:10.6px; margin-top:2px;">✨ ${base.desc}${!isMainSlot ? "（※バディ枠はATKを援護力に反映）" : ""}</div>
+      </div>`);
+
+    const seenInEq = {};
+    (eq.prefixes || []).forEach(id => {
+      const po = getPreObj(id);
+      if (!po) return;
+      seenInEq[id] = (seenInEq[id] || 0) + 1;
+      const dupTag = seenInEq[id] >= 2 ? `<span class="badge badge-warn">重複(ステ半減)</span>` : "";
+      opRows.push(`
+        <div class="stat-op-row">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+            <span><span class="badge" style="margin-right:4px;">${sLbl}・接頭</span><strong class="c-${po.rarity}">${po.name}</strong> (+${calcWidth(po.name).toFixed(1)}幅)</span>
+            <span>${dupTag}</span>
+          </div>
+          <div style="color:#cbd5e1; font-size:10.6px; margin-top:2px;">✨ ${po.desc}</div>
+        </div>`);
+    });
+    (eq.suffixes || []).forEach(id => {
+      const so = getSufObj(id);
+      if (!so) return;
+      seenInEq[id] = (seenInEq[id] || 0) + 1;
+      const dupTag = seenInEq[id] >= 2 ? `<span class="badge badge-warn">重複(ステ半減)</span>` : "";
+      opRows.push(`
+        <div class="stat-op-row" style="${so.comboFinisher ? "border-color:#d97706; background:rgba(251,191,36,0.08);" : ""}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+            <span><span class="badge" style="margin-right:4px;">${sLbl}・接尾</span><strong class="c-${so.rarity}">${so.name}</strong> (+${calcWidth(so.name).toFixed(1)}幅)</span>
+            <span>${so.comboFinisher ? `<span class="badge badge-justfit">奥義</span> ` : ""}${dupTag}</span>
+          </div>
+          <div style="color:#cbd5e1; font-size:10.6px; margin-top:2px;">✨ ${so.desc}</div>
+        </div>`);
+    });
+  });
+
+  const opHtml = `
+    <div class="stat-sec">
+      <div class="stat-sec-title">
+        <span>🔥 発動中の装備効果＆全OP一覧</span>
+        <span style="font-size:10.3px; color:var(--text-muted);">${opRows.length}項目</span>
+      </div>
+      <div class="stat-op-list">${opRows.join("")}</div>
+    </div>`;
+
+  // ④ アビリティ・アクセサリ・地形耐性
+  const accRows = ["acc1", "acc2"].map((ak, i) => {
+    const eq = state.equip[ak];
+    if (!eq) return `<div class="stat-op-row" style="opacity:0.65;"><span>💍 アクセサリ${i + 1}：未装備</span></div>`;
+    const b = getBaseObj(eq);
+    const stInfo = getAccStatusInfo(eq.baseId);
+    const badge = stInfo
+      ? `<span class="badge ${stInfo.active ? "badge-justfit" : "badge-off"}">${stInfo.badgeText}</span>`
+      : `<span class="badge badge-eq">常時発動</span>`;
+    return `
+      <div class="stat-op-row">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+          <span><span class="badge" style="margin-right:4px;">アクセ${i + 1}</span><strong class="c-${b.rarity}">${b.name}</strong></span>
+          ${badge}
+        </div>
+        <div style="color:#93c5fd; font-size:10.6px; margin-top:2px;">✨ ${b.desc}</div>
+        ${stInfo ? `<div style="color:${stInfo.active ? "#fde68a" : "#94a3b8"}; font-size:10.2px; margin-top:2px;">${stInfo.detailText}</div>` : ""}
+      </div>`;
+  }).join("");
+
+  const shownAb = new Set();
+  const abRows = [];
+  (p.abilities || []).forEach(id => {
+    if (shownAb.has(id)) return;
+    shownAb.add(id);
+    const a = ABILITIES.find(x => x.id === id);
+    if (a) abRows.push(`<div class="stat-op-row"><strong style="color:#dbeafe;">✨ ${a.name}</strong><div style="color:#cbd5e1; font-size:10.6px; margin-top:1px;">${a.desc}</div></div>`);
+  });
+  [state.equip.acc1, state.equip.acc2].filter(Boolean).forEach(eq => {
+    const b = getBaseObj(eq);
+    if (b && b.abilityGrant && !shownAb.has(b.abilityGrant)) {
+      shownAb.add(b.abilityGrant);
+      const a = ABILITIES.find(x => x.id === b.abilityGrant);
+      if (a) abRows.push(`<div class="stat-op-row" style="border-color:#a855f7;"><strong style="color:#f3e8ff;">💍 ${a.name}（異能アクセ由来）</strong><div style="color:#cbd5e1; font-size:10.6px; margin-top:1px;">${a.desc}</div></div>`);
+    }
+  });
+
+  const terrains = [
+    { key:"heat", label:"🏜️ 砂漠の暑さ無効" },
+    { key:"cold", label:"❄️ 雪原の寒さ無効" },
+    { key:"pollute", label:"☣️ 汚染の毒無効" },
+    { key:"sea", label:"🌊 海の進入・探索OK" },
+    { key:"moveMp", label:"🥾 移動MP消費0" }
+  ];
+  const terrainHtml = `
+    <div class="stat-sec">
+      <div class="stat-sec-title"><span>💍 アクセサリ・✨アビリティ・🗺️地形耐性</span></div>
+      <div class="stat-op-list" style="margin-bottom:8px;">${accRows}</div>
+      <div class="stat-op-list" style="margin-bottom:8px;">${abRows.join("")}</div>
+      <div style="font-size:10.8px; color:var(--text-muted); margin-bottom:4px;">🗺️ 現在の地形対策ステータス：</div>
+      <div class="terrain-row">
+        ${terrains.map(t => {
+          const ok = hasTerrainImmunity(t.key);
+          return `<span class="terrain-chip ${ok ? "on" : ""}">${ok ? "✅" : "ー"} ${t.label}</span>`;
+        }).join("")}
+      </div>
+    </div>`;
+
+  document.getElementById("statusModalBody").innerHTML = kpiHtml + comboHtml + opHtml + terrainHtml;
 }
 
 /* =========================================================
@@ -2579,7 +2926,7 @@ function doExplore() {
     if (sub < 0.68) {
       giveRandomFood(bKey, bKey === "sea" ? "🌊 海中探索で" : "🍎 周辺探索で");
     } else if (sub < 0.84) {
-      const medPool = bKey === "ruin" ? ["antidote", "mintwater", "medkit"] : ["antidote", "mintwater"];
+      const medPool = bKey === "ruin" ? ["antidote", "sedative", "medkit"] : ["antidote", "sedative"];
       const iid = pick(medPool);
       state.bagItems[iid] = (state.bagItems[iid] || 0) + 1;
       state.dex["item_" + iid] = true;
@@ -2660,7 +3007,7 @@ function doRestPointAction() {
 
 function doHide() {
   if (battle) return;
-  if (hasAb("ab_berserk")) { showToast("アビリティ『バーサーカー』のため隠れられません！"); return; }
+  if (hasAb("ab_slayer")) { showToast("アビリティ『バーサーカー』のため隠れられません！"); return; }
   state.player.hidden = true;
   state.player.hideSteps = 3;
   state.player.ap = Math.min(state.player.maxAp, state.player.ap + 8);
@@ -2685,11 +3032,11 @@ function buddyAction(act) {
     showToast("👑 ヌシ戦のプレッシャーで戦闘中は使用できません！");
     return;
   }
-  const mult = (hasAb("ab_bond") ? 1.6 : 1.0) * (hasAb("ab_share") ? 1.2 : 1.0);
+  const mult = (hasAb("ab_bed") ? 1.6 : 1.0) * (hasAb("ab_share") ? 1.2 : 1.0);
   const st = getPlayerStats();
-  if (act === "nibble") {
+  if (act === "bite") {
     if (state.buddy.downed) { showToast("バディが倒れています！キスで蘇生しよう"); return; }
-    playSFX("nibble"); shakeAvatar("buddy"); shakeAvatar("player");
+    playSFX("bite"); shakeAvatar("buddy"); shakeAvatar("player");
     const hpLoss = 8;
     const mpGain = Math.round(16 * mult);
     const wasFull = state.player.hp >= st.maxHp * 0.9;
@@ -2712,9 +3059,9 @@ function buddyAction(act) {
     state.buddy.hp = Math.min(state.buddy.maxHp, state.buddy.hp + heal);
     state.player.temp = 0;
     addLog(`🤝 ${state.buddy.name}と触れ合って落ち着いた (互いMP-${mpLoss} / HP+${heal} / 体温安定)`, "buddy");
-  } else if (act === "cheer") {
+  } else if (act === "slap") {
     if (state.buddy.downed) { showToast("バディが倒れています！"); return; }
-    playSFX("cheer"); shakeAvatar("player");
+    playSFX("slap"); shakeAvatar("player");
     const hasAil = state.player.ailments.poison || state.player.ailments.charm || state.player.ailments.stun;
     if (!hasAil) {
       addLog(`✋ ${state.buddy.name}「えっ、今べつに状態異常じゃないよね！？ 気合いを入れてほしいだけ！？」`, "buddy");
@@ -2726,7 +3073,7 @@ function buddyAction(act) {
     state.player.ailments = { poison: false, charm: false, stun: false };
     addLog(`✋ ポンッ！${state.buddy.name}に背中を叩いて喝を入れてもらい正気に戻った！(HP-${cost} / 状態異常全解除)`, "buddy");
     recordEvent(`${state.buddy.name}に喝を入れてもらって正気に戻った。`);
-  } else if (act === "revive") {
+  } else if (act === "kiss") {
     if (!state.buddy.downed) { showToast("バディは元気です！（倒れた時に使用）"); return; }
     if (state.player.petals < 2) { showToast("痣花が足りません（2画必要）"); return; }
     state.player.petals -= 2;
@@ -3157,9 +3504,9 @@ function startRandomBattle(biome) {
 /* エンドコンテンツ：無限『試練のヌシ』生成＆挑戦 */
 function buildTrialBoss(rank) {
   const presets = [
-    { name:"幻のヌシ『17.5文字の深淵龍』", tendency:"red", hint:"規格外の文字幅で叩き潰す気配（赤が多め？）", specialName:"文字数オーバーブレス", powerUpMsg:"『17.5文字の深淵龍』が限界を突破し、空間ごと歪み始めた！（ATK大幅上昇！）" },
-    { name:"幻のヌシ『半角圧縮キメラ』", tendency:"green", hint:"目にも留まらぬ半角連撃の気配（緑が多め？）", specialName:"無限バイト圧縮ラッシュ", powerUpMsg:"『半角圧縮キメラ』の輪郭が高速で明滅し、凄まじい覇気を放った！（ATK大幅上昇！）" },
-    { name:"幻のヌシ『伝説のパチモン王』", tendency:"blue", hint:"怪しい偽装の構えで反撃を狙う（青が多め？）", specialName:"真・□トのどんでん返し", powerUpMsg:"『伝説のパチモン王』が本物の王冠を取り出し、本気モードに突入した！（ATK大幅上昇！）" }
+    { name:"幻のヌシ『17.5文字の深淵龍』", tendency:"red", hint:"規格外の文字幅で叩き潰す気配（赤が多め？）", specialName:"文字数オーバーブレス", enrageMsg:"『17.5文字の深淵龍』が限界を突破し、空間ごと歪み始めた！（ATK大幅上昇！）" },
+    { name:"幻のヌシ『半角圧縮キメラ』", tendency:"green", hint:"目にも留まらぬ半角連撃の気配（緑が多め？）", specialName:"無限バイト圧縮ラッシュ", enrageMsg:"『半角圧縮キメラ』の輪郭が高速で明滅し、凄まじい覇気を放った！（ATK大幅上昇！）" },
+    { name:"幻のヌシ『伝説のパチモン王』", tendency:"blue", hint:"怪しい偽装の構えで反撃を狙う（青が多め？）", specialName:"真・□トのどんでん返し", enrageMsg:"『伝説のパチモン王』が本物の王冠を取り出し、本気モードに突入した！（ATK大幅上昇！）" }
   ];
   const p = presets[(rank - 1) % presets.length];
   const r = rank - 1;
@@ -3171,7 +3518,7 @@ function buildTrialBoss(rank) {
     tendency: p.tendency,
     hint: p.hint,
     specialName: p.specialName,
-    powerUpMsg: p.powerUpMsg,
+    enrageMsg: p.enrageMsg,
     hp, maxHp: hp, atk, def,
     exp: Math.round(520 + r * 160),
     biome: "pollute",
@@ -3200,10 +3547,10 @@ function startBattle(enemyObj, bossKey) {
     maxHp: enemyObj.maxHp || enemyObj.hp,
     bossKey,
     turn: 0,
-    poweredUp: false,
+    enraged: false,
     intent: firstIntent,
     notIntent: pickNotIntent(firstIntent),
-    wet: false, slash: false, burn: false, freeze: false, poison: false,
+    wet: false, bleed: false, burn: false, freeze: false, poison: false,
     chillBreak: false, enemyMissBonus: 0, enemyAtkDebuff: 1.0, haste: 0,
     logs: []
   };
@@ -3228,7 +3575,7 @@ function renderBattle() {
     document.getElementById("battleBox").classList.remove("active");
     return;
   }
-  document.getElementById("btEnemyName").textContent = battle.name + (battle.poweredUp ? " 🔥本気" : "");
+  document.getElementById("btEnemyName").textContent = battle.name + (battle.enraged ? " 🔥本気" : "");
   document.getElementById("btEnemyWeapon").textContent = battle.weaponName ? `装備:『${battle.weaponName}』` : "";
   const intentMap = { red:"🔴赤", blue:"🔵青", green:"🟢緑" };
   const safeMap = { red:"🟢緑", green:"🔵青", blue:"🔴赤" };
@@ -3242,9 +3589,9 @@ function renderBattle() {
     document.getElementById("btEnemyHint").textContent = "癖の気配：" + (battle.hint || "動きが読めない…");
   }
   const stTags = [];
-  if (battle.poweredUp) stTags.push("💢本気モード");
+  if (battle.enraged) stTags.push("💢本気モード");
   if (battle.wet) stTags.push("💧濡れ");
-  if (battle.slash) stTags.push("⚔️裂傷");
+  if (battle.bleed) stTags.push("⚔️裂傷");
   if (battle.burn) stTags.push("🔥火傷");
   if (battle.freeze) stTags.push("❄️凍結");
   if (battle.poison) stTags.push("☠️毒");
@@ -3420,9 +3767,9 @@ function battleTurn(cmd) {
       if (missRate > 0 && Math.random() < missRate) {
         playSFX("hit");
         if (rEv.dupLevel >= 3) {
-          const recoilDmg = Math.max(5, Math.round(pSt.maxHp * 0.08));
-          state.player.hp = Math.max(1, state.player.hp - recoilDmg);
-          const msg = `👅 『${rEv.name}』を叫ぼうとして舌を噛んだ！痛恨の${recoilDmg}ダメージ＆空振り！`;
+          const selfDmg = Math.max(5, Math.round(pSt.maxHp * 0.08));
+          state.player.hp = Math.max(1, state.player.hp - selfDmg);
+          const msg = `👅 『${rEv.name}』を叫ぼうとして舌を噛んだ！痛恨の${selfDmg}ダメージ＆空振り！`;
           addBattleLog(msg, "log-warn"); addLog(msg, "warn");
         } else {
           const msg = `💦 『${rEv.name}』……名前を噛んで空振りした！`;
@@ -3457,7 +3804,7 @@ function battleTurn(cmd) {
           const isCrit = Math.random() * 100 < pSt.crit;
           let critMult = 1.65;
           if (baseR && baseR.critDmg) critMult += baseR.critDmg;
-          if (allParts.includes("p_critical")) critMult += 0.4;
+          if (allParts.includes("p_deadly")) critMult += 0.4;
           const enemyDefEff = (baseR && baseR.pierce) ? 0 : battle.def * 0.5;
           let dmg = Math.max(3, Math.round((pSt.atk * apt * colorMult * byteMult - enemyDefEff) * (isCrit ? critMult : 1.0)));
 
@@ -3487,8 +3834,8 @@ function battleTurn(cmd) {
             state.player.hp = Math.min(pSt.maxHp, state.player.hp + hitHeal);
             addBattleLog(`✨ 光と活力の回復！ HP+${hitHeal}`, "log-good");
           }
-          if (battle.slash && (allParts.includes("p_crimson") || allParts.includes("p_scarlet"))) {
-            const rate = (allParts.includes("p_crimson") ? 0.15 : 0) + (allParts.includes("p_scarlet") ? 0.20 : 0);
+          if (battle.bleed && (allParts.includes("p_blood") || allParts.includes("p_vamp"))) {
+            const rate = (allParts.includes("p_blood") ? 0.15 : 0) + (allParts.includes("p_vamp") ? 0.20 : 0);
             const drain = Math.max(2, Math.round(dmg * rate));
             state.player.hp = Math.min(pSt.maxHp, state.player.hp + drain);
             addBattleLog(`✨ 活力吸収！ HP+${drain}`, "log-good");
@@ -3551,9 +3898,9 @@ function battleTurn(cmd) {
             const m = `🏔️ [${chain}連鎖] 《白銀の雪崩落とし》【凍結消費】氷砕き ${aDmg}ダメ＆敵反撃半減！`;
             addBattleLog(m, "log-chain"); addLog(m, "chain");
           }
-          if (chain < 8 && allParts.includes("s_fog") && battle.poison) {
+          if (chain < 8 && allParts.includes("s_miasma") && battle.poison) {
             battle.poison = false;
-            markComboDiscovered("c_fog");
+            markComboDiscovered("c_miasma");
             let pTot = 0;
             for (let k = 0; k < 2 && chain < 8; k++) {
               chain++;
@@ -3564,8 +3911,8 @@ function battleTurn(cmd) {
             const m = `☠️ [${chain}連鎖] 《猛毒の瘴気霧》【毒消費】2連蝕み ${pTot}ダメ＆敵反撃25%弱体化！`;
             addBattleLog(m, "log-chain"); addLog(m, "chain");
           }
-          if (chain < 8 && allParts.includes("s_encore") && battle.slash) {
-            battle.slash = false;
+          if (chain < 8 && allParts.includes("s_encore") && battle.bleed) {
+            battle.bleed = false;
             markComboDiscovered("c_encore");
             let eTot = 0;
             for (let k = 0; k < 2 && chain < 8; k++) {
@@ -3580,7 +3927,7 @@ function battleTurn(cmd) {
           }
 
           // ② 王道フィニッシャーコンボ
-          if (chain < 8 && allParts.includes("s_meteor") && (isCrit || allParts.includes("p_star") || allParts.includes("p_critical"))) {
+          if (chain < 8 && allParts.includes("s_meteor") && (isCrit || allParts.includes("p_star") || allParts.includes("p_deadly"))) {
             markComboDiscovered("c_meteor");
             let mTot = 0;
             for (let k = 0; k < 2 && chain < 8; k++) {
@@ -3676,10 +4023,10 @@ function battleTurn(cmd) {
 
           // ③ 状態異常の付与（次のヒットや次ターンの起爆起点になる）
           if (allParts.includes("p_wet") || allParts.includes("p_ocean") || (baseR && baseR.wet)) battle.wet = true;
-          if (allParts.includes("p_crimson") || allParts.includes("p_scarlet") || allParts.includes("p_abyss") || (baseR && baseR.slash)) battle.slash = true;
+          if (allParts.includes("p_blood") || allParts.includes("p_vamp") || allParts.includes("p_abyss") || (baseR && baseR.bleed)) battle.bleed = true;
           if (allParts.includes("p_fire") || allParts.includes("p_blazing") || (baseR && baseR.burn)) battle.burn = true;
-          if (allParts.includes("p_ice") || allParts.includes("p_blizzard") || (baseR && baseR.freeze)) battle.freeze = true;
-          if (allParts.includes("p_poison") || allParts.includes("p_tox") || allParts.includes("p_abyss")) battle.poison = true;
+          if (allParts.includes("p_ice") || allParts.includes("p_frostbite") || (baseR && baseR.freeze)) battle.freeze = true;
+          if (allParts.includes("p_poison") || allParts.includes("p_venom") || allParts.includes("p_abyss")) battle.poison = true;
 
           // ④ その他の追撃・連鎖
           if (chain < 8 && (allParts.includes("p_thunder") || (baseR && baseR.lightning)) && Math.random() < 0.38) {
@@ -3696,7 +4043,7 @@ function battleTurn(cmd) {
             battle.hp = Math.max(0, battle.hp - wdDmg); totalDmg += wdDmg;
             addBattleLog(`💨 [${chain}連鎖] 疾風のかまいたち追撃！ ${wdDmg}ダメージ！`, "log-chain");
           }
-          if (chain < 8 && allParts.includes("p_blizzard") && Math.random() < 0.30) {
+          if (chain < 8 && allParts.includes("p_frostbite") && Math.random() < 0.30) {
             chain++;
             const icDmg = Math.round(pSt.atk * 0.72 * chainMult);
             battle.hp = Math.max(0, battle.hp - icDmg); totalDmg += icDmg;
@@ -3765,12 +4112,12 @@ function battleTurn(cmd) {
     }
   }
 
-  if (battle && battle.bossKey && !battle.poweredUp && battle.hp > 0 && battle.hp <= battle.maxHp * 0.5) {
-    battle.poweredUp = true;
+  if (battle && battle.bossKey && !battle.enraged && battle.hp > 0 && battle.hp <= battle.maxHp * 0.5) {
+    battle.enraged = true;
     battle.atk = Math.round(battle.atk * 1.28);
     playSFX("chain");
-    const em = `💢 ${battle.powerUpMsg || battle.name + "が本気を出した！"}`;
-    addBattleLog(em, "bt-boss-power");
+    const em = `💢 ${battle.enrageMsg || battle.name + "が本気を出した！"}`;
+    addBattleLog(em, "bt-boss-enrage");
     addLog(em, "warn");
   }
 
@@ -3790,7 +4137,7 @@ function battleTurn(cmd) {
       } else {
         const loudMult = (rEv && rEv.dupLevel >= 2) ? 1.3 : 1.0;
         const phaseMult = battle.lastLose ? 1.15 : 1.0;
-        const useSpecial = battle.bossKey && battle.poweredUp && Math.random() < 0.42;
+        const useSpecial = battle.bossKey && battle.enraged && Math.random() < 0.42;
         const spMult = useSpecial ? 1.35 : 1.0;
         const chillMult = (battle.chillBreak ? 0.50 : (battle.freeze ? 0.85 : 1.0)) * (battle.enemyAtkDebuff || 1.0);
         let rawDmg = Math.max(2, Math.round(((battle.atk * loudMult * phaseMult * spMult) - pSt.def * 0.45) * chillMult));
@@ -4052,16 +4399,16 @@ const WEAPON_COMBO_DEFS = [
     need: (parts, bases) => parts.includes("s_inferno") && (parts.includes("p_fire") || parts.includes("p_blazing") || bases.some(b => b?.burn)) },
   { id:"c_avalanche", label:"🏔️ 《白銀の雪崩落とし》", desc:"【凍結】消費で1.9倍＆敵反撃半減！",
     recipe:"『氷の』『吹雪の』『冷凍マグロ』 × 『《白銀の雪崩落とし》』", areaHint:"❄️雪原・🌊海",
-    need: (parts, bases) => parts.includes("s_avalanche") && (parts.includes("p_ice") || parts.includes("p_blizzard") || bases.some(b => b?.freeze)) },
-  { id:"c_fog", label:"☠️ 《猛毒の瘴気霧》", desc:"【毒】消費で2連蝕み＆敵反撃25%弱体！",
+    need: (parts, bases) => parts.includes("s_avalanche") && (parts.includes("p_ice") || parts.includes("p_frostbite") || bases.some(b => b?.freeze)) },
+  { id:"c_miasma", label:"☠️ 《猛毒の瘴気霧》", desc:"【毒】消費で2連蝕み＆敵反撃25%弱体！",
     recipe:"『毒の』『劇毒の』『深淵の』 × 『《猛毒の瘴気霧》』", areaHint:"🌲森林・☣️汚染",
-    need: (parts, bases) => parts.includes("s_fog") && (parts.includes("p_poison") || parts.includes("p_tox") || parts.includes("p_abyss")) },
+    need: (parts, bases) => parts.includes("s_miasma") && (parts.includes("p_poison") || parts.includes("p_venom") || parts.includes("p_abyss")) },
   { id:"c_encore", label:"🌹 《真紅の円舞曲》", desc:"【裂傷】消費で2連斬撃＆35%HP回復！",
     recipe:"『紅に染まる』『紅月の』『深淵の』や裂傷武器 × 『《真紅の円舞曲》』", areaHint:"☣️汚染・❄️雪原",
-    need: (parts, bases) => parts.includes("s_encore") && (parts.includes("p_crimson") || parts.includes("p_scarlet") || parts.includes("p_abyss") || bases.some(b => b?.slash)) },
+    need: (parts, bases) => parts.includes("s_encore") && (parts.includes("p_blood") || parts.includes("p_vamp") || parts.includes("p_abyss") || bases.some(b => b?.bleed)) },
   { id:"c_meteor", label:"🌠 《星屑のメテオ》確定", desc:"星屑/必殺との併用で流星2連撃が確定発動！",
     recipe:"『星屑の』or『必殺の』 × 『《星屑のメテオ》』", areaHint:"❄️雪原・🏜️砂漠",
-    need: (parts) => parts.includes("s_meteor") && (parts.includes("p_star") || parts.includes("p_critical")) },
+    need: (parts) => parts.includes("s_meteor") && (parts.includes("p_star") || parts.includes("p_deadly")) },
   { id:"c_counter", label:"🛡️ 《鉄壁のカウンター》常時", desc:"鉄壁/守護併用で毎ターンDEF衝撃波反撃！",
     recipe:"『鉄壁の』or『守護の』 × 『《鉄壁のカウンター》』", areaHint:"🏚️廃墟・❄️雪原",
     need: (parts) => parts.includes("s_counter") && (parts.includes("p_iron") || parts.includes("p_guardian")) },
@@ -4152,7 +4499,7 @@ function renderForgePartCard(part, label, cls, ctrlHtml = "", showRate = false) 
   if (showRate) {
     const r = getOpRate(part.rarity);
     const rCls = r >= 80 ? "" : r >= 60 ? "mid" : "low";
-    rateHtml = `<span class="rate-chip ${rCls}">${forgeBoost ? "✨" : ""}成功率 ${r}%</span>`;
+    rateHtml = `<span class="rate-pill ${rCls}">${forgeBoost ? "✨" : ""}成功率 ${r}%</span>`;
   }
   return `<div class="forge-op-card ${cls}">
     <div class="forge-op-head">
@@ -5187,7 +5534,7 @@ function openSetupModal() {
   s3.innerHTML = normalAbs.map(fmtOpt).join("");
   s1.value = state.player.abilities[0] || "ab_all";
   s2.value = state.player.abilities[1] || "ab_mindeye";
-  s3.value = state.player.abilities[2] || "ab_bond";
+  s3.value = state.player.abilities[2] || "ab_bed";
   updateSetupAbDesc();
   openModal("modalSetup");
 }
@@ -5557,6 +5904,13 @@ function updateAllUI() {
   document.getElementById("uiBuddyName").textContent = state.buddy.name;
   document.getElementById("uiPlayerLv").textContent = `LV.${state.player.lv}`;
   document.getElementById("uiPetals").textContent = state.player.petals;
+  const miniEl = document.getElementById("uiMiniStats");
+  if (miniEl) {
+    miniEl.innerHTML = `<span>⚔️ATK <b>${pSt.atk}</b></span><span>🛡️DEF <b>${pSt.def}</b></span><span>⚡SPD <b>${pSt.spd}</b></span><span>💥会心 <b style="color:#fde047;">${pSt.crit}%</b></span><span style="margin-left:auto; color:#93c5fd; font-size:10px;">詳細▸</span>`;
+  }
+  if (document.getElementById("modalStatus")?.classList.contains("open")) {
+    renderStatusModal();
+  }
 
   // 有効アビリティの常時バッジ表示（初期3枠＋異能アクセ分）
   const abWrap = document.getElementById("uiPlayerAbilities");
